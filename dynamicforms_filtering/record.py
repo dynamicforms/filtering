@@ -9,6 +9,7 @@ from .conventions import is_well_formed
 from .errors import error, ErrorObject
 from .fields import FieldDefinition
 from .kinds.base import KindContext
+from .kinds.relative import needs_relative_zone
 from .periods import zone_info
 
 if TYPE_CHECKING:
@@ -221,6 +222,8 @@ class _Validator:
             raise _InvalidError(located)  # type: ignore[arg-type]
         if kind.needs_zone and self.zone is None:
             raise _invalid("zone_required", f"{path}/kind")
+        if needs_relative_zone(node) and self.zone is None:
+            raise _invalid("zone_required", f"{path}/value")
 
 
 def validate_record(filtering: "Filtering", record: Any, fields: tuple[FieldDefinition, ...]) -> ErrorObject | None:

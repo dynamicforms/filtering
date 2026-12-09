@@ -20,7 +20,8 @@ normative schema of the files.
 Every file is UTF-8 JSON without comments. `fields.json` is an object `{"<name>": [FieldDefinition, …]}` with field
 definitions in the JSON form of SPEC §3 (`aliases`, `search` and `options` are present only when they differ from the
 default). Every other file is an object `{"cases": [case, …]}`. Each case has a `name`, unique within its file
-(FLT-VEC-009). No value in a case is a JSON number with a fraction or an exponent, except inside `rows`.
+(FLT-VEC-009). No value in a case is a JSON number with a fraction or an exponent, except inside `rows` and as the
+`value` of a `number` condition.
 
 Common keys:
 
@@ -69,18 +70,21 @@ JSON Pointer:
 - `unsupported_version`: `/version`, `params.version` the value found, before any other check.
 - `unknown_field`, `unsupported_kind`, `unsupported_operator`, `invalid_value`, `invalid_regex`: the member of the
   condition (`…/field`, `…/kind`, `…/op`, `…/value`), checked in this order.
-- `zone_required`: the `kind` of the first condition whose kind needs a zone; `unknown_zone`: `/zone`.
+- `zone_required`: in the first condition that needs a zone, its `kind` when the kind needs one, else its `value` (a
+  `date` condition with a relative value); `unknown_zone`: `/zone`.
 - `too_complex`: the first group deeper than `limits.depth` (the root group is level 1), or the first condition past
   `limits.conditions`.
 
 ### `match/*.json`
 
-`{name, fields, record, rows, expect, collation?, memoryOnly?}` or `{name, fields, text, locale, zone?, rows, expect,
-collation?, memoryOnly?}`. A case with `text` matches the record `parse` returns for it (the parse succeeds). `rows`
-are objects read by field name; a missing key is a missing value. Date and time row values are strings. `expect` lists
-the indices of the selected rows in ascending order. `collation` is `"fold"` (the default) or `"locale"`; a suite on a
-platform without the locale collation skips the cases with `"locale"`. Database plugin suites run every case without
-`memoryOnly: true` (FLT-VEC-006).
+`{name, fields, record, rows, expect, collation?, memoryOnly?, now?}` or `{name, fields, text, locale, zone?, rows,
+expect, collation?, memoryOnly?, now?}`. A case with `text` matches the record `parse` returns for it (the parse
+succeeds). `rows` are objects read by field name; a missing key is a missing value. Date and time row values are
+strings. `expect` lists the indices of the selected rows in ascending order. `collation` is `"locale"` (the default) or
+`"fold"`; a suite on a platform without the locale collation (Python without PyICU) skips the cases whose executor
+raises `collation_unavailable`. `now` is the moment relative values (`{"relative": n}`, SPEC §2.3) count from, an
+instant `YYYY-MM-DDTHH:MM:SS[.fff]Z`, passed to the executor as its `now`; a case with a relative value has it. Database
+plugin suites run every case without `memoryOnly: true` (FLT-VEC-006).
 
 ### `describe/*.json`
 

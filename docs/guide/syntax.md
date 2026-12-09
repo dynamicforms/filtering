@@ -7,8 +7,9 @@ the same rules in the user's language.
 
 ## Words
 
-Words separated by spaces must all be found in a row, each in any column. Upper and lower case letters are the same;
-letters with diacritics are different letters (`kovac` does not find *Kovač*).
+Words separated by spaces must all be found in a row, each in any column. Upper and lower case letters are the same,
+and so are letters with and without diacritics (`kovac` finds *Kovač*), unless the field keeps diacritics significant
+([`foldDiacritics: false`](./fields.md#options)).
 
 | Text | Finds |
 | --- | --- |
@@ -51,7 +52,8 @@ A semicolon separates alternatives; a word matches when any of them is found: `l
 | `walk:..10min` | up to ten minutes |
 | `line:=N1` | only the line named exactly “N1” |
 
-`>`, `>=`, `<` and `<=` compare numbers, dates, times, durations and text in alphabetical order. `=` finds only the
+`>`, `>=`, `<` and `<=` compare numbers, dates, times, durations and text in alphabetical order; dates and times
+may also count from now (`arrival:<+30min`, see [Values](#values)). `=` finds only the
 exact value instead of text that contains it. Two dots give a range that includes both ends.
 
 Dates and times stand for their whole period: `2026` is the whole year, `9:00` the whole minute. So `arrival:<2026`
@@ -102,6 +104,24 @@ or a hyphen. Years have four digits.
 **Times of day**: `9:00`, `14:30`, `14:30:15`, or with `am`/`pm` in every language: `9am`, `2:30pm` (`12am` is
 midnight, `12pm` noon). A time is its minute, or its second when it has seconds: `<=9:00` also finds 9:00:59.
 
+**Relative to now**: a date, date-time or time of day may be written as `+` or `-` followed by a duration (the forms
+below, without a number on its own). It counts from the moment the filter runs, not from when it was typed, so a
+saved filter stays current:
+
+| Text | Finds |
+| --- | --- |
+| `arrival:<+30min` | arrivals before the moment 30 minutes from now |
+| `arrival:-10min..+1h` | arrivals from 10 minutes ago to an hour from now |
+| `arrival:>=-7d` | arrivals in the last 7 days |
+| `day:-1d` | yesterday (in a date column, the offset names the whole day) |
+| `day:>-7d` | days after the day 7 days ago |
+
+In a date-time column the offset names a moment to the millisecond. In a date column it names the day of that moment
+in the record's time zone. In a column of times of day it names the time of day of that moment: such a comparison does
+not cross midnight, so `-10min..+1h` at 23:50 finds nothing. A column with both dates and times of day reads the
+offset as a moment only. In a number or duration column `-` is the sign of the value and `+` is not a number or
+duration.
+
 **Durations**:
 
 | Form | Examples |
@@ -111,6 +131,10 @@ midnight, `12pm` noon). A time is its minute, or its second when it has seconds:
 | one unit with a decimal fraction | `1.5h` (`1,5h` in Slovenian) |
 | clock | `1:30`, `0:45:30` |
 | a number without a unit | `30`, in the column's own unit where it has one |
+
+A `-` before any form makes the duration negative: a negative delay is an early arrival. `delay:<-2min` finds
+arrivals more than 2 minutes early, `delay:-5min..5min` those within 5 minutes either way; `-1h30min`, `-1:30` and,
+in a column with a unit, `-5` are negative too.
 
 Minutes are `min`: `m` is not a unit, so `30m` is not a duration. A duration has no spaces: `1h 30min` is two words,
 `1h` and `30min`, each searched on its own; write `1h30min`. The decimal fraction uses the decimal separator of the

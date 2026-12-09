@@ -47,6 +47,28 @@
       "value": "09:00"
     },
     {"name": "en '9pm' (pm)", "kind": "time", "locale": "en", "text": "9pm", "value": "21:00"},
-    {"name": "ja '21:00' (24-hour clock)", "kind": "time", "locale": "ja", "text": "21:00", "value": "21:00"}
+    {"name": "ja '21:00' (24-hour clock)", "kind": "time", "locale": "ja", "text": "21:00", "value": "21:00"},
+    {"name": "sl '+30min' (relative, minutes ahead)", "kind": "time", "locale": "sl", "text": "+30min", "value": {"relative": 1800}},
+    {"name": "sl '-7d' (relative, days back)", "kind": "time", "locale": "sl", "text": "-7d", "value": {"relative": -604800}},
+    {"name": "sl '-1h30min' (relative, a unit sequence)", "kind": "time", "locale": "sl", "text": "-1h30min", "value": {"relative": -5400}},
+    {"name": "sl '+1h30' (relative, hours and minutes)", "kind": "time", "locale": "sl", "text": "+1h30", "value": {"relative": 5400}},
+    {"name": "sl '+1,5h' (relative, a decimal comma)", "kind": "time", "locale": "sl", "text": "+1,5h", "value": {"relative": 5400}},
+    {"name": "en '+1.5h' (relative, a decimal point)", "kind": "time", "locale": "en", "text": "+1.5h", "value": {"relative": 5400}},
+    {"name": "en '+1,5h' (relative, a decimal comma in en)", "kind": "time", "locale": "en", "text": "+1,5h", "value": null},
+    {"name": "sl '-0:45' (relative, a clock)", "kind": "time", "locale": "sl", "text": "-0:45", "value": {"relative": -2700}},
+    {"name": "sl '+30MIN' (relative, unit in upper case)", "kind": "time", "locale": "sl", "text": "+30MIN", "value": {"relative": 1800}},
+    {"name": "sl '+0s' (relative, zero ahead)", "kind": "time", "locale": "sl", "text": "+0s", "value": {"relative": 0}},
+    {"name": "sl '-0min' (relative, zero back)", "kind": "time", "locale": "sl", "text": "-0min", "value": {"relative": 0}},
+    {"name": "sl '+9007199254740991s' (relative, the largest offset)", "kind": "time", "locale": "sl", "text": "+9007199254740991s", "value": {"relative": 9007199254740991}},
+    {"name": "sl '-9007199254740991s' (relative, the largest offset back)", "kind": "time", "locale": "sl", "text": "-9007199254740991s", "value": {"relative": -9007199254740991}},
+    {"name": "sl '+9007199254740992s' (relative, an offset past 2^53 - 1)", "kind": "time", "locale": "sl", "text": "+9007199254740992s", "value": null},
+    {"name": "sl '+30' (relative, a bare number)", "kind": "time", "locale": "sl", "text": "+30", "value": null},
+    {"name": "sl '+' (relative, a sign alone)", "kind": "time", "locale": "sl", "text": "+", "value": null},
+    {"name": "sl '-' (relative, a minus alone)", "kind": "time", "locale": "sl", "text": "-", "value": null},
+    {"name": "sl '+-5min' (relative, two signs)", "kind": "time", "locale": "sl", "text": "+-5min", "value": null},
+    {"name": "sl '++5min' (relative, two plus signs)", "kind": "time", "locale": "sl", "text": "++5min", "value": null},
+    {"name": "sl '+1d24h' (relative, hours past their carry)", "kind": "time", "locale": "sl", "text": "+1d24h", "value": null},
+    {"name": "sl '30min' (relative, a duration without a sign)", "kind": "time", "locale": "sl", "text": "30min", "value": null},
+    {"name": "sl '+ 30min' (relative, a space after the sign)", "kind": "time", "locale": "sl", "text": "+ 30min", "value": null}
   ]
 }

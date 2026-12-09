@@ -79,12 +79,12 @@
       "value": null
     },
     {
-      "name": "diacritics are significant",
+      "name": "diacritics are folded",
       "kind": "choice",
       "locale": "sl",
       "options": {"choices": [{"value": "paid", "label": "Plačano"}, {"value": "unpaid", "label": "Neplačano"}]},
       "text": "plac",
-      "value": null
+      "value": ["paid", "unpaid"]
     },
     {
       "name": "diacritics as typed",
@@ -95,15 +95,15 @@
       "value": ["paid", "unpaid"]
     },
     {
-      "name": "foldDiacritics ignores diacritics",
+      "name": "foldDiacritics false: diacritics are significant",
       "kind": "choice",
       "locale": "sl",
       "options": {
         "choices": [{"value": "paid", "label": "Plačano"}, {"value": "unpaid", "label": "Neplačano"}],
-        "foldDiacritics": true
+        "foldDiacritics": false
       },
       "text": "plac",
-      "value": ["paid", "unpaid"]
+      "value": null
     },
     {
       "name": "Slovenian labels",

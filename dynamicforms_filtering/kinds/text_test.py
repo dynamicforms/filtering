@@ -5,7 +5,7 @@ from ..filtering import DEFAULT
 from .base import FoldCollation, MatchContext
 
 PLAIN = FieldDefinition(name="t", label="T", kind="text")
-FOLDING = FieldDefinition(name="t", label="T", kind="text", options={"foldDiacritics": True})
+MARKED = FieldDefinition(name="t", label="T", kind="text", options={"foldDiacritics": False})
 
 
 def _match(op, value, row, field=PLAIN, locale="sl"):
@@ -18,12 +18,15 @@ def _match(op, value, row, field=PLAIN, locale="sl"):
     ("op", "value", "row", "expected"),
     [
         ("contains", "nov", "Novak", True),
-        ("contains", "kovac", "Kovač", False),
+        ("contains", "kovac", "Kovač", True),
+        ("eq", "Kovač", "kovac", True),
         ("contains", "Č", "črka", True),
         ("eq", "ana", "ANA", True),
         ("eq", "ana", "Ana ", False),
         ("regex", "^nov", "Novak", True),
         ("regex", "^nov", "Ivan Novak", False),
+        ("regex", "^kovac$", "Kovač", False),
+        ("regex", "č$", "Kovač", True),
         ("gt", "c", "Zupan", True),
         ("gt", "č", "Zupan", False),
         ("lte", "m", "M", True),
@@ -36,10 +39,10 @@ def test_text_matching(op, value, row, expected):
     assert _match(op, value, row) is expected
 
 
-def test_fold_diacritics_option():
-    assert _match("contains", "kovac", "Kovač", FOLDING)
-    assert _match("eq", "Kovač", "kovac", FOLDING)
-    assert _match("regex", "^kovac$", "Kovač", FOLDING)
+def test_fold_diacritics_false_keeps_them_significant():
+    assert not _match("contains", "kovac", "Kovač", MARKED)
+    assert not _match("eq", "Kovač", "kovac", MARKED)
+    assert _match("contains", "KOVAČ", "Kovač", MARKED)
 
 
 def test_turkish_fold():

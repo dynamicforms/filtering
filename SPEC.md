@@ -173,14 +173,19 @@ values per kind, known fields, operators per kind, zone).
 | Kind | `value` | Examples |
 | --- | --- | --- |
 | `text` | string (as typed, quotes removed) | `"novak"`, `"Cesta svobode"`, `"^nov"` (regex source) |
-| `number` | string: decimal number in canonical form (FLT-OPD-004) | `"12.5"`, `"-3"`, `"0"` |
-| `date`, `datetime` | string: date period | `"2026"`, `"2026-08"`, `"2026-10-21"`, `"2026-Q1"`, `"2026-W32"` |
-| `time` | string: time-of-day period | `"09:00"`, `"09:00:30"` |
-| `duration` | integer: seconds, ≥ 0 | `1800` |
+| `number` | string: decimal number in canonical form, or a finite JSON number (FLT-OPD-004) | `"12.5"`, `"-3"`, `"0"`, `12.5` |
+| `date`, `datetime` | string: date period; or a relative value | `"2026"`, `"2026-08"`, `"2026-10-21"`, `"2026-Q1"`, `"2026-W32"`, `{"relative": -604800}` |
+| `time` | string: time-of-day period; or a relative value | `"09:00"`, `"09:00:30"`, `{"relative": 1800}` |
+| `duration` | integer: seconds, negative for a negative duration | `1800`, `-120` |
 | `choice` | array of strings: choice codes (op `in`) | `["open", "draft"]` |
 
-No canonical value is a JSON float: numbers travel as decimal strings, so a record has one serialisation in every
-language.
+Writers write numbers as decimal strings, so a record they produce has one serialisation in every language; readers
+also accept a JSON number in a `number` condition (FLT-OPD-004).
+
+A **relative value** is an object `{"relative": n}` with exactly that key and an integer `n`, |n| ≤ 2⁵³ − 1: `n`
+seconds after (`n` > 0) or before (`n` < 0) the moment of filtering, `now`, which the executor supplies when it
+executes the record (FLT-MCH-018). The record stores the offset, never the resolved moment, so a stored record stays
+relative.
 
 ---
 
@@ -218,7 +223,7 @@ Built-in options:
 | `choices` | `choice` | Array of `{"value": string, "label": string}`; required. Labels in the parse locale's language. |
 | `unit` | `duration` | Unit (`d`, `h`, `min`, `s`) of a bare number typed for this field (`walk:<30` = 30 min with `"unit": "min"`). Without it a bare number is not a duration. |
 | `valueUnit` | `duration` | Unit of numeric row values; default `s`. |
-| `foldDiacritics` | `text`, `choice` | `true`: `contains`, `eq` and `regex` also ignore combining marks (FLT-MCH-006). Default `false`. |
+| `foldDiacritics` | `text`, `choice` | `contains` and `eq` (and choice labels) ignore combining marks (FLT-MCH-006). Default `true`; `false` keeps diacritics significant. |
 
 ---
 
@@ -336,8 +341,12 @@ one of `.`, `/`, `-` (the same separator throughout one date):
 A day that does not exist (`31.02.2026`), week 53 of a year with 52 weeks, month 0 or 13 and every other text are
 not dates. Month and year in a locale whose date order has the year before the month is `Y s M` (`2026/8` in `ja`).
 
+A relative operand (FLT-OPD-008), `+` or `-` followed by a duration (`+30min`, `-7d`, `-1h30min`), is tried before
+these forms and gives a relative value.
+
 `date` and `datetime` share the text forms and canonical values; they differ in their row values. Syntax operators:
-plain → `eq`, `=` → `eq`, comparisons, range (`{"all": [gte a, lte b]}`), `empty`. Period semantics: FLT-MCH-011.
+plain → `eq`, `=` → `eq`, comparisons, range (`{"all": [gte a, lte b]}`), `empty`. Period semantics: FLT-MCH-011;
+relative values: FLT-MCH-018.
 
 Row values of `date`: `YYYY-MM-DD` strings; Python `datetime.date` (not `datetime.datetime`). Row values of
 `datetime`: ISO 8601 date-time strings `YYYY-MM-DDTHH:MM[:SS[.f…]][Z|±HH:MM|±HHMM]`, `YYYY-MM-DD` strings
@@ -350,7 +359,8 @@ Time of day. Text forms: `H:MM`, `H:MM:SS` (H 0–23, one or two digits; MM, SS 
 `H[:MM[:SS]]am` / `…pm` (H 1–12, `am`/`pm` in any letter case, no space; `12am` is 00, `12pm` is 12) in every
 locale. Canonical value: `HH:MM` or `HH:MM:SS` with two-digit fields; `HH:MM:SS` only when the text has seconds.
 Period: the minute or the second the text names (`09:00` = `[09:00:00, 09:01:00)`). A form without minutes (`9am`)
-denotes the minute `09:00`.
+denotes the minute `09:00`. A relative operand (FLT-OPD-008) gives a relative value (FLT-MCH-018), except on a field
+whose kinds include `date` or `datetime`: there the `time` kind declines it, so the operand names a moment only.
 
 Syntax operators: plain → `eq`, `=`, comparisons, range, `empty`. Row values: `HH:MM[:SS[.f…]]` strings, Python
 `datetime.time`, and every row value of `datetime`, read as its wall-clock time in the record zone.
@@ -367,10 +377,14 @@ Text forms (unit letters ASCII, in either case: `30S` is a duration, `30ſ` is n
 | clock: `H:MM` or `H:MM:SS` (H any number of digits) | `1:30`, `0:45:30` | 5400, 2730 |
 | bare number, when the field has the `unit` option | `30` with `"unit": "min"` | 1800 |
 
-A text whose value is not a whole number of seconds, or is more than 2⁵³ − 1 seconds (`Number.MAX_SAFE_INTEGER`), is
-not a duration (FLT-OPD-006). Canonical value: integer seconds. Syntax
+Every form may start with `-` for a negative duration (the delay of an early arrival): `-2min`, `-1h30min`,
+`-1:30`, `-5` with `"unit": "min"` are −120, −5400, −5400 and −300 seconds; `-0s` is 0. A `+` sign makes no duration.
+
+A text whose value is not a whole number of seconds, or whose magnitude is more than 2⁵³ − 1 seconds
+(`Number.MAX_SAFE_INTEGER`), is not a duration (FLT-OPD-006). Canonical value: integer seconds. Syntax
 operators: plain → `eq`, `=`, comparisons, range, `empty`. Row values: numbers in the field's `valueUnit` (default
-`s`), ISO 8601 durations `P[nD][T[nH][nM][n[.f]S]]`, Python `datetime.timedelta`.
+`s`), ISO 8601 durations `P[nD][T[nH][nM][n[.f]S]]`, Python `datetime.timedelta`; numbers and `timedelta` values may
+be negative.
 
 ### 5.6 `choice`
 
@@ -432,29 +446,42 @@ The library ships the table for every CLDR locale (FLT-LOC-001); the columns abo
   as `filtering.describe.not {content}`. An `all` without children, other than the root `all` (FLT-DSC-002), MUST
   be described as `filtering.describe.everyRow`, an `any` without children as `filtering.describe.noRow`.
 - **FLT-DSC-006** Every kind MUST format its canonical value as an operand of the record locale (the text of one
-  operand, quotes removed, §4.1) that the kind reads back as a plain operand to the same canonical value for that
-  kind and locale (`format` then reading the operand is the identity): `number` with `L.decimal`; date periods as
-  `Y`, `Qn.Y`, `Wn.Y`, and day and month in `L.dateOrder` with `L.dateSeparator`; `time` as `H:MM[:SS]`, with
-  `am`/`pm` when `L.hour12`; `duration` as the shortest unit sequence (`1h30min`); `text` as the value. The operand
-  is not filter text: written into filter text it needs quotes when it contains whitespace or syntax (`"a b"`,
-  `";"`), and a text value containing `"` has no filter text form. Vectors: `tests/vectors/format/`.
+  operand, quotes removed, §4.1) that the kind reads back as a plain operand to the same canonical value for that kind
+  and locale (`format` then reading the operand is the identity): `number` with `L.decimal`; date periods as `Y`,
+  `Qn.Y`, `Wn.Y`, and day and month in `L.dateOrder` with `L.dateSeparator`; `time` as `H:MM[:SS]`, with `am`/`pm` when
+  `L.hour12`; `duration` as `-` for a negative value followed by the shortest unit sequence of its magnitude (`1h30min`,
+  `-2min`); a relative value as `+` (for `n` ≥ 0) or `-` followed by the shortest unit sequence of |n| (`+30min`, `-7d`,
+  `+0s`); `text` as the value. The operand is not filter text: written into filter text it needs quotes when it contains
+  whitespace or syntax (`"a b"`, `";"`), and a text value containing `"` has no filter text form. Vectors:
+  `tests/vectors/format/`.
 - **FLT-DSC-007** `errorText(error, t)` MUST return `t("filtering.errors.<code>", params)` where `<code>` is the error
   code without its namespace and `params` are the error's params plus `column`, the position counted from 1, for an
   error with a position.
 - **FLT-DSC-008** The catalogue MUST be one vue-i18n JSON file per language under `locales/` with every message under
   the top-level key `filtering`: `filtering.errors.<code>` for every ERR code, `filtering.describe.*` for FLT-DSC-002
-  to FLT-DSC-005, `filtering.help.*` for FLT-DSC-009. The library ships `en` and `sl`. Every message MUST compile
-  without warnings in vue-i18n and in vue-i18n-python.
+  to FLT-DSC-005 and FLT-DSC-011, `filtering.help.*` for FLT-DSC-009, `filtering.input.*` for FLT-FLD-006. The
+  library ships `en` and `sl`. Every message MUST compile without warnings in vue-i18n and in vue-i18n-python.
 - **FLT-DSC-009** `help(fields, t)` MUST return a list of sections `{heading, items}`: the section
   `filtering.help.syntax` (items `words`, `phrase`, `field`, `alternatives`, `comparison`, `equality`, `range`,
   `negation`, `empty`, `regex`), then one section `filtering.help.kinds.<kind>` for each kind used by `fields`, in
   the order `text`, `number`, `date` (also for `datetime`), `time`, `duration`, `choice`, then extension kinds in
   registration order. Each section's heading is `<section>.heading` and its items are `<section>.items.<key>` in the
-  order the kind declares. `helpHtml(fields, t)` MUST render the same sections as `<p><strong>heading</strong></p>`
-  followed by `<ul>` of `<li>` items, every text HTML-escaped (`&`, `<`, `>`, `"`, `'` as numeric references).
+  order the kind declares, followed by the kind's field items: for each field of `fields` (in list order) whose kinds
+  include the kind, the item `fieldHelp(field)` / `field_help(field)` returns, translated with its params. `duration`
+  gives `filtering.help.kinds.duration.fieldUnit.<unit>` with param `field` (the field's label) for a field whose
+  `unit` option is `d`, `h`, `min` or `s`, and no item for any other field. `helpHtml(fields, t)` MUST render the
+  same sections as `<p><strong>heading</strong></p>` followed by `<ul>` of `<li>` items, every text HTML-escaped
+  (`&`, `<`, `>`, `"`, `'` as numeric references).
 - **FLT-DSC-010** In Python, `dynamicforms_filtering.i18n.translator(locale, messages=None)` (extra `[i18n]`) MUST
   return a `t` built on vue-i18n-python over the shipped catalogue merged with `messages`, with the fallback locale
-  `en`. The TS core ships no translator: an application merges the catalogue into its own vue-i18n messages.
+  `en`. The TS core ships no translator: an application merges the catalogue into its own vue-i18n messages. The
+  subpath `translatable` (optional peer `@dynamicforms/translatable`) MUST export `translateStrings(t, namespace?)`
+  and a `translate` usable as `t`: a key `filtering.<path>` is looked up as `<namespace>.<path>` (`<path>` without a
+  namespace) and falls back to the shipped `en` message, then to the key; any other key is looked up as it is.
+- **FLT-DSC-011** In a description (FLT-DSC-003, FLT-DSC-004), a relative value of a `date`, `datetime` or `time`
+  condition MUST be formatted as `filtering.describe.relative.future {offset}` for `n` > 0,
+  `filtering.describe.relative.past {offset}` for `n` < 0 and `filtering.describe.relative.now` for `n` = 0, with
+  `offset` the shortest unit sequence of |n| (`Departure < 30min from now`, `Day > 7d ago`).
 
 ### 7.2 `FLT-ERR-` — errors
 
@@ -488,7 +515,7 @@ The library ships the table for every CLDR locale (FLT-LOC-001); the columns abo
   | `unknown_zone` | parse, validate | `zone` | The zone is not a name of the shipped IANA table, or the platform lacks its zone (FLT-FMT-009). |
   | `too_long` | parse | `limit` | The text is longer than the limit (FLT-TXT-024). |
   | `too_complex` | parse, validate | `limit` | The record has more conditions or a deeper nesting than the limits. |
-  | `collation_unavailable` | executor construction | `collation` | The locale collation is requested where it is not available (FLT-MCH-008). |
+  | `collation_unavailable` | executor construction, matching | `collation` | The locale collation is needed where it is not available (FLT-MCH-008). |
 
 - **FLT-ERR-005** Every code of FLT-ERR-004 and of every extension MUST have a message in every shipped catalogue
   language. Extension codes use the extension's own namespace (`app.<code>`) and their messages are the
@@ -517,10 +544,11 @@ The library ships the table for every CLDR locale (FLT-LOC-001); the columns abo
     format(value: V, context: KindContext): string;
     match(condition: Condition, value: unknown, context: MatchContext): boolean;
     describe?(condition: Condition, field: FieldDefinition, context: KindContext): { key: string; params: object } | null;
+    fieldHelp?(field: FieldDefinition): { key: string; params: object } | null;  // a help item about one field
   }
   interface Alternative { operator: string; operands: readonly (string | null)[]; text: string; position: number }
   interface KindContext { locale: string; conventions: LocaleConventions; zone: string | null; filtering: Filtering }
-  interface MatchContext extends KindContext { collation: Collation }
+  interface MatchContext extends KindContext { collation: Collation; now?: number }  // now: FLT-MCH-018
   ```
 
   ```python
@@ -536,6 +564,9 @@ The library ships the table for every CLDR locale (FLT-LOC-001); the columns abo
       def match(self, condition: Condition, value: Any, context: MatchContext) -> bool: ...
       def describe(self, condition: Condition, field: FieldDefinition, context: KindContext) -> tuple[str, dict] | None: ...
   ```
+
+  A Python kind MAY also have `help_section` and `field_help(field) -> tuple[str, dict] | None`; both are optional
+  and outside the protocol.
 
   `Alternative.operands` holds one operand for a prefix operator and plain, two for range (`null` for a missing
   end), none for `empty`; `operator` is the syntax operator.
@@ -576,6 +607,14 @@ The library ships the table for every CLDR locale (FLT-LOC-001); the columns abo
   field name, the first label wins, a function label called, `RenderContent` reduced to its text) applied to
   `definitions` (name → `Omit<FieldDefinition, 'label'>`); columns without a definition or with an empty label are
   left out.
+- **FLT-FLD-006** The TS export `@dynamicforms/filtering/vuetify` MUST provide the search input `DfFilterInput`
+  (Vue 3, Vuetify 4) over `fields`, `locale` and `zone`. It MUST emit the record of its text when the text is applied
+  (Enter; with `apply: 'live'` also after a debounce): `null` for an empty or blank text; for a text with a parse
+  error nothing while `keepRecordOnError` is true (the default), else `null`; and only a record that differs from the
+  applied one. The row under the input MUST show the error text (FLT-DSC-007) of a parse error, the hint for an empty
+  text, else the description (FLT-DSC-001) of the parsed record. Its help MUST hold the sections of FLT-DSC-009 with,
+  after `filtering.help.syntax`, a section `filtering.input.fields` listing every field with its aliases and kinds.
+  Its own strings are `filtering.input.*` of the catalogue.
 
 ### 7.5 `FLT-FMT-` — the record format
 
@@ -596,8 +635,9 @@ The library ships the table for every CLDR locale (FLT-LOC-001); the columns abo
   `null`, so a record from either implementation is byte-identical after `JSON.stringify` / `json.dumps(...,
   ensure_ascii=False, separators=(",", ":"))`.
 - **FLT-FMT-008** Readers MUST compare records structurally; the byte form of FLT-FMT-007 serves tests and caching.
-- **FLT-FMT-009** A record MUST have `zone` when a condition's kind has `needsZone` (`datetime`, `time`), else
-  `zone_required`. `zone` MUST be a name of the shipped IANA table `dynamicforms_filtering/data/zones.json`
+- **FLT-FMT-009** A record MUST have `zone` when a condition's kind has `needsZone` (`datetime`, `time`) or a `date`
+  condition has a relative value (§2.3), else `zone_required` (validate: at the condition's `kind`, or its `value` for
+  the relative `date` value). `zone` MUST be a name of the shipped IANA table `dynamicforms_filtering/data/zones.json`
   (`unknown_zone`): a `Zone` or `Link` name of the IANA time zone database release it names, exactly in its letter
   case, without the zones of its `backward` and `factory` files and without names of system databases (`localtime`,
   `posixrules`, `posix/…`, `right/…`). A link is evaluated as the zone it resolves to; parse writes `zone` as given.
@@ -636,19 +676,21 @@ executors as FLT-PLG-013 states.
   `String.prototype.toLowerCase`, Python `str.lower`), with the tailoring of `tr` and `az`: `I` → `ı` and `İ` → `i`
   before the mapping, for a record locale whose language subtag is `tr` or `az`.
 - **FLT-MCH-006** `text`: `contains` holds when fold(operand) is a substring of fold(row value); `eq` when they are
-  equal; `regex` when the pattern finds a match anywhere in the NFC row value, case-insensitively (FLT-OPR-006). With
-  `foldDiacritics`, both sides of `contains` and `eq`, and the row value of `regex`, additionally lose every code
-  point of general category `M*` after NFD decomposition. Diacritics are otherwise significant (`kovac` does not
-  match `Kovač`).
+  equal; `regex` when the pattern finds a match anywhere in the NFC row value, case-insensitively (FLT-OPR-006).
+  Both sides of `contains` and `eq` additionally lose every code point of general category `M*` after NFD
+  decomposition (`kovac` matches `Kovač`), unless the field's option `foldDiacritics` is `false`. `regex` always
+  sees the diacritics of the row value.
 - **FLT-MCH-007** `text` `gt`, `gte`, `lt`, `lte` MUST compare the row value with the operand by the executor's
   collation (FLT-MCH-008); the range is inclusive at both ends.
 - **FLT-MCH-008** A collation is `fold` or `locale`. `fold` compares fold(a) and fold(b) code point by code point
   (TS MUST NOT compare UTF-16 code units). `locale` is the ICU collator of the record locale at primary strength
-  (TS `Intl.Collator(locale, {sensitivity: "base"})`; Python PyICU, extra `[icu]`). The default is `fold`. Python
-  executors MUST raise `collation_unavailable` at construction when `locale` is requested without PyICU.
-- **FLT-MCH-009** `number`: the condition's decimal is compared with the row value numerically. TS converts the
-  decimal with `Number()`. Python compares a `float` row value with `float(decimal)` and an `int` or `Decimal` row
-  value with `Decimal(decimal)`. `NaN` and infinities never match.
+  (TS `Intl.Collator(locale, {sensitivity: "base"})`; Python PyICU, extra `[icu]`). The default is `locale`. Without
+  PyICU, Python executors MUST raise `collation_unavailable` at construction when the record has a `text` condition
+  with `gt`, `gte`, `lt` or `lte`, and while matching when another kind compares by the collation.
+- **FLT-MCH-009** `number`: the condition's decimal (FLT-OPD-004; a JSON number as the decimal of its shortest
+  round-trip form) is compared with the row value numerically. TS converts the decimal with `Number()`. Python
+  compares a `float` row value with `float(decimal)` and an `int` or `Decimal` row value with `Decimal(decimal)`.
+  `NaN` and infinities never match.
 - **FLT-MCH-010** `duration`: the row value converted to seconds (number × `valueUnit` seconds; ISO duration;
   `timedelta.total_seconds()`) is compared with the condition's seconds as a point.
 - **FLT-MCH-011** Period semantics, for `date`, `datetime` and `time`: with the period `[s, e)`, `eq` holds for
@@ -669,6 +711,13 @@ executors as FLT-PLG-013 states.
 - **FLT-MCH-016** `empty` holds for a `null`/`None` or missing row value, an empty list, and for `text` and `choice`
   the empty string. A string of whitespace is not empty.
 - **FLT-MCH-017** A row value of a type the condition's kind does not read MUST NOT match and MUST NOT raise.
+- **FLT-MCH-018** A relative value (§2.3) MUST be resolved by the executor with its `now` (FLT-PLG-002,
+  FLT-PLG-014), an instant in epoch milliseconds, once per predicate or `Q`. The instant `t` is `now + n × 1000`
+  clamped to [0001-01-01T00:00:00.000Z, 9999-12-31T23:59:59.999Z]. The period of the value, compared by
+  FLT-MCH-011: `datetime` `[t, t + 1 ms)`, with `s` = −∞ when `t` is the first instant and `e` = +∞ when `t` is the
+  last; `date` the day of `t`'s wall-clock time in the record zone, clamped to 0001-01-01 … 9999-12-31; `time`
+  `[w, w + 1 ms)` with `w` the time of day of `t`'s wall-clock time in the record zone, so a range of relative times
+  does not cross midnight (FLT-MCH-014).
 
 ### 7.8 `FLT-OPD-` — built-in operand kinds
 
@@ -679,13 +728,20 @@ executors as FLT-PLG-013 states.
 - **FLT-OPD-003** Every number, date, time and duration form uses ASCII digits only (§4.1).
 - **FLT-OPD-004** Canonical number: no leading zeros in the integer part (one `0` for zero), no trailing zeros in
   the fraction, no `.` without a fraction, `.` as separator, `-` only for a non-zero value (`007` → `7`, `-0,50` →
-  `-0.5`, `-0` → `0`).
+  `-0.5`, `-0` → `0`). Writers (parse and every other producer of records) MUST write a `number` value as a canonical
+  decimal string. Readers (validation, executors, description) MUST also accept a finite JSON number (not a boolean)
+  and treat it as the canonical decimal of its shortest round-trip form without exponent (`12.5` → `"12.5"`, `1e21` →
+  `"1000000000000000000000"`); an integer beyond 2⁵³ − 1 is exact in Python and rounded to a double in TS.
 - **FLT-OPD-005** Date periods MUST use the proleptic Gregorian calendar and years 0001–9999. Week `Wn.Y` is week n
   of ISO week-year Y (week 1 contains 4 January). Canonical forms zero-pad month, day and week to two digits.
-- **FLT-OPD-006** `duration` values MUST be whole non-negative seconds of at most 2⁵³ − 1; a text whose value is not
-  is not a duration. Unit names match ASCII letters in either case only, without Unicode case folding (`ſ` is not
-  `s`).
+- **FLT-OPD-006** `duration` values MUST be whole seconds, negative or not, with a magnitude of at most 2⁵³ − 1; a text
+  whose value is not is not a duration. Unit names match ASCII letters in either case only, without Unicode case folding
+  (`ſ` is not `s`).
 - **FLT-OPD-007** `choice` codes are strings; an integer row value is compared as its decimal string.
+- **FLT-OPD-008** A relative operand MUST be `+` or `-` followed by one of the duration forms of §5.5 other than the
+  bare number, read with the record locale's `L.decimal`; its value is `{"relative": n}` with `n` the duration's
+  seconds, negated after `-` (`-0s` gives `0`). `date`, `datetime` and `time` read it (§5.3, §5.4); `number` and
+  `duration` read no relative operand: a `-` on a `number` or `duration` operand is the sign of its value (§5.2, §5.5).
 
 ### 7.9 `FLT-OPR-` — operators
 
@@ -744,6 +800,7 @@ executors as FLT-PLG-013 states.
   | --- | --- | --- | --- | --- |
   | in-memory | `./memory` | `dynamicforms_filtering.memory` | — | — |
   | vue-grid fields | `./vue-grid` | — | — | `@dynamicforms/vue-grid`, `@dynamicforms/vuetify-inputs` (optional peers) |
+  | search input | `./vuetify` | — | — | `vue`, `vuetify`, `@dynamicforms/vuetify-inputs`, `@dynamicforms/vuetify-modal-form-kit`, `@dynamicforms/translatable`, `vue-cached-icon` (optional peers) |
   | adorm | — | `dynamicforms_filtering.adorm` | `adorm` | `adorm` |
   | Django ORM | — | `dynamicforms_filtering.django` | `django` | `Django` |
   | fastapi-viewsets | `./fastapi-viewsets` | `dynamicforms_filtering.fastapi_viewsets` | `fastapi-viewsets` | Python: `dynamicforms-fastapi-viewsets`, `pydantic`; npm: — |
@@ -763,10 +820,12 @@ executors as FLT-PLG-013 states.
 - **FLT-PLG-001** Every executor MUST validate the record against the field list (FLT-ERR-003) and MUST refuse a
   condition it cannot translate with `unsupported_operator`, never skip it.
 - **FLT-PLG-002** The in-memory executor MUST implement §7.7 exactly:
-  TS `createMatcher(record, fields, {value?, collation?, filtering?}) → (row) => boolean` and
-  `filterRows(record, fields, rows, options?)`; Python `matcher(record, fields, *, value=None, collation="fold",
-  filtering=None) -> Callable[[Any], bool]` and `filter_rows(record, fields, rows, **options) -> list`.
-  `filterRows` with a `null` record returns every row.
+  TS `createMatcher(record, fields, {value?, collation?, now?, filtering?}) → (row) => boolean` and
+  `filterRows(record, fields, rows, options?)`; Python `matcher(record, fields, *, value=None, collation="locale",
+  filtering=None, now=None) -> Callable[[Any], bool]` and `filter_rows(record, fields, rows, **options) -> list`.
+  `filterRows` with a `null` record returns every row. `now` (TS `Date` or epoch milliseconds, Python an aware
+  `datetime`; a naive one raises `ValueError`) is the moment of FLT-MCH-018; the default is the time the predicate
+  is created.
 - **FLT-PLG-010** A database executor MUST take bindings by field name. A binding is a path string (the default is
   the field name) or an object with `condition(condition, context) -> Q`; a path binding takes the options
   `to_db` (callable converting a value for the column, e.g. an instant to a Unix timestamp), `source` (`"time"` or
@@ -775,19 +834,24 @@ executors as FLT-PLG-013 states.
   with every condition on its field before building any `Q`, so a binding can resolve values with its own queries.
 - **FLT-PLG-012** Database executors MUST translate through a registry keyed by `(kind, op)`, extensible with
   `register(kind, op, translator)`. The built-in path translations are: `text` `contains` → `icontains`, `eq` →
-  `iexact`, comparisons → `gt`/`gte`/`lt`/`lte`, `regex` → `iregex` with the pattern translated (FLT-OPR-006),
-  `empty` → `isnull` or `exact ""`; `number` comparisons with `Decimal`; `date`/`datetime`/`time` periods as
-  comparisons with `[s, e)` (FLT-MCH-011, instants in the record zone for `datetime`, the wall-clock time in the
-  record zone for a `time` field with `source: "datetime"`); `duration` with `timedelta` or numbers in `unit`;
-  `choice` `in` → `in`; `any` of nothing → `Q(pk__in=[])`; `all` of nothing → `Q()`.
+  `iexact`, both on the column and the operand without diacritics (`UNACCENT` on PostgreSQL) unless the field has
+  `foldDiacritics: false`, comparisons → `gt`/`gte`/`lt`/`lte`, `regex` → `iregex` with the pattern translated
+  (FLT-OPR-006), `empty` → `isnull` or `exact ""`; `number` comparisons with `Decimal`; `date`/`datetime`/`time`
+  periods as comparisons with `[s, e)` (FLT-MCH-011, instants in the record zone for `datetime`, the wall-clock time
+  in the record zone for a `time` field with `source: "datetime"`; relative values resolved by FLT-MCH-018 at query
+  build time); `duration` with `timedelta` or numbers in
+  `unit`; `choice` `in` → `in`; `any` of nothing → `Q(pk__in=[])`; `all` of nothing → `Q()`.
 - **FLT-PLG-013** Database executors MUST keep FLT-MCH-001, -003, -004 and -016: `not` holds for rows whose field is
   null, and every condition on a multi-valued path is evaluated on its own (one subquery or `Exists` per condition),
-  never as several conditions on one related row. Case-insensitivity and text order follow the database
-  (`icontains`, the column's collation), not FLT-MCH-005 to -008; vectors marked `memoryOnly` (FLT-VEC-006) state
-  where the result differs.
+  never as several conditions on one related row. Case-insensitivity, diacritic folding and text order follow the
+  database (`icontains`, PostgreSQL `unaccent`, the column's collation), not FLT-MCH-005 to -008; vectors marked
+  `memoryOnly` (FLT-VEC-006) state where the result differs. Diacritic folding needs the PostgreSQL extension
+  `unaccent` in the database; the Django executor folds on SQLite with a function that removes the combining marks of
+  FLT-MCH-006 and raises `NotSupportedError` on any other database.
 - **FLT-PLG-014** The adorm executor: `async def filter_q(record, fields, bindings=None, *, model, filtering=None,
-  registry=None) -> adorm.Q`. The Django executor: `def filter_q(record, fields, bindings=None, *, model,
-  filtering=None, registry=None) -> django.db.models.Q`. Both share one translation core. `model` is the queried
+  registry=None, now=None) -> adorm.Q`. The Django executor: `def filter_q(record, fields, bindings=None, *, model,
+  filtering=None, registry=None, now=None) -> django.db.models.Q`. Both share one translation core. `now` is as in
+  FLT-PLG-002, its default the time `filter_q` is called; the `Q` holds the resolved bounds. `model` is the queried
   model (`queryset.model`) and is required, so FLT-PLG-013 holds for every call; `None` raises `TypeError`. A database
   error caused by a regex is re-raised as `FilteringError` `invalid_regex` by the context manager `regex_errors()`
   that each module exports. `regex` conditions run on PostgreSQL (both executors) and SQLite (Django executor); the
@@ -866,21 +930,25 @@ executors as FLT-PLG-013 states.
 - **FLT-VEC-005** `tests/vectors/validate/*.json`: cases `{name, fields, record, error}` (`error` `null` for a valid
   record).
 - **FLT-VEC-006** `tests/vectors/match/*.json`: cases `{name, fields, record | (text, locale, zone?), rows, expect,
-  collation?, memoryOnly?}`; `rows` are JSON values (dates as strings), `expect` the indices of the matching rows.
-  The database plugin suites MUST run every case without `memoryOnly` against PostgreSQL.
+  collation?, memoryOnly?, now?}`; `rows` are JSON values (dates as strings), `expect` the indices of the matching
+  rows, `now` the executor's `now` as an ISO 8601 instant in UTC (`2026-10-21T08:00:00Z`). The database plugin suites
+  MUST run every case without `memoryOnly` against PostgreSQL.
 - **FLT-VEC-007** `tests/vectors/describe/*.json`: cases `{name, fields, locale, record | text, expect}` with the shipped
   catalogue; `tests/vectors/errors/*.json`: cases `{name, locale, error, expect}` for `errorText`.
 - **FLT-VEC-008** Both packages MUST export a runner (`./vectors`, `dynamicforms_filtering.vectors`) that runs a
-  vectors directory against a `Filtering` instance, for an application's extension kinds.
-- **FLT-VEC-009** Each `name` MUST be unique within its file. A case MUST NOT contain a JSON float except in `rows`.
+  vectors directory against a `Filtering` instance, for an application's extension kinds, with an option `now` for
+  the match cases without one.
+- **FLT-VEC-009** Each `name` MUST be unique within its file. A case MUST NOT contain a JSON float except in `rows`
+  and in the `value` of a `number` condition.
 - **FLT-VEC-010** The vectors MUST cover at least: decimal comma and point (`sl`, `de`, `en`); the date orders `DMY`
-  (`sl`, `en-GB`), `MDY` (`en`), `YMD` (`ja`) with every date form and every separator; non-existent dates, leap
-  years, week 53 and week 1 across a year boundary; every duration form, decimal durations and the `unit` option;
-  every time form, `am`/`pm`, second precision; time periods at 23:59; `datetime` periods across a DST change in
+  (`sl`, `en-GB`), `MDY` (`en`), `YMD` (`ja`) with every date form and every separator; non-existent dates, leap years,
+  week 53 and week 1 across a year boundary; every duration form, decimal durations, negative durations and the `unit`
+  option; every time form, `am`/`pm`, second precision; time periods at 23:59; `datetime` periods across a DST change in
   `Europe/Ljubljana` and a midnight DST gap (`America/Santiago`); every syntax operator and error code with its
   position; quoting inside prefixes, regexes and operands; code points outside the BMP in positions; the `tr` fold;
-  `null`, missing, list and wrong-type row values; `not` over null and list values; `empty`; multi-kind fields;
-  `choice` label matching; extension kind and operator registration.
+  `null`, missing, list and wrong-type row values; `not` over null and list values; `empty`; multi-kind fields; `choice`
+  label matching; extension kind and operator registration; relative values of `date`, `datetime` and `time` with every
+  duration form, their resolution in the record zone, across a DST change and at the clamped ends.
 
 ---
 
@@ -892,8 +960,9 @@ executors as FLT-PLG-013 states.
 | maximum conditions in a record | `limits.conditions` | `limits.conditions` | 500 | conditions |
 | maximum nesting depth | `limits.depth` | `limits.depth` | 16 | group levels |
 | maximum regex length | `limits.regexLength` | `limits.regex_length` | 200 | code points |
-| collation of the in-memory executor | `collation` | `collation` | `"fold"` | `"fold"`, `"locale"` |
+| collation of the in-memory executor | `collation` | `collation` | `"locale"` | `"locale"`, `"fold"` |
 | parse zone | `zone` | `zone` | TS: runtime zone; Python: none | IANA name |
+| moment of relative values | `now` | `now` | the time the predicate or `Q` is built | TS `Date` or epoch ms; Python aware `datetime` |
 
 ---
 

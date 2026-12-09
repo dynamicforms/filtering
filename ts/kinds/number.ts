@@ -28,16 +28,43 @@ export function isCanonicalNumber(value: unknown): value is string {
   return typeof value === 'string' && CANONICAL.test(value) && value !== '-0';
 }
 
-/** A canonical decimal in the locale's form. */
-export function formatNumber(value: string, context: KindContext): string {
-  return value.replace('.', context.conventions.decimal);
+/** Whether `value` is a number value of a record (FLT-OPD-004): a canonical decimal or a finite JSON number. */
+export function isNumberValue(value: unknown): value is string | number {
+  return isCanonicalNumber(value) || (typeof value === 'number' && Number.isFinite(value));
 }
 
-export const numberKind: OperandKind<string> = scalarKind<string, number>({
+/**
+ * A number value as a canonical decimal (FLT-OPD-004); a JSON number gives the digits of its shortest round-trip
+ * form, without an exponent.
+ */
+export function decimalOf(value: string | number): string {
+  if (typeof value === 'string') return value;
+  const [mantissa, exponent = '0'] = String(Math.abs(value)).split('e');
+  const [integer, fraction = ''] = mantissa.split('.');
+  let digits = integer + fraction;
+  let point = integer.length + Number(exponent);
+  if (point <= 0) {
+    digits = '0'.repeat(1 - point) + digits;
+    point = 1;
+  } else if (point > digits.length) {
+    digits += '0'.repeat(point - digits.length);
+  }
+  const whole = digits.slice(0, point).replace(/^0+(?=\d)/u, '');
+  const rest = digits.slice(point).replace(/0+$/u, '');
+  const text = rest ? `${whole}.${rest}` : whole;
+  return value < 0 && text !== '0' ? `-${text}` : text;
+}
+
+/** A number value in the locale's form. */
+export function formatNumber(value: string | number, context: KindContext): string {
+  return decimalOf(value).replace('.', context.conventions.decimal);
+}
+
+export const numberKind: OperandKind<string | number> = scalarKind<string | number, number>({
   name: 'number',
   help: ['format', 'compare'],
   parse: (text, context) => parseNumber(text, context.conventions.decimal),
-  isCanonical: isCanonicalNumber,
+  isCanonical: isNumberValue,
   format: formatNumber,
   point: (value) => Number(value),
   read: (value) => (typeof value === 'number' && Number.isFinite(value) ? value : null),

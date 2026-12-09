@@ -1,12 +1,16 @@
 """The in-memory executor (FLT-PLG-002): a record as a predicate over rows, with the semantics of §7.7."""
 
+import datetime as dt
+import time
+
 from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
 from .errors import error, FilteringError
 from .fields import FieldDefinition
 from .filtering import DEFAULT, Fields, Filtering
-from .kinds.base import Collation, FoldCollation, MatchContext, Node
+from .kinds.base import Collation, COMPARISONS, FoldCollation, MatchContext, Node
+from .kinds.relative import epoch_ms
 
 MISSING: Any = object()
 
@@ -35,6 +39,15 @@ class LocaleCollation:
         return self._collator.compare(a, b)
 
 
+class UnavailableCollation:
+    """The `locale` collation without PyICU: `compare` raises `FilteringError` `collation_unavailable`."""
+
+    name = "locale"
+
+    def compare(self, _a: str, _b: str) -> int:
+        raise FilteringError(error("collation_unavailable", collation=self.name))
+
+
 def _collation(name: "str | Collation", locale: str) -> Collation:
     if not isinstance(name, str):
         return name
@@ -44,8 +57,24 @@ def _collation(name: "str | Collation", locale: str) -> Collation:
         try:
             return LocaleCollation(locale)
         except ImportError:
-            raise FilteringError(error("collation_unavailable", collation=name)) from None
+            return UnavailableCollation()
     raise ValueError(f"Unknown collation: {name!r}")
+
+
+def _compares_text(node: Node | None) -> bool:
+    """Whether `node` has a `text` condition that orders values (`gt`, `gte`, `lt`, `lte`)."""
+    stack = [node]
+    while stack:
+        item = stack.pop()
+        if item is None:
+            continue
+        if "all" in item or "any" in item:
+            stack.extend(item.get("all", item.get("any")))
+        elif "not" in item:
+            stack.append(item["not"])
+        elif item["kind"] == "text" and item["op"] in COMPARISONS:
+            return True
+    return False
 
 
 def _is_list(value: Any) -> bool:
@@ -60,6 +89,7 @@ class _Matcher:
         fields: tuple[FieldDefinition, ...],
         value: Accessor,
         collation: "str | Collation",
+        now: dt.datetime | None,
     ):
         self.filtering = filtering
         self.where = record["where"]
@@ -67,10 +97,19 @@ class _Matcher:
         self.value = value
         locale = record["locale"]
         collation_object = _collation(collation, locale)
+        if isinstance(collation_object, UnavailableCollation) and _compares_text(self.where):
+            raise FilteringError(error("collation_unavailable", collation=collation_object.name))
         base = filtering.context(locale, record.get("zone"))
+        moment = time.time_ns() // 1_000_000 if now is None else epoch_ms(now)
         self.contexts = {
             name: MatchContext(
-                base.locale, base.conventions, base.zone, filtering, collation=collation_object, field=definition
+                base.locale,
+                base.conventions,
+                base.zone,
+                filtering,
+                collation=collation_object,
+                field=definition,
+                now=moment,
             )
             for name, definition in self.fields.items()
         }
@@ -115,11 +154,15 @@ def matcher(
     fields: Fields,
     *,
     value: Accessor | None = None,
-    collation: "str | Collation" = "fold",
+    collation: "str | Collation" = "locale",
     filtering: Filtering | None = None,
+    now: dt.datetime | None = None,
 ) -> Callable[[Any], bool]:
-    """A predicate that holds for the rows `record` selects; every row for a `None` record. `collation` is `"fold"`,
-    `"locale"` or a `Collation`. Raises `FilteringError` for an invalid record and for `"locale"` without PyICU."""
+    """A predicate that holds for the rows `record` selects; every row for a `None` record. `collation` is `"locale"`
+    (PyICU, extra `icu`), `"fold"` or a `Collation`; `now` (an aware `datetime`, default the time the predicate is
+    created) is the moment relative values count from. Raises `FilteringError` for an invalid record and
+    `collation_unavailable` for `"locale"` without PyICU when the record orders `text` values; another kind that
+    compares by the collation raises it while matching."""
     filtering = filtering or DEFAULT
     if record is None:
         return lambda _row: True
@@ -127,7 +170,7 @@ def matcher(
     found = filtering.validate(record, definitions)
     if found is not None:
         raise FilteringError(found)
-    return _Matcher(filtering, record, definitions, value or default_value, collation)
+    return _Matcher(filtering, record, definitions, value or default_value, collation, now)
 
 
 def filter_rows(record: dict[str, Any] | None, fields: Fields, rows: Iterable[Any], **options: Any) -> list[Any]:

@@ -9,8 +9,10 @@ export type ValueAccessor = (row: unknown, field: FieldDefinition) => unknown;
 export interface EvaluatorOptions {
   /** Field accessor (FLT-MCH-002); default: the row's own property of the field's name. */
   value?: ValueAccessor;
-  /** `fold` (default), `locale` or an own collation (FLT-MCH-008). */
+  /** `locale` (default), `fold` or an own collation (FLT-MCH-008). */
   collation?: 'fold' | 'locale' | Collation;
+  /** The moment relative values count from (§2.3); default the time the predicate is created. */
+  now?: Date | number;
 }
 
 export type Predicate = (row: unknown) => boolean;
@@ -23,8 +25,8 @@ export function ownProperty(row: unknown, field: FieldDefinition): unknown {
 
 /** The collation named by `collation` for `locale`. */
 export function resolveCollation(collation: EvaluatorOptions['collation'], locale: string): Collation {
-  if (collation === undefined || collation === 'fold') return foldCollation(locale);
-  if (collation === 'locale') return localeCollation(locale);
+  if (collation === undefined || collation === 'locale') return localeCollation(locale);
+  if (collation === 'fold') return foldCollation(locale);
   return collation;
 }
 
@@ -77,6 +79,7 @@ export function createEvaluator(
     zone: record.zone ?? null,
     filtering,
     collation,
+    now: options.now === undefined ? Date.now() : Math.floor(Number(options.now)),
   };
   const contexts = new Map<string, MatchContext>();
   const contextOf = (field: FieldDefinition) => {

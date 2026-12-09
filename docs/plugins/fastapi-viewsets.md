@@ -45,7 +45,7 @@ A field list that is not valid raises `ValueError` when the model is built.
 
 ## Applying the filter
 
-`async apply_filtering(query, records, fields, bindings=None, *, value=None, collation="fold")` returns `records`
+`async apply_filtering(query, records, fields, bindings=None, *, value=None, collation="locale")` returns `records`
 narrowed by the records of `query.fltr`:
 
 | `records` | Executor |

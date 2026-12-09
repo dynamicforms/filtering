@@ -57,6 +57,8 @@ export default defineConfig({
         index: resolve(import.meta.dirname, 'ts/index.ts'),
         memory: resolve(import.meta.dirname, 'ts/plugins/memory/index.ts'),
         'vue-grid': resolve(import.meta.dirname, 'ts/plugins/vue-grid/index.ts'),
+        vuetify: resolve(import.meta.dirname, 'ts/plugins/vuetify/index.ts'),
+        translatable: resolve(import.meta.dirname, 'ts/plugins/translatable/index.ts'),
         'fastapi-viewsets': resolve(import.meta.dirname, 'ts/plugins/fastapi-viewsets/index.ts'),
         vectors: resolve(import.meta.dirname, 'ts/vectors/index.ts'),
       },
@@ -64,7 +66,7 @@ export default defineConfig({
       fileName: (format, name) => (format === 'cjs' ? `${name}.cjs` : `${name}.js`),
     },
     // Node built-ins and the optional peers stay imports of the consumer.
-    rollupOptions: { external: [/^node:/, /^@dynamicforms\//] },
+    rollupOptions: { external: [/^node:/, /^@dynamicforms\//, 'vue', 'vue-cached-icon', /^vuetify(\/|$)/] },
   },
   test: {
     coverage: { provider: 'v8', include: ['ts/**/*'], exclude: ['**/index.ts'] },

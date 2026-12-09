@@ -26,6 +26,11 @@
     {"name": "hu 2026-08", "kind": "date", "locale": "hu", "value": "2026-08", "text": "2026.8"},
     {"name": "hu 2026-10-21", "kind": "date", "locale": "hu", "value": "2026-10-21", "text": "2026.10.21"},
     {"name": "xx 2026-08", "kind": "date", "locale": "xx", "value": "2026-08", "text": "2026-8"},
-    {"name": "xx 2026-10-21", "kind": "date", "locale": "xx", "value": "2026-10-21", "text": "2026-10-21"}
+    {"name": "xx 2026-10-21", "kind": "date", "locale": "xx", "value": "2026-10-21", "text": "2026-10-21"},
+    {"name": "sl relative 1800", "kind": "date", "locale": "sl", "value": {"relative": 1800}, "text": "+30min"},
+    {"name": "sl relative -604800", "kind": "date", "locale": "sl", "value": {"relative": -604800}, "text": "-7d"},
+    {"name": "en relative -5400", "kind": "date", "locale": "en", "value": {"relative": -5400}, "text": "-1h30min"},
+    {"name": "en relative 0", "kind": "date", "locale": "en", "value": {"relative": 0}, "text": "+0s"},
+    {"name": "sl relative 90061", "kind": "date", "locale": "sl", "value": {"relative": 90061}, "text": "+1d1h1min1s"}
   ]
 }

@@ -12,21 +12,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Record format version 1: a filter as JSON (`version`, `locale`, `zone`, `where`) with conditions and `all`, `any`,
   `not` groups, validation against a field list, and a canonical serialisation that is byte-identical in TypeScript
-  and Python.
+  and Python. `number` values are written as decimal strings and read as a string or a JSON number (`"12.5"`,
+  `12.5`).
 - Text parser: words, quoted phrases (also typographic quotes), field prefixes by label or alias, alternatives with
   `;`, comparisons, `=`, ranges, `!` negation, `=""` for empty values and regular expressions of a portable subset;
   errors with their position, and limits on text length, conditions, nesting depth and regex length.
 - Operand kinds `text`, `number`, `date`, `datetime`, `time`, `duration` and `choice`, with locale-dependent number and
   date forms from a table generated from CLDR, and period semantics for dates, date-times in a time zone and times of
   day.
+- Signed durations: `-` makes a duration negative (`delay:<-2min`, `delay:-5min..5min`, `-1h30min`, a bare `-5` in the
+  field's unit); the value is signed seconds, formatted and described with its sign.
+- Relative operands of dates, date-times and times of day (`departure:<+30min`, `date:>-7d`): the record stores the
+  offset (`{"relative": seconds}`), every executor resolves it with its `now` option, described as “30min from now” /
+  “7d ago”.
 - Descriptions of records, error texts and help for a field list (also as HTML), from a vue-i18n message catalogue in
   English and Slovenian; a Python translator on vue-i18n-python (extra `i18n`).
+- `@dynamicforms/filtering/translatable`: `translateStrings(t, namespace?)` and `translate`, the catalogue through
+  `@dynamicforms/translatable` with the shipped English messages as fallback.
+- `@dynamicforms/filtering/vuetify`: `DfFilterInput`, a Vuetify 4 search input that parses filter text against a
+  field list, shows the description or the parse error, emits the record and opens the help in a dialog.
 - Extension through a `Filtering` instance: own operand kinds (`scalarKind` / `scalar_kind`, `periodKind` /
   `period_kind`), own syntax operators, locale conventions and limits.
 - In-memory executor in TypeScript (`@dynamicforms/filtering/memory`) and Python (`dynamicforms_filtering.memory`),
-  with the `fold` and `locale` collations (`locale` in Python with the extra `icu`).
+  with the `locale` collation by default (in Python with the extra `icu`) and the `fold` collation; `contains` and
+  `eq` ignore diacritics by default, unless a field sets `foldDiacritics: false`.
 - Django ORM and adorm executors (extras `django`, `adorm`): records as `Q` objects through path bindings, binding
-  objects with `prepare`, and a registry of translators by kind and operator.
+  objects with `prepare`, and a registry of translators by kind and operator; diacritics folded by default, on
+  PostgreSQL with `unaccent`.
 - fastapi-viewsets plugin (extra `fastapi-viewsets`): `filter`, `q`, `locale` and `zone` query parameters with OpenAPI
   descriptions and 422 field errors, and `apply_filtering` for adorm and Django query sets and in-memory lists.
 - vue-grid plugin (`@dynamicforms/filtering/vue-grid`): field lists labelled by vue-grid columns.

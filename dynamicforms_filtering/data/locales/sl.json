@@ -42,6 +42,24 @@
         "in": "je {value}",
         "empty": "nima vrednosti",
         "between": "je med {from} in {to}"
+      },
+      "relative": {
+        "future": "čez {offset}",
+        "past": "pred {offset}",
+        "now": "zdaj"
+      }
+    },
+    "input": {
+      "label": "Iskanje",
+      "hint": "Vpišite besede za iskanje po vseh stolpcih. Besedo začnite z imenom stolpca in dvopičjem, da iščete samo po tem stolpcu: ime:novak. Gumb za pomoč našteje vsa pravila.",
+      "pressEnter": "Za iskanje pritisnite Enter: {description}",
+      "help": "Pomoč pri iskanju",
+      "helpTitle": "Iskanje",
+      "fields": {
+        "heading": "Stolpci",
+        "item": "{field}: {kinds}",
+        "aliases": "{field} (tudi {aliases})",
+        "prefixOnly": "{item}, samo z imenom stolpca"
       }
     },
     "help": {
@@ -84,7 +102,8 @@
             "iso": "2026-08 in 2026-10-21: mesec in dan v zapisu ISO.",
             "quarter": "Q1.2026 do Q4.2026: četrtletje.",
             "week": "W32.2026: 32. teden po ISO, od ponedeljka do nedelje.",
-            "period": "Datum pomeni celo obdobje: <2026 najde datume pred letom 2026, <=2026 datume do konca leta 2026, Q1.2026..Q2.2026 pa prvo polletje 2026."
+            "period": "Datum pomeni celo obdobje: <2026 najde datume pred letom 2026, <=2026 datume do konca leta 2026, Q1.2026..Q2.2026 pa prvo polletje 2026.",
+            "relative": "+30min, -7d, -1h30min: šteto od zdaj, ko se filter izvede: >-7d najde zadnjih 7 dni, -10min..+1h zadnjih 10 minut in naslednjo uro. Pri datumu -7d pomeni cel dan pred 7 dnevi."
           }
         },
         "time": {
@@ -92,7 +111,8 @@
           "items": {
             "clock": "9:00, 14:30 ali 14:30:15: ura v 24-urnem zapisu.",
             "ampm": "9am, 2:30pm: ura v 12-urnem zapisu; 12am je polnoč, 12pm poldne.",
-            "period": "Ura pomeni celo minuto, s sekundami pa celo sekundo: <=9:00 najde tudi 9:00:59."
+            "period": "Ura pomeni celo minuto, s sekundami pa celo sekundo: <=9:00 najde tudi 9:00:59.",
+            "relative": "+30min, -1h: ura, šteta od zdaj, ko se filter izvede: <+30min najde ure pred uro čez 30 minut. Razpon ur ne gre čez polnoč."
           }
         },
         "duration": {
@@ -101,7 +121,13 @@
             "units": "Trajanje zapišite z enotami d (dnevi), h (ure), min (minute) in s (sekunde): 90min, 1h30min, 2d, 1h30min15s.",
             "short": "1h30 je 1 ura in 30 minut; 1,5h je enako trajanje z decimalnim delom.",
             "clock": "1:30 in 0:45:30: ure, minute in sekunde kot na uri.",
-            "bare": "Število brez enote uporabi enoto stolpca, če jo stolpec ima."
+            "negative": "Negativna vrednost pomeni prej ali manj: zamuda:<-2min najde prihode več kot 2 minuti pred časom."
+          },
+          "fieldUnit": {
+            "d": "{field}: število brez enote pomeni dneve.",
+            "h": "{field}: število brez enote pomeni ure.",
+            "min": "{field}: število brez enote pomeni minute.",
+            "s": "{field}: število brez enote pomeni sekunde."
           }
         },
         "choice": {

@@ -94,6 +94,8 @@ export interface MatchContext extends KindContext {
   collation: Collation;
   /** The field the condition names. */
   field: FieldDefinition;
+  /** The moment of filtering in epoch milliseconds, for relative values; default the current time. */
+  now?: number;
 }
 
 export interface KindDescription {
@@ -113,6 +115,8 @@ export interface OperandKind<V = unknown> {
   readonly help?: readonly string[];
   /** Catalogue key of the kind's help section; default `filtering.help.kinds.<name>`. */
   readonly helpSection?: string;
+  /** A help item about one field of the kind, added after the kind's items; null for none. */
+  fieldHelp?(field: FieldDefinition): KindDescription | null;
   resolve(alternative: Alternative, field: FieldDefinition, context: KindContext): FilterNode | null;
   validate(condition: Condition, field: FieldDefinition, context: KindContext): FilteringErrorObject | null;
   format(value: V, context: KindContext, field?: FieldDefinition): string;

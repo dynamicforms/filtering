@@ -44,6 +44,26 @@
         "default": "./dist/vue-grid.cjs"
       }
     },
+    "./vuetify": {
+      "import": {
+        "types": "./dist/plugins/vuetify/index.d.ts",
+        "default": "./dist/vuetify.js"
+      },
+      "require": {
+        "types": "./dist/plugins/vuetify/index.d.cts",
+        "default": "./dist/vuetify.cjs"
+      }
+    },
+    "./translatable": {
+      "import": {
+        "types": "./dist/plugins/translatable/index.d.ts",
+        "default": "./dist/translatable.js"
+      },
+      "require": {
+        "types": "./dist/plugins/translatable/index.d.cts",
+        "default": "./dist/translatable.cjs"
+      }
+    },
     "./fastapi-viewsets": {
       "import": {
         "types": "./dist/plugins/fastapi-viewsets/index.d.ts",
@@ -100,27 +120,55 @@
     "access": "public"
   },
   "peerDependencies": {
+    "@dynamicforms/translatable": "^0.3.0",
     "@dynamicforms/vue-grid": "^0.10.3",
-    "@dynamicforms/vuetify-inputs": "^0.17.0"
+    "@dynamicforms/vuetify-inputs": "^0.17.0",
+    "@dynamicforms/vuetify-modal-form-kit": "^0.12.0",
+    "vue": "^3.5.0",
+    "vue-cached-icon": "^3.3.1",
+    "vuetify": "^4.3.5"
   },
   "peerDependenciesMeta": {
+    "@dynamicforms/translatable": {
+      "optional": true
+    },
     "@dynamicforms/vue-grid": {
       "optional": true
     },
     "@dynamicforms/vuetify-inputs": {
       "optional": true
+    },
+    "@dynamicforms/vuetify-modal-form-kit": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "vue-cached-icon": {
+      "optional": true
+    },
+    "vuetify": {
+      "optional": true
     }
   },
   "devDependencies": {
+    "@dynamicforms/translatable": "^0.3.1",
+    "@dynamicforms/vue-forms": "^3.0.0-alpha.7",
     "@dynamicforms/vue-grid": "^0.10.3",
     "@dynamicforms/vuetify-inputs": "^0.17.6",
+    "@dynamicforms/vuetify-modal-form-kit": "^0.12.4",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
+    "@vue/test-utils": "^2.6.0",
     "eslint-config-velis": "^3.0.2",
+    "jsdom": "^28.1.0",
     "markdownlint-cli2": "^0.24.2",
     "typescript": "^5.9.3",
     "vite": "^8.4.2",
     "vite-plugin-dts": "^5.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.47",
+    "vue-cached-icon": "^3.3.1",
+    "vuetify": "^4.4.0"
   }
 }

@@ -46,7 +46,7 @@ class AboutKind:
         seconds = read_duration(alternative.operands[0] or "", context.conventions.decimal, field.options.get("unit"))
         if seconds is None:
             return None
-        tolerance = seconds // 10
+        tolerance = abs(seconds) // 10
         return {
             "all": [
                 condition(field.name, "duration", "gte", seconds - tolerance),

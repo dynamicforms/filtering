@@ -11,6 +11,7 @@ from .errors import FilteringError
 
 FIELDS = [
     {"name": "name", "label": "Name", "kind": "text"},
+    {"name": "code", "label": "Code", "kind": "text", "options": {"foldDiacritics": False}},
     {"name": "age", "label": "Age", "kind": "number"},
     {"name": "born", "label": "Born", "kind": "date"},
     {"name": "at", "label": "At", "kind": ["datetime", "time"]},
@@ -48,6 +49,9 @@ class FakeBackend(Backend):
     def regex(self, path: str, pattern: str) -> Q:
         return Q("regex", (path, pattern))
 
+    def unaccented(self, path: str, name: str, value: str) -> Q:
+        return lookup(f"{path}__unaccent__{name}", value)
+
     def compare(self, lhs: Any, name: str, value: Any) -> Q:
         return Q(name, (lhs, value))
 
@@ -80,7 +84,13 @@ def record(where: Any, zone: str | None = "Europe/Ljubljana") -> dict:
 
 
 def plan(
-    where: Any, bindings: Any = None, *, model: Any = "app.Row", registry: Registry | None = None, **kwargs
+    where: Any,
+    bindings: Any = None,
+    *,
+    model: Any = "app.Row",
+    registry: Registry | None = None,
+    now: dt.datetime | None = None,
+    **kwargs,
 ) -> Plan:
     return Plan(
         record(where, **kwargs),
@@ -90,11 +100,15 @@ def plan(
         backend=FakeBackend(),
         registry=registry or Registry(BUILT_IN_TRANSLATORS),
         model=model,
+        now=now,
     )
 
 
 def build(where: Any, bindings: Any = None, **kwargs) -> Any:
     return plan(where, bindings, **kwargs).q()
+
+
+NOW = dt.datetime(2026, 10, 21, 22, 30, tzinfo=dt.UTC)
 
 
 class TestPathBinding:
@@ -148,14 +162,14 @@ class TestGroups:
 
     def test_constants_fold_into_groups(self):
         contains = condition("name", "text", "contains", "a")
-        assert build({"all": [{"all": []}, contains]}) == lookup("name__icontains", "a")
+        assert build({"all": [{"all": []}, contains]}) == lookup("name__unaccent__icontains", "a")
         assert build({"all": [{"any": []}, contains]}) == NOTHING
         assert build({"any": [{"all": []}, contains]}) == EMPTY
-        assert build({"any": [{"any": []}, contains]}) == lookup("name__icontains", "a")
+        assert build({"any": [{"any": []}, contains]}) == lookup("name__unaccent__icontains", "a")
 
     def test_groups_combine_conditions(self):
         a, b = condition("name", "text", "contains", "a"), condition("name", "text", "eq", "b")
-        qa, qb = lookup("name__icontains", "a"), lookup("name__iexact", "b")
+        qa, qb = lookup("name__unaccent__icontains", "a"), lookup("name__unaccent__iexact", "b")
         assert build({"all": [a, b]}) == qa & qb
         assert build({"any": [a, {"not": b}]}) == qa | ~qb
 
@@ -166,8 +180,14 @@ class TestTranslators:
         assert build(condition("name", "text", "gte", "m")) == lookup("name__gte", "m")
         assert build(condition("name", "text", "empty")) == lookup("name__isnull", True) | lookup("name__exact", "")
 
+    def test_text_folds_diacritics_unless_the_field_keeps_them(self):
+        assert build(condition("name", "text", "contains", "č")) == lookup("name__unaccent__icontains", "č")
+        assert build(condition("code", "text", "contains", "č")) == lookup("code__icontains", "č")
+        assert build(condition("code", "text", "eq", "č")) == lookup("code__iexact", "č")
+
     def test_number_compares_decimals(self):
         assert build(condition("age", "number", "eq", "12.5")) == lookup("age__exact", Decimal("12.5"))
+        assert build(condition("age", "number", "gt", 0.1)) == lookup("age__gt", Decimal("0.1"))
         assert build(condition("age", "number", "empty")) == lookup("age__isnull", True)
 
     def test_date_periods(self):
@@ -198,6 +218,21 @@ class TestTranslators:
         wall = ("wall", "at", "Europe/Ljubljana")
         assert q == lookup("at__isnull", False) & Q("lt", (wall, dt.time(9)))
 
+    def test_relative_values_resolve_at_now(self):
+        ahead = {"relative": 1800}
+        q = build(condition("born", "date", "eq", ahead), now=NOW)
+        assert q == lookup("born__gte", dt.date(2026, 10, 22)) & lookup("born__lt", dt.date(2026, 10, 23))
+        instant = NOW + dt.timedelta(minutes=30)
+        assert build(condition("at", "datetime", "lte", ahead), now=NOW) == lookup(
+            "at__lt", instant + dt.timedelta(milliseconds=1)
+        )
+        assert build(condition("clock", "time", "lt", ahead), now=NOW) == lookup("clock__lt", dt.time(1, 0))
+
+    def test_relative_instants_past_the_years_are_unbounded(self):
+        back = {"relative": -(2**53 - 1)}
+        assert build(condition("at", "datetime", "lt", back), now=NOW) == NOTHING
+        assert build(condition("at", "datetime", "gte", back), now=NOW) == lookup("at__isnull", False)
+
     def test_duration(self):
         assert build(condition("walk", "duration", "lt", 1800)) == lookup("walk__lt", dt.timedelta(minutes=30))
         q = build(condition("walk", "duration", "eq", 1800), {"walk": PathBinding("walk", unit="h")})
@@ -214,14 +249,14 @@ class TestTranslators:
 class TestBindings:
     def test_a_path_string(self):
         assert build(condition("name", "text", "contains", "a"), {"name": "person__name"}) == lookup(
-            "person__name__icontains", "a"
+            "person__name__unaccent__icontains", "a"
         )
 
     def test_a_multi_valued_path_is_one_subquery_per_condition(self):
         a, b = condition("name", "text", "contains", "a"), condition("name", "text", "contains", "b")
         q = build({"all": [a, b]}, {"name": "items__name"}, model="app.Row")
-        each_a = Q("each", ("app.Row", lookup("items__name__icontains", "a")))
-        each_b = Q("each", ("app.Row", lookup("items__name__icontains", "b")))
+        each_a = Q("each", ("app.Row", lookup("items__name__unaccent__icontains", "a")))
+        each_b = Q("each", ("app.Row", lookup("items__name__unaccent__icontains", "b")))
         assert q == each_a & each_b
 
     def test_a_plan_needs_the_model(self):
@@ -256,8 +291,8 @@ class TestBindings:
         prepared = {name: prepare(conditions, context) for name, prepare, conditions, context in preparations}
         q = current.q(prepared)
         assert binding.calls == [["ab", "c"]]
-        assert q == (lookup("ids", 2) | lookup("email__icontains", "ab")) & ~(
-            lookup("ids", 1) | lookup("email__icontains", "c")
+        assert q == (lookup("ids", 2) | lookup("email__unaccent__icontains", "ab")) & ~(
+            lookup("ids", 1) | lookup("email__unaccent__icontains", "c")
         )
 
     def test_fields_without_conditions_are_not_prepared(self):

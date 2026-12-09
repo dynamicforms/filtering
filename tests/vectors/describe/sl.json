@@ -152,6 +152,7 @@
       },
       "expect": "Ne Naslov vsebuje »a«"
     },
-    {"name": "a duration", "fields": "length", "locale": "sl", "text": "length:1,5h", "expect": "Length je 1h30min"}
+    {"name": "a duration", "fields": "length", "locale": "sl", "text": "length:1,5h", "expect": "Length je 1h30min"},
+    {"name": "a negative duration", "fields": "length", "locale": "sl", "text": "length:-1,5h", "expect": "Length je -1h30min"}
   ]
 }

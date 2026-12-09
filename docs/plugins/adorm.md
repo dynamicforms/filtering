@@ -18,10 +18,11 @@ async with adorm.atomic():
 
 | Name | Meaning |
 | --- | --- |
-| `async filter_q(record, fields, bindings=None, *, model, filtering=None, registry=None) -> Q` | The `Q` of the rows `record` selects. A binding's `prepare()` may be a coroutine function; its result is awaited. |
+| `async filter_q(record, fields, bindings=None, *, model, filtering=None, registry=None, now=None) -> Q` | The `Q` of the rows `record` selects. A binding's `prepare()` may be a coroutine function; its result is awaited. |
 | `register(kind, op, translator)` | Adds a translator to `REGISTRY`, the default registry of `filter_q`. |
 | `regex_errors()` | Context manager: a database refusal of a regular expression (SQLSTATE `2201B`) becomes `FilteringError` `filtering.invalid_regex`. |
 | `FilteringWallTime(expression, zone)` | `(<date-time> AT TIME ZONE <zone>)::time`, the time of day of a `timestamptz` column. |
+| `FilteringUnaccent(expression)` | `UNACCENT(<text>)`, a text without [diacritics](./database.md#diacritics); needs the PostgreSQL extension `unaccent` (`UnaccentExtension` migration). |
 
 `filter_q` is a coroutine because `prepare()` may run queries, as in a binding that resolves line codes to ids:
 

@@ -162,6 +162,20 @@
       "locale": "sl",
       "rows": [{"age": [1, 12]}, {"age": [1, 2]}, {"age": []}],
       "expect": [0]
+    },
+    {
+      "name": "a JSON number value is read as its decimal",
+      "fields": "persons",
+      "record": {"version": 1, "locale": "en", "where": {"field": "age", "kind": "number", "op": "eq", "value": 0.1}},
+      "rows": [{"age": 0.1}, {"age": 0.30000000000000004}, {"age": 1}],
+      "expect": [0]
+    },
+    {
+      "name": "a JSON integer value compares like its decimal string",
+      "fields": "persons",
+      "record": {"version": 1, "locale": "en", "where": {"field": "age", "kind": "number", "op": "gt", "value": 12}},
+      "rows": [{"age": 12}, {"age": 12.5}, {"age": 40}],
+      "expect": [1, 2]
     }
   ]
 }

@@ -42,7 +42,7 @@ export const aboutKind: OperandKind = {
     const unit = typeof field.options?.unit === 'string' ? field.options.unit : undefined;
     const seconds = parseDuration(alternative.operands[0] ?? '', context.conventions.decimal, unit);
     if (seconds === null) return null;
-    const tolerance = Math.floor(seconds / 10);
+    const tolerance = Math.floor(Math.abs(seconds) / 10);
     return rangeNode(field.name, 'duration', seconds - tolerance, seconds + tolerance);
   },
   validate: () => null,

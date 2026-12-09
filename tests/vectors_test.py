@@ -15,6 +15,7 @@ import pytest
 VECTORS = Path(__file__).resolve().parent / "vectors"
 
 ERROR_CODE = re.compile(r"^filtering\.[a-z][a-z0-9_]*$")
+INSTANT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{3})?Z")
 FIELD_KEYS = {"name", "label", "aliases", "kind", "search", "options"}
 SECTIONS = ("describe", "errors", "format", "match", "operands", "parse", "validate")
 
@@ -35,14 +36,20 @@ FIELD_LISTS: dict[str, Any] = load(VECTORS / "fields.json")
 
 
 def fractions(value: Any, path: str = "") -> list[str]:
-    """JSON pointers of the numbers with a fraction or an exponent outside `rows`."""
+    """JSON pointers of the numbers with a fraction or an exponent outside `rows` and the `value` of `number`
+    conditions."""
     found, stack = [], [(value, path)]
     while stack:
         item, pointer = stack.pop()
         if isinstance(item, Fraction):
             found.append(pointer)
         elif isinstance(item, dict):
-            stack.extend((child, f"{pointer}/{key}") for key, child in item.items() if key != "rows")
+            number_condition = item.get("kind") == "number" and "op" in item
+            stack.extend(
+                (child, f"{pointer}/{key}")
+                for key, child in item.items()
+                if key != "rows" and not (number_condition and key == "value")
+            )
         elif isinstance(item, list):
             stack.extend((child, f"{pointer}/{index}") for index, child in enumerate(item))
     return sorted(found)
@@ -190,7 +197,7 @@ def check_validate(case: dict, where: str) -> None:
 
 
 def check_match(case: dict, where: str) -> None:
-    optional = {"record", "text", "locale", "zone", "collation", "memoryOnly"}
+    optional = {"record", "text", "locale", "zone", "collation", "memoryOnly", "now"}
     check_keys(case, {"name", "fields", "rows", "expect"}, optional, where)
     check_fields_ref(case["fields"], where)
     if one_of(case, ("record", "text"), where) == "record":
@@ -206,8 +213,9 @@ def check_match(case: dict, where: str) -> None:
     assert all(is_int(index) for index in expect), where
     assert expect == sorted(set(expect)), where
     assert all(0 <= index < len(case["rows"]) for index in expect), where
-    assert case.get("collation", "fold") in ("fold", "locale"), where
+    assert case.get("collation", "locale") in ("fold", "locale"), where
     assert case.get("memoryOnly", True) is True, where
+    assert "now" not in case or INSTANT.fullmatch(case["now"]), where
 
 
 def check_describe(case: dict, where: str) -> None:

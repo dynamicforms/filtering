@@ -138,6 +138,31 @@ def test_help_sections_follow_the_kinds_in_use():
     assert len(FILTERING.help(FIELDS, t)[0]["items"]) == 10
 
 
+def test_help_states_the_unit_of_a_bare_number_per_duration_field():
+    fields = [
+        {"name": "walk", "label": "Walk", "kind": "duration", "options": {"unit": "min"}},
+        {"name": "stay", "label": "Stay", "kind": "duration"},
+        {"name": "trip", "label": "Trip", "kind": ["duration", "number"], "options": {"unit": "h"}},
+        {"name": "rest", "label": "Rest", "kind": "duration", "options": {"unit": "week"}},
+    ]
+    assert FILTERING.help(fields, simple_translator("en"))[2] == {
+        "heading": "Durations",
+        "items": [
+            "Write a duration with the units d (days), h (hours), min (minutes) and s (seconds): 90min, 1h30min, 2d, "
+            "1h30min15s.",
+            "1h30 is 1 hour 30 minutes; 1.5h is the same duration with a decimal fraction.",
+            "1:30 and 0:45:30: hours, minutes and seconds as on a clock.",
+            "A negative value is earlier or less: delay:<-2min finds arrivals more than 2 minutes early.",
+            "Walk: a number without a unit is minutes.",
+            "Trip: a number without a unit is hours.",
+        ],
+    }
+    assert FILTERING.help(fields, simple_translator("sl"))[2]["items"][4:] == [
+        "Walk: število brez enote pomeni minute.",
+        "Trip: število brez enote pomeni ure.",
+    ]
+
+
 def test_help_html_escapes_every_text():
     html = FILTERING.help_html(FIELDS[:1], lambda key, _params=None: f"<{key}> & \"'")
     assert html.startswith("<p><strong>&#60;filtering.help.syntax.heading&#62; &#38; &#34;&#39;</strong></p><ul><li>")

@@ -86,11 +86,13 @@ malformed locale tag or a limit that is not a positive integer.
 | `condition(field, kind, op, value?)` | A condition with the keys in record order. |
 | `rangeNode(field, kind, from, to)` | `{all: [gte, lte]}`, or the single condition of a one-sided range (`null` end). |
 | `kindsOf(field)` | The kinds of a field as a list. |
-| `parseNumber(text, decimal)`, `isCanonicalNumber(value)`, `formatNumber(value, context)` | Numbers. |
+| `parseNumber(text, decimal)`, `isCanonicalNumber(value)`, `isNumberValue(value)`, `decimalOf(value)`, `formatNumber(value, context)` | Numbers; `isNumberValue` also accepts a finite JSON number, `decimalOf` turns it into its canonical decimal. |
 | `parseDatePeriod(text, conventions)`, `formatDatePeriod(value, conventions)`, `datePeriodDays(value)` | Date periods; `datePeriodDays` gives `{start, end}` in days since 1970-01-01. |
 | `parseTime(text)`, `formatTime(value, hour12)`, `timeBounds(value)` | Times of day; bounds in milliseconds since midnight. |
-| `parseDuration(text, decimal, unit?)`, `formatDuration(seconds)` | Durations in seconds. |
+| `parseDuration(text, decimal, unit?)`, `formatDuration(seconds)` | Durations in signed seconds (`-2min` ↔ -120). |
+| `parseRelative(text, decimal)`, `formatRelative(value)`, `isRelative(value)`, `RelativeValue` | Relative values `{relative: seconds}` of `date`, `datetime` and `time` conditions (`+30min`, `-7d`). |
 | `matchText(op, value, operand, {locale, collation, foldDiacritics})` | A text operator on a string. |
+| `foldsDiacritics(field)` | Whether `contains` and `eq` on the field ignore diacritics (`foldDiacritics` is not `false`). |
 | `matchTextAlternative(value, alternative, options)` | A syntax alternative on a string with text semantics, as `choice` applies it to labels. |
 | `choicesOf(field)`, `choiceCode(value)` | The choices of a field; a row value as a code. |
 
@@ -121,7 +123,7 @@ each returns `null` for a value it does not read. `ownProperty(row, field)` is t
 | --- | --- |
 | `createMatcher(record: FilterRecord \| null, fields, options?: MatcherOptions): Predicate` | A predicate for the rows a record selects. |
 | `filterRows<R>(record: FilterRecord \| null, fields, rows: Iterable<R>, options?: MatcherOptions): R[]` | The rows a record selects, in order. |
-| `MatcherOptions` | `{ value?: ValueAccessor; collation?: 'fold' \| 'locale' \| Collation; filtering?: Filtering }`. |
+| `MatcherOptions` | `{ value?: ValueAccessor; collation?: 'fold' \| 'locale' \| Collation; now?: Date \| number; filtering?: Filtering }`; `now` is the moment relative values count from (default the time the predicate is built). |
 
 See [In memory](../plugins/memory.md).
 
@@ -135,6 +137,31 @@ See [In memory](../plugins/memory.md).
 | `Columns`, `LabelledColumn`, `ColumnLayout` | The parts of vue-grid column definitions the plugin reads. |
 
 See [vue-grid](../plugins/vue-grid.md).
+
+## `@dynamicforms/filtering/vuetify`
+
+Needs the optional peers `vue`, `vuetify`, `@dynamicforms/vuetify-inputs`, `@dynamicforms/vuetify-modal-form-kit`,
+`@dynamicforms/translatable` and `vue-cached-icon`.
+
+| Export | Meaning |
+| --- | --- |
+| `DfFilterInput` | The search input component: `v-model` of the record, `v-model:text` of the text. |
+| `FilterInputApply` | `'enter' \| 'live'`: when the input applies its text. |
+| `fieldsHelpSection(fields, t: Translate, filtering: Filtering): HelpSection` | The help section that lists the fields with their aliases and kinds. |
+| `filterInputHelpHtml(fields, t: Translate, filtering: Filtering): string` | The input's help as HTML: syntax, fields, then the kind sections. |
+
+See [Search input (Vuetify)](../plugins/vuetify.md).
+
+## `@dynamicforms/filtering/translatable`
+
+Needs the optional peer `@dynamicforms/translatable`.
+
+| Export | Meaning |
+| --- | --- |
+| `translateStrings(t: TranslateFunction, namespace?: string): void` | Sets the application's translation function; catalogue keys are looked up under `namespace`. |
+| `translate: Translate` | The `t` for `describe`, `errorText` and `help`: the translation, then the shipped English text, then the key. |
+
+See [Descriptions and translations](../guide/translations.md#translatable).
 
 ## `@dynamicforms/filtering/vectors`
 
@@ -153,6 +180,7 @@ interface VectorOptions {
   messages?: Readonly<Record<string, object>>; // merged over the shipped catalogues
   translator?: (locale: string) => Translate; // default catalogueTranslator
   match?: MatchExecutor; // executes `match` cases; default the core evaluator
+  now?: Date | number; // `now` of `match` cases without one; default the current time
 }
 ```
 

@@ -2,7 +2,7 @@ import { Filtering } from '../filtering';
 import type { FieldDefinition, MatchContext } from '../types';
 import { foldCollation } from '../unicode';
 
-import { isCanonicalNumber, numberKind, parseNumber } from './number';
+import { decimalOf, isCanonicalNumber, isNumberValue, numberKind, parseNumber } from './number';
 
 const filtering = new Filtering();
 const FIELD: FieldDefinition = { name: 'age', label: 'Age', kind: 'number' };
@@ -108,10 +108,34 @@ describe('numberKind', () => {
       code: 'filtering.invalid_value',
       params: { value: '1.50', field: 'Age' },
     });
-    expect(numberKind.validate({ field: 'age', kind: 'number', op: 'eq', value: 1 }, FIELD, ctx)?.params).toEqual({
-      value: '1',
+    expect(numberKind.validate({ field: 'age', kind: 'number', op: 'eq', value: true }, FIELD, ctx)?.params).toEqual({
+      value: 'true',
       field: 'Age',
     });
     expect(numberKind.validate({ field: 'age', kind: 'number', op: 'empty' }, FIELD, ctx)).toBeNull();
+  });
+
+  it('reads a JSON number like its decimal string', () => {
+    const ctx = context('sl');
+    expect([1, 12.5, -0.25, 0, 1e21].every(isNumberValue)).toBe(true);
+    expect([Number.NaN, Infinity, '1.50', true, null].some(isNumberValue)).toBe(false);
+    expect(numberKind.validate({ field: 'age', kind: 'number', op: 'eq', value: 12.5 }, FIELD, ctx)).toBeNull();
+    expect(numberKind.match({ field: 'age', kind: 'number', op: 'eq', value: 0.1 }, 0.1, ctx)).toBe(true);
+    expect(numberKind.match({ field: 'age', kind: 'number', op: 'gt', value: 12 }, 12.5, ctx)).toBe(true);
+    expect(numberKind.format(-0.5, ctx)).toBe('-0,5');
+  });
+
+  it.each([
+    [12, '12'],
+    [12.5, '12.5'],
+    [-0.25, '-0.25'],
+    [-0, '0'],
+    [0.1, '0.1'],
+    [1e21, '1000000000000000000000'],
+    [1.5e-7, '0.00000015'],
+    [123456789.125, '123456789.125'],
+    ['7', '7'],
+  ])('decimalOf(%s) is %s', (value, expected) => {
+    expect(decimalOf(value)).toBe(expected);
   });
 });

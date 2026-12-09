@@ -75,7 +75,7 @@
       "memoryOnly": true
     },
     {
-      "name": "foldDiacritics on labels",
+      "name": "labels ignore diacritics",
       "fields": "payment",
       "text": "plačilo:plac",
       "locale": "sl",

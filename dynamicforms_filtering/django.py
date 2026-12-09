@@ -8,10 +8,12 @@ Message.objects.filter(q)
 Bindings, translators and the semantics are those of `dynamicforms_filtering.database`. `model` is the queried model:
 a condition on a path that crosses one of its multi-valued relations is an `Exists` subquery of its own (FLT-PLG-013).
 
-Regular expressions run on PostgreSQL and SQLite; on other databases a `regex` condition raises `NotSupportedError`.
+Regular expressions and the diacritic folding of `contains` and `eq` run on PostgreSQL and SQLite; on other databases
+such a condition raises `NotSupportedError`. On PostgreSQL the folding needs the extension `unaccent`.
 """
 
 import copy
+import datetime as dt
 import inspect
 
 from collections.abc import Iterator
@@ -23,9 +25,17 @@ try:
     from django.conf import settings
     from django.core.exceptions import FieldDoesNotExist
     from django.db import DataError, NotSupportedError
-    from django.db.models import Exists, F, OuterRef, Q
-    from django.db.models.functions import TruncTime
-    from django.db.models.lookups import Exact, GreaterThan, GreaterThanOrEqual, IRegex, LessThan, LessThanOrEqual
+    from django.db.models import Exists, F, Func, OuterRef, Q, TextField, Value
+    from django.db.models.functions import TruncTime, Upper
+    from django.db.models.lookups import (
+        Exact,
+        GreaterThan,
+        GreaterThanOrEqual,
+        IContains,
+        IRegex,
+        LessThan,
+        LessThanOrEqual,
+    )
 except ModuleNotFoundError as missing:
     if missing.name is None or missing.name.split(".")[0] != "django":
         raise
@@ -46,6 +56,7 @@ from .database import (
 )
 from .errors import error, FilteringError
 from .filtering import Fields, Filtering
+from .fold import strip_marks
 from .regex import translate
 
 INVALID_REGULAR_EXPRESSION = "2201B"
@@ -81,6 +92,32 @@ class PortableIRegex(IRegex):
         return super(PortableIRegex, translated).as_sql(compiler, connection)
 
 
+SQLITE_UNACCENT = "FILTERING_UNACCENT"
+"""The SQLite function `Unaccent` registers on the connection it compiles for."""
+
+
+def _sqlite_unaccent(text: Any) -> Any:
+    return strip_marks(text) if isinstance(text, str) else text
+
+
+class Unaccent(Func):
+    """A text without diacritics: PostgreSQL `UNACCENT` (extension `unaccent`); on SQLite a function that removes the
+    combining marks of FLT-MCH-006. Raises `NotSupportedError` on other databases."""
+
+    function = "UNACCENT"
+    output_field = TextField()
+
+    def as_sql(self, compiler: Any, connection: Any, **extra: Any) -> Any:
+        if connection.vendor != "postgresql":
+            raise NotSupportedError(f"Filtering folds diacritics on PostgreSQL and SQLite, not on {connection.vendor}")
+        return super().as_sql(compiler, connection, **extra)
+
+    def as_sqlite(self, compiler: Any, connection: Any, **extra: Any) -> Any:
+        connection.ensure_connection()
+        connection.connection.create_function(SQLITE_UNACCENT, 1, _sqlite_unaccent, deterministic=True)
+        return super().as_sql(compiler, connection, function=SQLITE_UNACCENT, **extra)
+
+
 class DjangoBackend(Backend):
     """The ORM operations of the translation on Django."""
 
@@ -90,6 +127,15 @@ class DjangoBackend(Backend):
     def regex(self, path: str, pattern: str) -> Q:
         # A lookup expression is NULL for a NULL column; the explicit test keeps `not` true for it.
         return Q(**{f"{path}__isnull": False}) & Q(PortableIRegex(F(path), pattern))
+
+    def unaccented(self, path: str, name: str, value: str) -> Q:
+        column, operand = Unaccent(F(path)), Unaccent(Value(value, output_field=TextField()))
+        if name == "iexact":
+            lookup = Exact(Upper(column), Upper(operand))
+        else:
+            lookup = IContains(column, operand)
+        # A lookup expression is NULL for a NULL column; the explicit test keeps `not` true for it.
+        return Q(**{f"{path}__isnull": False}) & Q(lookup)
 
     def compare(self, lhs: Any, name: str, value: Any) -> Q:
         return Q(_LOOKUPS[name](lhs, value))
@@ -132,16 +178,25 @@ def filter_q(
     model: Any,
     filtering: Filtering | None = None,
     registry: Registry | None = None,
+    now: dt.datetime | None = None,
 ) -> Q:
     """The `Q` of the rows `record` selects; `Q()` for a `None` record or `where: null`.
 
     `bindings` maps field names to a path, a `PathBinding` or an object with `condition()` (and optionally a
     synchronous `prepare()`); a field without a binding is read from the path of its name. `model` is the queried
-    model class (`queryset.model`). Raises `FilteringError` for a record that does not validate against `fields` and
+    model class (`queryset.model`). `now` (an aware `datetime`, default the current time) is the moment relative
+    values count from. Raises `FilteringError` for a record that does not validate against `fields` and
     `unsupported_operator` for a condition without a translator; `ValueError` for a binding of a field not in
     `fields`; `TypeError` for a `None` model or an asynchronous `prepare()`."""
     plan = Plan(
-        record, fields, bindings, filtering=filtering, backend=BACKEND, registry=registry or REGISTRY, model=model
+        record,
+        fields,
+        bindings,
+        filtering=filtering,
+        backend=BACKEND,
+        registry=registry or REGISTRY,
+        model=model,
+        now=now,
     )
     prepared = {}
     for name, prepare, conditions, context in plan.preparations():
@@ -186,6 +241,7 @@ __all__ = [
     "REGEX_DIALECTS",
     "Registry",
     "TranslationContext",
+    "Unaccent",
     "filter_q",
     "register",
     "regex_errors",

@@ -22,7 +22,7 @@ from dynamicforms_filtering import DEFAULT, FieldDefinition
 from dynamicforms_filtering.database import PathBinding
 from dynamicforms_filtering.kinds.duration import row_seconds
 from dynamicforms_filtering.periods import row_date, row_instant, row_time_of_day
-from dynamicforms_filtering.vectors import load_cases, VectorCase
+from dynamicforms_filtering.vectors import case_now, load_cases, VectorCase
 
 pytest.importorskip("django")
 
@@ -151,14 +151,14 @@ def load_rows(alias: str, case: VectorCase, fields: tuple[FieldDefinition, ...],
     return {field.name: binding(field, field.name in many) for field in fields}
 
 
-def _django(alias: str, record: dict, fields: tuple, bindings: dict) -> list[int]:
+def _django(alias: str, record: dict, fields: tuple, bindings: dict, now: Any) -> list[int]:
     from dynamicforms_filtering.django import filter_q
 
-    q = filter_q(record, fields, bindings, model=Row)
+    q = filter_q(record, fields, bindings, model=Row, now=now)
     return list(Row.objects.using(alias).filter(q).order_by("position").values_list("position", flat=True))
 
 
-def _adorm(driver: str, alias: str, record: dict, fields: tuple, bindings: dict) -> list[int]:
+def _adorm(driver: str, alias: str, record: dict, fields: tuple, bindings: dict, now: Any) -> list[int]:
     adorm = pytest.importorskip("adorm")
     if driver == "asyncpg":
         pytest.importorskip("asyncpg")
@@ -178,7 +178,7 @@ def _adorm(driver: str, alias: str, record: dict, fields: tuple, bindings: dict)
             }
         )
         try:
-            q = await filter_q(record, fields, bindings, model=AdormRow)
+            q = await filter_q(record, fields, bindings, model=AdormRow, now=now)
             return [row.position async for row in AdormRow.objects.filter(q).order_by("position")]
         finally:
             await close_pools()
@@ -197,8 +197,9 @@ def test_match_vector_on_postgresql(postgres_tables, case, executor):
         bindings = load_rows(postgres_tables, case, fields, zone)
     except UnrepresentableError as exc:
         pytest.skip(f"rows not representable in the test table: {exc}")
+    now = case_now(case)
     if executor == "django":
-        actual = _django(postgres_tables, record, fields, bindings)
+        actual = _django(postgres_tables, record, fields, bindings, now)
     else:
-        actual = _adorm(executor.removeprefix("adorm-"), postgres_tables, record, fields, bindings)
+        actual = _adorm(executor.removeprefix("adorm-"), postgres_tables, record, fields, bindings, now)
     assert actual == case.data["expect"]

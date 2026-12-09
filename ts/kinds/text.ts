@@ -15,9 +15,9 @@ import { COMPARISONS, condition, invalidValue, rangeNode } from './common';
 
 export const TEXT_SYNTAX = ['plain', 'eq', ...COMPARISONS, 'range', 'regex', 'empty'] as const;
 
-/** Whether the field ignores combining marks in `contains`, `eq` and `regex` (FLT-MCH-006). */
+/** Whether `contains` and `eq` on the field ignore combining marks (FLT-MCH-006): unless `foldDiacritics` is false. */
 export function foldsDiacritics(field: FieldDefinition | undefined): boolean {
-  return field?.options?.foldDiacritics === true;
+  return field?.options?.foldDiacritics !== false;
 }
 
 function comparable(text: string, locale: string, diacritics: boolean): string {
@@ -27,7 +27,8 @@ function comparable(text: string, locale: string, diacritics: boolean): string {
 
 /**
  * Whether the string `value` satisfies the text operator `op` with `operand` (FLT-MCH-006, FLT-MCH-007): `contains`
- * and `eq` on folded strings, `regex` on the NFC value, comparisons by `collation`.
+ * and `eq` on folded strings (without combining marks with `foldDiacritics`), `regex` on the NFC value, comparisons
+ * by `collation`.
  */
 export function matchText(
   op: string,
@@ -43,8 +44,7 @@ export function matchText(
       return comparable(value, locale, foldDiacritics) === comparable(operand, locale, foldDiacritics);
     case 'regex': {
       const regex = compileRegex(operand);
-      const subject = value.normalize('NFC');
-      return regex !== null && regex.test(foldDiacritics ? stripMarks(subject) : subject);
+      return regex !== null && regex.test(value.normalize('NFC'));
     }
     case 'gt':
       return collation.compare(value, operand) > 0;

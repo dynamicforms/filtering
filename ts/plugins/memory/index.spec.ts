@@ -76,17 +76,16 @@ describe('createMatcher', () => {
     expect(rows.map(matches)).toEqual([true, false]);
   });
 
-  it('compares text by the fold collation unless locale is requested', () => {
+  it('compares text by the locale collation unless fold is requested', () => {
     const surnames = ['Babnik', 'C', 'Car', 'Čeh', 'Zupan'].map((name) => ({ name }));
     const range = record('name:>c');
     const names = (collation?: 'fold' | 'locale') =>
       filterRows(range, FIELDS, surnames, collation ? { collation } : {}).map((row) => row.name);
     expect(names()).toEqual(['Car', 'Čeh', 'Zupan']);
-    expect(names('locale')).toEqual(['Car', 'Čeh', 'Zupan']);
-    expect(filterRows(record('name:>č'), FIELDS, surnames).map((row) => row.name)).toEqual(['Čeh']);
-    expect(filterRows(record('name:>č'), FIELDS, surnames, { collation: 'locale' }).map((row) => row.name)).toEqual([
+    expect(names('fold')).toEqual(['Car', 'Čeh', 'Zupan']);
+    expect(filterRows(record('name:>č'), FIELDS, surnames).map((row) => row.name)).toEqual(['Čeh', 'Zupan']);
+    expect(filterRows(record('name:>č'), FIELDS, surnames, { collation: 'fold' }).map((row) => row.name)).toEqual([
       'Čeh',
-      'Zupan',
     ]);
   });
 

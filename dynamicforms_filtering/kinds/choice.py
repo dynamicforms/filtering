@@ -15,7 +15,7 @@ from .base import (
     MatchContext,
     Node,
 )
-from .text import text_matches
+from .text import folds_diacritics, text_matches
 
 _RECORD_OPS = {"plain": "contains", "eq": "eq", "gt": "gt", "gte": "gte", "lt": "lt", "lte": "lte", "regex": "regex"}
 
@@ -33,7 +33,7 @@ class ChoiceKind(BaseKind):
     help = ("labels",)
 
     def _label_matches(self, alternative: Alternative, label: str, field: FieldDefinition, context: KindContext):
-        diacritics = bool(field.options.get("foldDiacritics"))
+        diacritics = folds_diacritics(field)
         collation = FoldCollation(context.locale)
         if alternative.operator == "range":
             low, high = alternative.operands

@@ -73,10 +73,12 @@ class FoldCollation:
 
 @dataclass(frozen=True)
 class MatchContext(KindContext):
-    """A `KindContext` with the executor's collation and the definition of the field the condition names."""
+    """A `KindContext` with the executor's collation, the definition of the field the condition names and the moment
+    of filtering in epoch milliseconds (None: the current time)."""
 
     collation: Collation
     field: FieldDefinition | None = None
+    now: int | None = None
 
 
 @runtime_checkable

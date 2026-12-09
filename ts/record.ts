@@ -1,5 +1,6 @@
 import { filteringError, locatedError, type FilteringErrorObject } from './errors';
 import type { Filtering } from './filtering';
+import { needsRelativeZone } from './kinds/relative';
 import { isWellFormedTag } from './locale';
 import type { Condition, FieldDefinition, FilterNode, FilterRecord, KindContext, TermAnnotation } from './types';
 import { isKnownZone } from './zone';
@@ -184,7 +185,10 @@ export function validateRecord(
     }
     const error = kind.validate(condition, field, context);
     if (error) refuse(error, pointer(path, 'value'));
-    if (kind.needsZone && context.zone === null) refuse(filteringError('zone_required'), pointer(path, 'kind'));
+    if (context.zone === null && kind.needsZone) refuse(filteringError('zone_required'), pointer(path, 'kind'));
+    if (context.zone === null && needsRelativeZone(condition)) {
+      refuse(filteringError('zone_required'), pointer(path, 'value'));
+    }
   };
 
   /** Visits the nodes in pre-order; a group deeper than `limits.depth` is refused before its children. */

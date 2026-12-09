@@ -3,6 +3,7 @@ and `dynamicforms_filtering.django`: a record becomes the `Q` of an ORM through 
 `(kind, op)`. The ORM is reached only through a `Backend`, so this module imports neither adorm nor Django."""
 
 import datetime as dt
+import time
 
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
@@ -14,6 +15,15 @@ from .fields import FieldDefinition
 from .filtering import DEFAULT, Fields, Filtering
 from .kinds.base import Condition, KindContext
 from .kinds.duration import UNITS
+from .kinds.number import number_decimal
+from .kinds.relative import (
+    epoch_ms,
+    is_relative,
+    relative_day_bounds,
+    relative_instant_bounds,
+    relative_time_bounds,
+)
+from .kinds.text import folds_diacritics
 from .periods import date_bounds, day_start, MAX_ORDINAL, time_bounds
 
 Source = Literal["time", "datetime"]
@@ -79,6 +89,11 @@ class Backend:
         """The case-insensitive match of the portable regex `pattern` anywhere in the value of `path`."""
         raise NotImplementedError
 
+    def unaccented(self, path: str, name: str, value: str) -> Any:
+        """The lookup `name` (`icontains` or `iexact`) of `value` in the value of `path`, both without diacritics
+        (FLT-PLG-012)."""
+        raise NotImplementedError
+
     def compare(self, lhs: Any, name: str, value: Any) -> Any:
         """The condition `lhs <name> value` on an expression; `name` is `exact`, `gt`, `gte`, `lt` or `lte`."""
         raise NotImplementedError
@@ -124,7 +139,8 @@ class Registry:
 @dataclass(frozen=True)
 class TranslationContext:
     """What a translator, a binding's `condition` and `prepare` know: the record, the field, its binding, the kind
-    context (locale, conventions, zone), the queried model and the result of the binding's `prepare`."""
+    context (locale, conventions, zone), the queried model, the result of the binding's `prepare` and the moment
+    relative values count from, in epoch milliseconds."""
 
     record: Mapping[str, Any]
     field: FieldDefinition
@@ -134,6 +150,7 @@ class TranslationContext:
     registry: Registry
     model: Any = None
     prepared: Any = None
+    now: int = 0
 
     @property
     def locale(self) -> str:
@@ -210,6 +227,16 @@ def _lookup(name: str, convert: Callable[[Any], Any] = lambda value: value) -> T
     return translate
 
 
+def _text_lookup(name: str) -> Translator:
+    def translate(condition: Condition, binding: PathBinding, context: TranslationContext) -> Any:
+        value = binding.db(condition["value"])
+        if folds_diacritics(context.field):
+            return context.backend.unaccented(binding.path, name, value)
+        return context.backend.lookup(binding.path, name, value)
+
+    return translate
+
+
 def _text_regex(condition: Condition, binding: PathBinding, context: TranslationContext) -> Any:
     return context.backend.regex(binding.path, condition["value"])
 
@@ -253,20 +280,27 @@ def _day(ordinal: int) -> dt.date | None:
 
 
 def _date(condition: Condition, binding: PathBinding, context: TranslationContext) -> Any:
-    start, end = date_bounds(condition["value"])
+    value = condition["value"]
+    if is_relative(value):
+        start, end = relative_day_bounds(value, context.now, context.kind_context.zone_info)  # type: ignore[arg-type]
+    else:
+        start, end = date_bounds(value)
     return _period(condition["op"], _day(start), _day(end), binding, context)
 
 
 def _datetime(condition: Condition, binding: PathBinding, context: TranslationContext) -> Any:
     zone = context.kind_context.zone_info
-    start, end = date_bounds(condition["value"])
 
-    def instant(ordinal: int) -> Any:
-        millis = day_start(ordinal, zone)  # type: ignore[arg-type]
+    def instant(millis: float) -> Any:
         if millis in (float("inf"), float("-inf")):
             return None
         return context.backend.instant(int(millis), context.zone)  # type: ignore[arg-type]
 
+    if is_relative(condition["value"]):
+        start, end = relative_instant_bounds(condition["value"], context.now)
+        return _period(condition["op"], instant(start), instant(end), binding, context)
+    days = date_bounds(condition["value"])
+    start, end = (day_start(day, zone) for day in days)  # type: ignore[arg-type]
     return _period(condition["op"], instant(start), instant(end), binding, context)
 
 
@@ -278,7 +312,11 @@ def _time_of_day(millis: int) -> dt.time | None:
 
 
 def _time(condition: Condition, binding: PathBinding, context: TranslationContext) -> Any:
-    start, end = time_bounds(condition["value"])
+    value = condition["value"]
+    if is_relative(value):
+        start, end = relative_time_bounds(value, context.now, context.kind_context.zone_info)  # type: ignore[arg-type]
+    else:
+        start, end = time_bounds(value)
     lhs = None
     if binding.source == "datetime":
         lhs = context.backend.wall_time(binding.path, context.zone)  # type: ignore[arg-type]
@@ -310,8 +348,8 @@ _COMPARISONS = {"eq": "exact", "gt": "gt", "gte": "gte", "lt": "lt", "lte": "lte
 
 def _built_in() -> dict[tuple[str, str], Translator]:
     translators: dict[tuple[str, str], Translator] = {
-        ("text", "contains"): _lookup("icontains"),
-        ("text", "eq"): _lookup("iexact"),
+        ("text", "contains"): _text_lookup("icontains"),
+        ("text", "eq"): _text_lookup("iexact"),
         ("text", "regex"): _text_regex,
         ("text", "empty"): _empty_text,
         ("number", "empty"): _isnull,
@@ -325,7 +363,7 @@ def _built_in() -> dict[tuple[str, str], Translator]:
     for op, name in _COMPARISONS.items():
         if op != "eq":
             translators[("text", op)] = _lookup(name)
-        translators[("number", op)] = _lookup(name, Decimal)
+        translators[("number", op)] = _lookup(name, number_decimal)
         translators[("date", op)] = _date
         translators[("datetime", op)] = _datetime
         translators[("time", op)] = _time
@@ -367,6 +405,7 @@ class Plan:
         backend: Backend,
         registry: Registry,
         model: Any,
+        now: dt.datetime | None = None,
     ):
         if model is None:
             raise TypeError("The database executors need the queried model (queryset.model)")
@@ -375,6 +414,7 @@ class Plan:
         self.registry = registry
         self.model = model
         self.record = record
+        self.now = time.time_ns() // 1_000_000 if now is None else epoch_ms(now)
         definitions = self.filtering.fields(fields)
         self.fields = {definition.name: definition for definition in definitions}
         self.bindings = self._bindings(bindings or {})
@@ -421,6 +461,7 @@ class Plan:
             registry=self.registry,
             model=self.model,
             prepared=prepared,
+            now=self.now,
         )
 
     def preparations(self) -> list[tuple[str, Callable[..., Any], list[Condition], TranslationContext]]:

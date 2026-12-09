@@ -75,8 +75,8 @@ describe('createEvaluator', () => {
   it('uses the requested collation', () => {
     const { record } = filtering.parse('name:>č', { fields: FIELDS, locale: 'sl', zone: null });
     const rows = [{ name: 'Zupan' }, { name: 'Ana' }];
-    expect(rows.map(filtering.createEvaluator(record, FIELDS))).toEqual([false, false]);
-    expect(rows.map(filtering.createEvaluator(record, FIELDS, { collation: 'locale' }))).toEqual([true, false]);
+    expect(rows.map(filtering.createEvaluator(record, FIELDS))).toEqual([true, false]);
+    expect(rows.map(filtering.createEvaluator(record, FIELDS, { collation: 'fold' }))).toEqual([false, false]);
   });
 
   it('throws FilteringError for an invalid record', () => {

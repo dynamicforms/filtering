@@ -1,5 +1,6 @@
 import { filteringError, type ErrorCode, type FilteringErrorObject } from './errors';
 import type { Filtering } from './filtering';
+import { needsRelativeZone } from './kinds/relative';
 import { countConditions, nodeDepth } from './record';
 import { isPortableRegex } from './regex';
 import { content, type Entry, syntaxAt, type Token, textOf, tokenize } from './tokenize';
@@ -157,7 +158,7 @@ function operandText(alternative: Alternative): string {
 }
 
 function needsZone(node: FilterNode, filtering: Filtering): boolean {
-  if ('field' in node) return filtering.kind(node.kind)?.needsZone === true;
+  if ('field' in node) return filtering.kind(node.kind)?.needsZone === true || needsRelativeZone(node);
   if ('not' in node) return needsZone(node.not, filtering);
   return ('all' in node ? node.all : node.any).some((child) => needsZone(child, filtering));
 }

@@ -6,9 +6,15 @@ from typing import Any
 
 from ..errors import error, ErrorObject
 from ..fields import FieldDefinition
-from ..fold import fold, fold_marks, strip_marks
+from ..fold import fold, fold_marks
 from ..regex import check, compile_matcher
 from .base import Alternative, BaseKind, compare, Condition, condition, invalid_value, KindContext, MatchContext, Node
+
+
+def folds_diacritics(field: FieldDefinition | None) -> bool:
+    """Whether `contains` and `eq` on `field` ignore combining marks (FLT-MCH-006): unless its option
+    `foldDiacritics` is false."""
+    return field is None or field.options.get("foldDiacritics") is not False
 
 
 def fold_text(text: str, locale: str, diacritics: bool) -> str:
@@ -16,19 +22,15 @@ def fold_text(text: str, locale: str, diacritics: bool) -> str:
     return fold_marks(text, locale) if diacritics else fold(text, locale)
 
 
-def regex_subject(text: str, diacritics: bool) -> str:
-    """The text a regex searches: NFC, and without combining marks when `diacritics` is True."""
-    return strip_marks(text) if diacritics else unicodedata.normalize("NFC", text)
-
-
 def text_matches(op: str, operand: str, text: str, locale: str, diacritics: bool, collation: Any) -> bool:
-    """Whether `text` satisfies `op operand` with the semantics of the `text` kind."""
+    """Whether `text` satisfies `op operand` with the semantics of the `text` kind; `diacritics` folds combining
+    marks in `contains` and `eq`."""
     if op == "contains":
         return fold_text(operand, locale, diacritics) in fold_text(text, locale, diacritics)
     if op == "eq":
         return fold_text(operand, locale, diacritics) == fold_text(text, locale, diacritics)
     if op == "regex":
-        return compile_matcher(operand).search(regex_subject(text, diacritics))
+        return compile_matcher(operand).search(unicodedata.normalize("NFC", text))
     return compare(collation.compare(text, operand), op)
 
 
@@ -65,5 +67,5 @@ class TextKind(BaseKind):
             return False
         if condition["op"] == "empty":
             return value == ""
-        diacritics = bool(context.field and context.field.options.get("foldDiacritics"))
+        diacritics = folds_diacritics(context.field)
         return text_matches(condition["op"], condition["value"], value, context.locale, diacritics, context.collation)

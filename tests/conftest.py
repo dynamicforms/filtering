@@ -44,8 +44,9 @@ def sqlite_tables():
 
 @pytest.fixture(scope="session")
 def postgres_tables():
-    """The database `filtering_test` with the tables of `django_app` on the server of `FILTERING_TEST_POSTGRES_URL`,
-    dropped after the session. Returns the Django alias. Skips without the variable or psycopg."""
+    """The database `filtering_test` with the extension `unaccent` and the tables of `django_app` on the server of
+    `FILTERING_TEST_POSTGRES_URL`, dropped after the session. Returns the Django alias. Skips without the variable or
+    psycopg."""
     if django is None:
         pytest.skip("Django is not installed")
     from django_app.settings import POSTGRES_ALIAS, POSTGRES_URL_VARIABLE
@@ -71,6 +72,8 @@ def postgres_tables():
     with psycopg.connect(dbname="postgres", autocommit=True, **server) as admin:
         admin.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(name))
         admin.execute(sql.SQL("CREATE DATABASE {}").format(name))
+    with psycopg.connect(dbname=settings["NAME"], autocommit=True, **server) as database:
+        database.execute("CREATE EXTENSION IF NOT EXISTS unaccent")
     _create_tables(POSTGRES_ALIAS)
     try:
         yield POSTGRES_ALIAS

@@ -1,3 +1,4 @@
+import datetime as dt
 import importlib.util
 
 from dataclasses import dataclass
@@ -67,13 +68,16 @@ def test_invalid_records_raise():
 
 
 @pytest.mark.skipif(importlib.util.find_spec("icu") is not None, reason="PyICU installed")
-def test_locale_collation_needs_pyicu():
+def test_locale_collation_needs_pyicu_to_order_text():
+    record = DEFAULT.parse("name:>m", FIELDS, locale="sl").record
     with pytest.raises(FilteringError) as raised:
-        matcher({"version": 1, "locale": "sl", "where": None}, FIELDS, collation="locale")
+        matcher(record, FIELDS)
     assert raised.value.error == {
         "code": "filtering.collation_unavailable",
         "params": {"collation": "locale"},
     }
+    assert rows_of("name:an age:>1", [{"name": "Ana", "age": 2}]) == [0]
+    assert matcher({"version": 1, "locale": "sl", "where": None}, FIELDS, collation="locale")({}) is True
 
 
 def test_custom_collation():
@@ -86,10 +90,17 @@ def test_custom_collation():
     assert rows_of("name:>m", [{"name": "a"}, {"name": "z"}], collation=Reverse()) == [0]
 
 
-def test_text_comparison_uses_the_fold_collation_by_default():
+@pytest.mark.skipif(importlib.util.find_spec("icu") is None, reason="PyICU not installed")
+def test_text_comparison_uses_the_locale_collation_by_default():
     rows = [{"name": name} for name in ("Babnik", "C", "Car", "Čeh", "Zupan")]
     assert rows_of("name:>c", rows) == [2, 3, 4]
-    assert rows_of("name:>č", rows) == [3]
+    assert rows_of("name:>č", rows) == [3, 4]
+
+
+def test_the_fold_collation_on_request():
+    rows = [{"name": name} for name in ("Babnik", "C", "Car", "Čeh", "Zupan")]
+    assert rows_of("name:>c", rows, collation="fold") == [2, 3, 4]
+    assert rows_of("name:>č", rows, collation="fold") == [3]
 
 
 def test_a_field_of_a_kind_the_instance_lacks_raises_value_error():
@@ -97,3 +108,20 @@ def test_a_field_of_a_kind_the_instance_lacks_raises_value_error():
     with pytest.raises(ValueError, match="app.parity") as raised:
         matcher({"version": 1, "locale": "en", "where": None}, fields)
     assert not isinstance(raised.value, FilteringError)
+
+
+def test_relative_values_count_from_now():
+    fields = [{"name": "at", "label": "At", "kind": "datetime"}]
+    record = DEFAULT.parse("at:<+30min", fields, locale="sl", zone="UTC").record
+    rows = [{"at": "2026-10-21T08:29Z"}, {"at": "2026-10-21T08:30Z"}]
+    now = dt.datetime(2026, 10, 21, 10, tzinfo=dt.timezone(dt.timedelta(hours=2)))
+    assert filter_rows(record, fields, rows, now=now) == rows[:1]
+    assert filter_rows(record, fields, rows, now=now + dt.timedelta(minutes=1)) == rows
+    assert filter_rows(record, fields, rows) == rows
+
+
+def test_now_must_be_aware():
+    fields = [{"name": "at", "label": "At", "kind": "datetime"}]
+    record = DEFAULT.parse("at:<+30min", fields, locale="sl", zone="UTC").record
+    with pytest.raises(ValueError, match="aware"):
+        matcher(record, fields, now=dt.datetime(2026, 10, 21))  # noqa: DTZ001 - the naive value under test

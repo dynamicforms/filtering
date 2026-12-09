@@ -26,8 +26,16 @@ def _whole(seconds: Fraction) -> int | None:
 
 
 def read_duration(text: str, decimal: str, unit: str | None = None) -> int | None:
-    """Seconds of the duration `text` (§5.5); `unit` is the unit of a bare number. None when it is not a duration or
-    its seconds exceed `MAX_SAFE_INTEGER`."""
+    """Signed seconds of the duration `text` (§5.5), with an optional leading `-`; `unit` is the unit of a bare
+    number. None when it is not a duration or its seconds exceed `MAX_SAFE_INTEGER`."""
+    if not text.startswith("-"):
+        return read_magnitude(text, decimal, unit)
+    seconds = read_magnitude(text[1:], decimal, unit)
+    return None if seconds is None else -seconds
+
+
+def read_magnitude(text: str, decimal: str, unit: str | None = None) -> int | None:
+    """Seconds of the unsigned duration `text` (§5.5); None when it is not one or exceeds `MAX_SAFE_INTEGER`."""
     seconds = _read_duration(text, decimal, unit)
     return seconds if seconds is None or seconds <= MAX_SAFE_INTEGER else None
 
@@ -59,13 +67,15 @@ def _read_duration(text: str, decimal: str, unit: str | None) -> int | None:
 
 
 def format_duration(seconds: int) -> str:
-    """`seconds` as a unit sequence without zero parts (`1h30min`); `0s` for zero."""
+    """`seconds` as `-` for a negative value and a unit sequence without zero parts (`1h30min`, `-2min`); `0s` for
+    zero."""
     parts = []
+    rest = abs(seconds)
     for unit, size in UNITS.items():
-        count, seconds = divmod(seconds, size)
+        count, rest = divmod(rest, size)
         if count:
             parts.append(f"{count}{unit}")
-    return "".join(parts) or "0s"
+    return ("-" if seconds < 0 else "") + ("".join(parts) or "0s")
 
 
 def row_seconds(value: Any, value_unit: str = "s") -> Fraction | None:
@@ -91,13 +101,20 @@ def row_seconds(value: Any, value_unit: str = "s") -> Fraction | None:
 
 class DurationKind(ScalarKind):
     name = "duration"
-    help = ("units", "short", "clock", "bare")
+    help = ("units", "short", "clock", "negative")
+
+    def field_help(self, field: FieldDefinition) -> tuple[str, dict] | None:
+        """The help item naming the unit of a bare number of `field`; None without the `unit` option."""
+        unit = field.options.get("unit")
+        if not isinstance(unit, str) or unit not in UNITS:
+            return None
+        return f"filtering.help.kinds.duration.fieldUnit.{unit}", {"field": field.label}
 
     def read(self, text: str, field: FieldDefinition, context: KindContext) -> Any:
         return read_duration(text, context.conventions.decimal, field.options.get("unit"))
 
     def is_value(self, value: Any, _field: FieldDefinition, _context: KindContext) -> bool:
-        return isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= MAX_SAFE_INTEGER
+        return isinstance(value, int) and not isinstance(value, bool) and abs(value) <= MAX_SAFE_INTEGER
 
     def format(self, value: Any, _context: KindContext) -> str:
         return format_duration(value)

@@ -11,7 +11,7 @@ q = filter_q(record, FIELDS, {"walk": PathBinding("walk_minutes", unit="min"), "
 Journey.objects.filter(q)
 ```
 
-`filter_q(record, fields, bindings=None, *, model, filtering=None, registry=None)` validates the record and
+`filter_q(record, fields, bindings=None, *, model, filtering=None, registry=None, now=None)` validates the record and
 raises `FilteringError` for an invalid one. `Q()` is returned for a `None` record or `where: null`.
 
 | Argument | Meaning |
@@ -20,6 +20,7 @@ raises `FilteringError` for an invalid one. `Q()` is returned for a `None` recor
 | `filtering` | The `Filtering` instance; default the instance with the built-in kinds. |
 | `model` | The queried model (`queryset.model`), required: each condition on a path across one of its multi-valued relations is its own `Exists` subquery. `None` raises `TypeError`. |
 | `registry` | The translators; default the module's `REGISTRY`. |
+| `now` | An aware `datetime`: the moment relative values (`{"relative": n}`) count from; default the time `filter_q` is called. The executor resolves them to fixed bounds in the `Q`. |
 
 ## Bindings
 
@@ -69,7 +70,8 @@ class StopBinding:
 ```
 
 The `TranslationContext` a binding receives has the `record`, the `field` definition, its `binding`, the
-`kind_context` (with `locale`, `zone` and `filtering` also as properties), the `model`, `prepared`, and the helpers
+`kind_context` (with `locale`, `zone` and `filtering` also as properties), the `model`, `prepared`, `now` (epoch
+milliseconds), and the helpers
 `q(...)` and `nothing()`.
 
 ## Translators
@@ -78,11 +80,11 @@ Conditions on a path binding are translated by a registry keyed by `(kind, op)`.
 
 | Kind | Translation |
 | --- | --- |
-| `text` | `contains` → `icontains`, `eq` → `iexact`, comparisons → `gt`/`gte`/`lt`/`lte`, `regex` → a case-insensitive regex in the database's dialect, `empty` → `isnull` or `exact ""` |
+| `text` | `contains` → `icontains`, `eq` → `iexact`, both on the column and the operand without diacritics (unless `foldDiacritics: false`), comparisons → `gt`/`gte`/`lt`/`lte`, `regex` → a case-insensitive regex in the database's dialect, `empty` → `isnull` or `exact ""` |
 | `number` | comparisons with `Decimal` |
-| `date` | the period `[start, end)` as comparisons with dates |
-| `datetime` | the period as comparisons with the instants of its first and following midnight in the record zone |
-| `time` | the period as comparisons with `datetime.time`, or on the wall-clock time of a date-time column with `source="datetime"` |
+| `date` | the period `[start, end)` as comparisons with dates; a relative value as the day of `now + n` in the record zone |
+| `datetime` | the period as comparisons with the instants of its first and following midnight in the record zone; a relative value as the millisecond `now + n` |
+| `time` | the period as comparisons with `datetime.time`, or on the wall-clock time of a date-time column with `source="datetime"`; a relative value as the time of day of `now + n` in the record zone |
 | `duration` | comparisons with `timedelta`, or with numbers in the binding's `unit` |
 | `choice` | `in` → `in`, `empty` → `isnull` or `exact ""` |
 
@@ -100,8 +102,29 @@ module's default registry; `REGISTRY.copy()` and the `registry` argument keep it
 
 The database executors keep the rules for `null`, `not`, lists and `empty`: `not` holds for rows whose column is
 null, and every condition on a multi-valued relation is evaluated on its own. Case folding and text order
-follow the database: `icontains` and the column's collation, not the library's fold and collation. `foldDiacritics` is
-not applied. The test vectors marked `memoryOnly` are the cases where the results differ.
+follow the database: `icontains` and the column's collation, not the library's fold and collation. The test vectors
+marked `memoryOnly` are the cases where the results differ.
+
+## Diacritics
+
+`contains` and `eq` on a `text` field compare the column and the operand without diacritics, unless the field has
+`foldDiacritics: false`. On PostgreSQL both executors use `UNACCENT` of the extension `unaccent`, which the
+application creates in its database with a migration:
+
+```python
+from django.contrib.postgres.operations import UnaccentExtension
+from django.db import migrations
+
+
+class Migration(migrations.Migration):
+    dependencies = []
+    operations = [UnaccentExtension()]
+```
+
+`unaccent` follows its rules file, which also replaces letters that have no combining mark (`ł` → `l`, `ß` → `ss`), so
+a few results differ from the in-memory executor. An index on the column is not used for these conditions. On SQLite
+the Django executor registers a function that removes combining marks as the in-memory executor does; on other
+databases the condition raises `NotSupportedError`. A field with `foldDiacritics: false` needs neither.
 
 A regular expression is translated into the database's dialect. The database may still refuse a pattern; the context
 manager `regex_errors()` of each module re-raises that refusal as `FilteringError` `filtering.invalid_regex`. On

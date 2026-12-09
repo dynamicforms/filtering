@@ -32,7 +32,7 @@ export type MatchExecutor = (
   record: FilterRecord,
   fields: readonly FieldDefinition[],
   rows: readonly unknown[],
-  options: Pick<EvaluatorOptions, 'collation'>,
+  options: Pick<EvaluatorOptions, 'collation' | 'now'>,
 ) => number[];
 
 export interface VectorOptions {
@@ -44,6 +44,8 @@ export interface VectorOptions {
   translator?: (locale: string) => Translate;
   /** Executes `match` cases; default the core evaluator. */
   match?: MatchExecutor;
+  /** The moment relative values count from in `match` cases without `now`; default the current time. */
+  now?: Date | number;
 }
 
 type Json = Record<string, unknown>;
@@ -186,13 +188,14 @@ class CaseRunner {
         const record = this.record(entry, fields);
         const rows = entry.rows as unknown[];
         const collation = entry.collation as 'fold' | 'locale' | undefined;
+        const now = typeof entry.now === 'string' ? Date.parse(entry.now) : this.options.now;
         const executor: MatchExecutor =
           this.options.match ??
           ((r, f, items, options) => {
             const predicate = createEvaluator(r, f, this.filtering, options);
             return items.flatMap((row, index) => (predicate(row) ? [index] : []));
           });
-        return compare('rows', executor(record, fields, rows, { collation }), entry.expect);
+        return compare('rows', executor(record, fields, rows, { collation, now }), entry.expect);
       }
       case 'describe': {
         const fields = this.fields(entry.fields);

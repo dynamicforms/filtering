@@ -19,6 +19,9 @@ Both packages ship the catalogue as vue-i18n JSON, one file per language, with e
 | npm | `@dynamicforms/filtering/locales/en.json`, `@dynamicforms/filtering/locales/sl.json` |
 | PyPI | package data `dynamicforms_filtering/data/locales/<language>.json` |
 
+The messages under `filtering.input` are the strings of the search input `DfFilterInput`
+([Search input (Vuetify)](../plugins/vuetify.md#strings)); the other groups are described below.
+
 The TypeScript core ships no translator: an application merges the catalogue into the messages of its own vue-i18n
 instance and passes that instance's `t`.
 
@@ -50,6 +53,33 @@ t_with_app = translator("sl", {"sl": {"filtering": {"help": {"kinds": {"app": {"
 
 A further language is a full `filtering` tree in the application's messages of that language.
 
+### Translatable
+
+The subpath `@dynamicforms/filtering/translatable` connects the library's strings the way the other `@dynamicforms`
+packages do, through [@dynamicforms/translatable](https://github.com/dynamicforms/translatable) (an optional peer
+dependency; the core does not import it). The application calls `translateStrings` once with its translation function
+and the namespace that holds the catalogue, and passes `translate` as `t`:
+
+```ts
+import { translate, translateStrings } from '@dynamicforms/filtering/translatable';
+
+translateStrings(i18n.global.t, 'filtering');
+
+const description = computed(() => filtering.describe(record.value, fields, translate));
+const helpSections = computed(() => filtering.help(fields, translate));
+```
+
+- A catalogue key `filtering.<path>` is looked up as `<namespace>.<path>`, or as `<path>` without a namespace. With
+  the shipped catalogue merged into the application's messages as it is, the namespace is `filtering`.
+- A key the translation function does not have gives the shipped English text, so an application may translate only
+  part of the catalogue.
+- A key outside `filtering` (an error code of the application's namespace, the help section of an extension kind) is
+  looked up as it is; a catalogue key the library does not ship (an extension's messages) is looked up under the
+  namespace. Without a translation, `translate` returns the key.
+- `translate` calls the translation function on every call, so a computed that describes a record, an error or the
+  help follows a locale switch. `describe`, `errorText` and `help` return strings: wrap them in a computed instead of
+  storing the result.
+
 ## Descriptions
 
 `describe(record, fields, t)` describes a record in the language of `t`, with values written in the forms of the
@@ -62,6 +92,7 @@ record locale. A parsed record is described term by term, as the user wrote it:
 | `!status:late` | Not (Status is Late) |
 | `arrival:Q1.2026..Q2.2026` | Arrival is between Q1.2026 and Q2.2026 |
 | `line:=""` | Line is empty |
+| `arrival:-10min..+1h` | Arrival is between 10min ago and 1h from now |
 | `xyz` (no field reads it) | “xyz” matches nothing |
 
 A record without `term` annotations (built by code) is described condition by condition, with nested groups and the
@@ -69,7 +100,8 @@ operand of a `not` in parentheses. An empty `all` is “every row”, an empty `
 empty string. A field name the field list does not have is written as the name.
 
 The messages are under `filtering.describe`: `and`, `or`, `anyField`, `term`, `notTerm`, `condition`, `group`, `not`,
-`noMatch`, `everyRow`, `noRow` and `op.<op>` for every record operator plus `op.between`. An extension kind may
+`noMatch`, `everyRow`, `noRow`, `op.<op>` for every record operator plus `op.between`, and `relative.future`,
+`relative.past` (parameter `offset`, the duration) and `relative.now` for relative values. An extension kind may
 supply its own phrase through `describe`; an extension record operator needs `filtering.describe.op.<op>` in the
 application's messages.
 
@@ -124,6 +156,9 @@ messages.
 kind the fields use (`text`, `number`, dates, `time`, `duration`, `choice`, then extension kinds in registration
 order). `helpHtml(fields, t)` / `help_html(fields, t)` renders the same sections as HTML: each heading in
 `<p><strong>…</strong></p>` followed by a `<ul>` of its items, every text escaped.
+
+Each `duration` field with the `unit` option adds an item to the duration section that states its unit, in field list
+order: `Walk: a number without a unit is minutes.` (`filtering.help.kinds.duration.fieldUnit.<unit>`, param `field`).
 
 The messages are `filtering.help.syntax.*` and `filtering.help.kinds.<kind>.*`, each with a `heading` and `items`. An
 extension kind lists its item keys in `help`; its section is `filtering.help.kinds.<name>` unless it names another

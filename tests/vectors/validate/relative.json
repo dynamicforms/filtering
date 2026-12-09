@@ -1,0 +1,173 @@
+{
+  "cases": [
+    {
+      "name": "a relative date",
+      "fields": "day",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "day", "kind": "date", "op": "gt", "value": {"relative": -604800}}
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "a relative date-time",
+      "fields": "at",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "at", "kind": "datetime", "op": "lte", "value": {"relative": 3600}}
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "a relative time of day",
+      "fields": "clock",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "clock", "kind": "time", "op": "eq", "value": {"relative": 0}}
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "the largest relative value",
+      "fields": "at",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "at", "kind": "datetime", "op": "lt", "value": {"relative": -9007199254740991}}
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "a relative date without a zone",
+      "fields": "day",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {"field": "day", "kind": "date", "op": "gt", "value": {"relative": -604800}}
+          ]
+        }
+      },
+      "error": {"code": "filtering.zone_required", "path": "/where/all/0/value", "params": {}}
+    },
+    {
+      "name": "a relative value past 2^53 - 1",
+      "fields": "at",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "at", "kind": "datetime", "op": "lt", "value": {"relative": 9007199254740992}}
+          ]
+        }
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "{\"relative\":9007199254740992}", "field": "At"}
+      }
+    },
+    {
+      "name": "a relative value as a string",
+      "fields": "day",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "day", "kind": "date", "op": "eq", "value": {"relative": "60"}}
+          ]
+        }
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "{\"relative\":\"60\"}", "field": "Day"}
+      }
+    },
+    {
+      "name": "a relative value as a boolean",
+      "fields": "day",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "day", "kind": "date", "op": "eq", "value": {"relative": true}}
+          ]
+        }
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "{\"relative\":true}", "field": "Day"}
+      }
+    },
+    {
+      "name": "a relative value with another key",
+      "fields": "clock",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "clock", "kind": "time", "op": "eq", "value": {"relative": 60, "unit": "s"}}
+          ]
+        }
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "{\"relative\":60,\"unit\":\"s\"}", "field": "Clock"}
+      }
+    },
+    {
+      "name": "a relative duration",
+      "fields": "length",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "length", "kind": "duration", "op": "lt", "value": {"relative": 60}}
+          ]
+        }
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "{\"relative\":60}", "field": "Length"}
+      }
+    }
+  ]
+}

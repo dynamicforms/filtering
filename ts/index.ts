@@ -29,16 +29,22 @@ export {
   condition,
   dateKind,
   datetimeKind,
+  decimalOf,
   durationKind,
+  foldsDiacritics,
   formatDuration,
   formatNumber,
+  formatRelative,
   formatTime,
   isCanonicalNumber,
+  isNumberValue,
+  isRelative,
   matchText,
   matchTextAlternative,
   numberKind,
   parseDuration,
   parseNumber,
+  parseRelative,
   parseTime,
   periodKind,
   rangeNode,
@@ -47,7 +53,7 @@ export {
   timeBounds,
   timeKind,
 } from './kinds';
-export type { PeriodKindOptions, ScalarKindOptions } from './kinds';
+export type { PeriodKindOptions, RelativeValue, ScalarKindOptions } from './kinds';
 export { canonicalTag, CLDR_VERSION, isWellFormedTag } from './locale';
 export { kindsOf } from './parse';
 export { canonicalRecord, countConditions, nodeDepth, stringifyRecord } from './record';

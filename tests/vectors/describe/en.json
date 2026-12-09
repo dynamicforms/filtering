@@ -165,6 +165,14 @@
       "expect": "Length is 1h30min"
     },
     {"name": "days", "fields": "length", "locale": "en", "text": "length:>48h", "expect": "Length > 2d"},
+    {"name": "a negative duration", "fields": "length", "locale": "en", "text": "length:<-90s", "expect": "Length < -1min30s"},
+    {
+      "name": "a range of signed durations",
+      "fields": "length",
+      "locale": "en",
+      "text": "length:-5min..5min",
+      "expect": "Length is between -5min and 5min"
+    },
     {
       "name": "the journey example in en",
       "fields": "journeys-en",

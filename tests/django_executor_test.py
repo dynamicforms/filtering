@@ -95,3 +95,11 @@ def test_apply_filtering_tests_each_condition_on_a_relation_on_its_own(rows):  #
     params = filtering_params(FIELDS, text=True).model_validate({"q": "tags:red tags:blue", "locale": "sl"})
     records = asyncio.run(apply_filtering(ListQuery(fltr=params), Row.objects.all(), FIELDS, BINDINGS))
     assert list(records.order_by("position").values_list("position", flat=True)) == [0]
+
+
+def test_contains_and_eq_fold_diacritics_on_sqlite(rows):  # noqa: ARG001 - the rows
+    assert select("name:ána") == [0]
+    assert select("name:=ČENE") == [2]
+    assert select("!name:ána") == [1, 2, 3]
+    assert select("name:%") == []
+    assert select("tags:réd") == [0, 1]

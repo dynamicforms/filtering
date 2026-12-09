@@ -209,9 +209,9 @@ def test_apply_filtering_refuses_other_filter_models():
 
 @pytest.mark.skipif(importlib.util.find_spec("icu") is not None, reason="PyICU installed")
 def test_executor_errors_are_request_validation_errors():
-    query = ListQuery(fltr=Params.model_validate({"q": "blue", "locale": "en"}))
+    query = ListQuery(fltr=Params.model_validate({"q": "title:>blue", "locale": "en"}))
     with pytest.raises(RequestValidationError) as raised:
-        run(apply_filtering(query, [], FIELDS, collation="locale"))
+        run(apply_filtering(query, [], FIELDS))
     (found,) = raised.value.errors()
     assert found["type"] == "filtering.collation_unavailable"
     assert found["loc"] == ("query", "q")

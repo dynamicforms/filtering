@@ -67,6 +67,9 @@ DESCRIBE_PARAMS = {
     "op.in": {"value"},
     "op.empty": set(),
     "op.between": {"from", "to"},
+    "relative.future": {"offset"},
+    "relative.past": {"offset"},
+    "relative.now": set(),
 }
 HELP_SYNTAX = (
     "words",
@@ -81,6 +84,18 @@ HELP_SYNTAX = (
     "regex",
 )
 HELP_KINDS = ("text", "number", "date", "time", "duration", "choice")
+# Strings of the TS search input `DfFilterInput` (FLT-FLD-006).
+INPUT_PARAMS = {
+    "label": set(),
+    "hint": set(),
+    "pressEnter": {"description"},
+    "help": set(),
+    "helpTitle": set(),
+    "fields.heading": set(),
+    "fields.item": {"field", "kinds"},
+    "fields.aliases": {"field", "aliases"},
+    "fields.prefixOnly": {"item"},
+}
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 
 
@@ -145,7 +160,11 @@ def test_catalogues_have_the_same_keys():
 def test_catalogue_messages(catalogue):
     assert set(catalogue) == {"filtering"}
     messages = catalogue["filtering"]
-    assert set(messages) == {"errors", "describe", "help"}
+    assert set(messages) == {"errors", "describe", "input", "help"}
+    input_messages = _flatten(messages["input"])
+    assert set(input_messages) == set(INPUT_PARAMS)
+    for key, params in INPUT_PARAMS.items():
+        assert set(PLACEHOLDER.findall(input_messages[key])) == params, key
     for code, params in ERROR_PARAMS.items():
         used = set(PLACEHOLDER.findall(messages["errors"][code]))
         allowed = params if code in WITHOUT_POSITION else params | {"column"}
@@ -159,9 +178,13 @@ def test_catalogue_messages(catalogue):
     assert set(help_messages) == {"syntax", "kinds"}
     assert tuple(help_messages["syntax"]["items"]) == HELP_SYNTAX
     assert tuple(help_messages["kinds"]) == HELP_KINDS
+    field_unit = help_messages["kinds"]["duration"]["fieldUnit"]
+    assert set(field_unit) == {"d", "h", "min", "s"}
+    assert all(set(PLACEHOLDER.findall(text)) == {"field"} for text in field_unit.values())
     for section in (help_messages["syntax"], *help_messages["kinds"].values()):
-        assert set(section) == {"heading", "items"}
-        assert not any(PLACEHOLDER.search(text) for text in _flatten(section).values())
+        assert set(section) - {"fieldUnit"} == {"heading", "items"}
+        messages_without_params = {key: value for key, value in section.items() if key != "fieldUnit"}
+        assert not any(PLACEHOLDER.search(text) for text in _flatten(messages_without_params).values())
 
 
 def test_catalogue_messages_compile(catalogue):

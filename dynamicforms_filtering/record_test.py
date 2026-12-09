@@ -84,8 +84,8 @@ def test_valid_records():
             ("invalid_value", "/where/value", {"value": "01", "field": "Age"}),
         ),
         (
-            record(condition("age", "number", "eq", 1)),
-            ("invalid_value", "/where/value", {"value": "1", "field": "Age"}),
+            record(condition("age", "number", "eq", True)),
+            ("invalid_value", "/where/value", {"value": "true", "field": "Age"}),
         ),
         (
             record(condition("arrival", "time", "eq", "9:00"), zone="UTC"),

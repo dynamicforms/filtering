@@ -73,7 +73,15 @@
       "text": "min30",
       "value": null
     },
-    {"name": "en '-5min' (negative)", "kind": "duration", "locale": "en", "text": "-5min", "value": null},
+    {"name": "en '-5min' (negative)", "kind": "duration", "locale": "en", "text": "-5min", "value": -300},
+    {"name": "en '-1h30min' (negative)", "kind": "duration", "locale": "en", "text": "-1h30min", "value": -5400},
+    {"name": "en '-1h30' (negative)", "kind": "duration", "locale": "en", "text": "-1h30", "value": -5400},
+    {"name": "sl '-1,5h' (negative)", "kind": "duration", "locale": "sl", "text": "-1,5h", "value": -5400},
+    {"name": "en '-0:45:30' (negative)", "kind": "duration", "locale": "en", "text": "-0:45:30", "value": -2730},
+    {"name": "en '-0s' (negative zero)", "kind": "duration", "locale": "en", "text": "-0s", "value": 0},
+    {"name": "en '--5min' (two signs)", "kind": "duration", "locale": "en", "text": "--5min", "value": null},
+    {"name": "en '+-5min' (two signs)", "kind": "duration", "locale": "en", "text": "+-5min", "value": null},
+    {"name": "en '-' (a sign alone)", "kind": "duration", "locale": "en", "options": {"unit": "min"}, "text": "-", "value": null},
     {"name": "en '+5min' (plus sign)", "kind": "duration", "locale": "en", "text": "+5min", "value": null},
     {"name": "en '1h 30min' (space inside)", "kind": "duration", "locale": "en", "text": "1h 30min", "value": null},
     {
@@ -196,7 +204,7 @@
       "locale": "en",
       "options": {"unit": "min"},
       "text": "-30",
-      "value": null
+      "value": -1800
     },
     {
       "name": "en '30' (valueUnit alone does not read bare numbers)",

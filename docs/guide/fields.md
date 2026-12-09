@@ -66,7 +66,7 @@ or describe in. A field list with a duplicate name, an empty label, an unregiste
 | `choices` | `choice` | `[{"value": code, "label": label}, …]`; required. |
 | `unit` | `duration` | Unit (`d`, `h`, `min`, `s`) of a number typed without a unit: `walk:<30` is 30 minutes with `"unit": "min"`. Without it such a number is not a duration. |
 | `valueUnit` | `duration` | Unit of numeric row values; default `s`. |
-| `foldDiacritics` | `text`, `choice` | `true`: `contains`, `eq` and regular expressions also ignore diacritics (`kovac` finds *Kovač*). Default `false`. |
+| `foldDiacritics` | `text`, `choice` | `contains`, `eq` and choice labels ignore diacritics (`kovac` finds *Kovač*). Default `true`; `false` keeps diacritics significant. Regular expressions always see them. |
 
 ### Several kinds
 
@@ -82,7 +82,7 @@ date and `arrival:<9:00` a time of day; a value that both kinds read gives two c
 | `number` | `12`, `-0.25` (decimal separator of the locale) | plain → `eq`, `=`, comparisons, range, `=""` | `eq`, `gt`, `gte`, `lt`, `lte`, `empty` |
 | `date`, `datetime` | year, quarter, ISO week, month, day ([syntax](./syntax.md#values)) | plain → `eq`, `=`, comparisons, range, `=""` | `eq`, `gt`, `gte`, `lt`, `lte`, `empty` |
 | `time` | `9:00`, `14:30:15`, `9am`, `2:30pm` | plain → `eq`, `=`, comparisons, range, `=""` | `eq`, `gt`, `gte`, `lt`, `lte`, `empty` |
-| `duration` | `90min`, `1h30`, `1.5h`, `1:30`, a bare number with `unit` | plain → `eq`, `=`, comparisons, range, `=""` | `eq`, `gt`, `gte`, `lt`, `lte`, `empty` |
+| `duration` | `90min`, `1h30`, `1.5h`, `1:30`, a bare number with `unit`; each with `-` for a negative duration | plain → `eq`, `=`, comparisons, range, `=""` | `eq`, `gt`, `gte`, `lt`, `lte`, `empty` |
 | `choice` | matched against the labels with text semantics | as `text` | `in`, `empty` |
 
 A kind reads an operand only when the whole operand is one of its forms. A range `a..b` becomes
@@ -99,7 +99,7 @@ The in-memory executors read these row values; a value of another type never mat
 | `date` | `YYYY-MM-DD` | `YYYY-MM-DD`, `datetime.date` |
 | `datetime` | ISO 8601 date-time (`Z`, `±HH:MM`, `±HHMM` or no offset), `YYYY-MM-DD` (midnight), `Date` | the same strings, `datetime.datetime`, `datetime.date` (midnight) |
 | `time` | `HH:MM[:SS[.f]]`, every `datetime` row value (its wall-clock time) | the same, `datetime.time` |
-| `duration` | a number in `valueUnit`, ISO 8601 `P[nD][T[nH][nM][n[.f]S]]` | the same, `datetime.timedelta` |
+| `duration` | a number in `valueUnit` (negative too), ISO 8601 `P[nD][T[nH][nM][n[.f]S]]` | the same, `datetime.timedelta` (negative too) |
 | `choice` | the code; an integer as its decimal string | the same |
 
 A date-time without an offset is a wall-clock time in the record zone.
@@ -116,10 +116,17 @@ on [Databases](../plugins/database.md#differences-from-the-in-memory-executor).
 - A list value is tested element by element: the condition holds when it holds for one element. Each condition tests
   the list on its own, so `tags:a tags:b` finds a row whose tags contain `a` and `b` in different elements.
 - `text` folds case: Unicode NFC, then the default lower-case mapping, with the Turkish and Azerbaijani dotted and
-  dotless *i* for those locales. Diacritics stay significant unless the field has `foldDiacritics`.
-- `text` comparisons use the executor's collation: `fold` (default) compares the folded texts code point by code
-  point, `locale` uses the ICU collator of the record locale at primary strength (`Intl.Collator` in TypeScript,
-  PyICU in Python).
+  dotless *i* for those locales. `contains` and `eq` also ignore diacritics unless the field has
+  `foldDiacritics: false`; a regular expression sees them.
+- `text` comparisons use the executor's collation: `locale` (default) uses the ICU collator of the record locale at
+  primary strength (`Intl.Collator` in TypeScript, PyICU in Python), `fold` compares the folded texts code point by
+  code point.
+- A `number` condition's value is a decimal string (`"12.5"`); a record written by other code may also carry a JSON
+  number (`12.5`), which is read as the same decimal.
 - A `datetime` period runs from 00:00 of its first day to 00:00 of the following day in the record zone. A wall-clock
   time in a DST gap is the first instant after the gap; one in an overlap is its first occurrence.
 - A `time` period never crosses midnight: the last minute of the day ends at 24:00.
+- A relative value (`{"relative": n}`, typed `+30min` or `-7d`) counts from the executor's `now`: in a `datetime`
+  condition it is the millisecond `now + n`, in a `date` condition the day of that moment in the record zone, in a
+  `time` condition its time of day in the record zone. A `time` condition on a field that also has `date` or
+  `datetime` does not read a relative operand.

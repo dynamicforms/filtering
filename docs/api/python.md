@@ -74,24 +74,30 @@ lists an unknown syntax operator, an invalid or repeated operator, or an invalid
 | `BaseKind`, `ScalarKind`, `PeriodKind` | Base classes of the built-in kinds; a subclass implements `read`, `is_value`, `format` and `key` / `row` or `bounds` / `row`, and may set `help_section`. |
 | `Alternative(operator, operands, text, position)` | One alternative of a term. |
 | `KindContext(locale, conventions, zone, filtering)` | `zone_info` is the record zone as `ZoneInfo`. |
-| `MatchContext` | A `KindContext` with `collation` and `field`. |
+| `MatchContext` | A `KindContext` with `collation`, `field` and `now` (epoch milliseconds; `None` is the current time). |
 | `Collation` | Protocol `{name, compare(a, b)}`. |
 
 `dynamicforms_filtering.kinds` also exports `condition(field, kind, op, value=...)` (a condition in record key order),
 `FoldCollation` and the built-in kind classes `TextKind`, `NumberKind`, `DateKind`, `DatetimeKind`, `TimeKind`,
 `DurationKind`, `ChoiceKind`. `dynamicforms_filtering.kinds.duration.read_duration(text, decimal, unit=None)` and
-`format_duration(seconds)` read and write durations; `dynamicforms_filtering.periods` reads and writes dates and times
-(`read_date`, `format_date`, `date_bounds`, `read_time`, `format_time`, `time_bounds`) and row values (`row_date`,
-`row_instant`, `row_time_of_day`).
+`format_duration(seconds)` read and write durations in signed seconds; `dynamicforms_filtering.kinds.relative` reads,
+writes and checks relative values (`read_relative(text, decimal)`, `format_relative(value)`, `is_relative(value)`);
+`dynamicforms_filtering.periods` reads and writes dates and times (`read_date`, `format_date`, `date_bounds`,
+`read_time`, `format_time`, `time_bounds`) and row values (`row_date`, `row_instant`, `row_time_of_day`).
+`dynamicforms_filtering.kinds.number` has `is_number_value(value)` (a canonical decimal or a finite JSON number),
+`decimal_text(value)` (its canonical decimal) and `number_decimal(value)` (as a `Decimal`);
+`dynamicforms_filtering.kinds.text.folds_diacritics(field)` says whether `contains` and `eq` on a field ignore
+diacritics.
 
 ## `dynamicforms_filtering.memory`
 
 | Name | Meaning |
 | --- | --- |
-| `matcher(record, fields, *, value=None, collation="fold", filtering=None) -> Callable[[Any], bool]` | A predicate for the rows a record selects. |
+| `matcher(record, fields, *, value=None, collation="locale", filtering=None, now=None) -> Callable[[Any], bool]` | A predicate for the rows a record selects; `now` (an aware `datetime`) is the moment relative values count from. |
 | `filter_rows(record, fields, rows, **options) -> list` | The rows a record selects, in order; `options` as for `matcher`. |
 | `default_value(row, field)` | The default accessor; `MISSING` for a missing key or attribute. |
 | `LocaleCollation(locale)` | The ICU collation (extra `icu`). |
+| `UnavailableCollation` | The `locale` collation without PyICU: `compare` raises `FilteringError` `collation_unavailable`. |
 
 See [In memory](../plugins/memory.md).
 
@@ -109,9 +115,10 @@ placeholders only.
 
 | Name | Meaning |
 | --- | --- |
-| `django.filter_q(record, fields, bindings=None, *, model, filtering=None, registry=None) -> Q` | The Django `Q` of a record. |
+| `django.filter_q(record, fields, bindings=None, *, model, filtering=None, registry=None, now=None) -> Q` | The Django `Q` of a record. |
 | `adorm.filter_q(...)` | The same, a coroutine returning an adorm `Q`. |
 | `register(kind, op, translator)`, `REGISTRY`, `regex_errors()` | In each of the two modules. |
+| `django.Unaccent(expression)`, `adorm.FilteringUnaccent(expression)` | A text without diacritics (`UNACCENT`; on SQLite a registered function in the Django executor). |
 | `database.PathBinding(path, to_db=None, source="time", unit=None)` | A field read from one path. |
 | `database.Binding` | Protocol of a binding object: `condition(condition, context)`, optional `prepare(conditions, context)`. |
 | `database.Registry(translators=None)` | `register`, `get`, `copy`. |
@@ -126,7 +133,7 @@ See [Databases](../plugins/database.md).
 | --- | --- |
 | `filtering_params(fields, *, text=False, filtering=None, name="FilteringParams") -> type[FilteringParams]` | The filter model of a viewset. |
 | `FilteringParams` | Base of those models; `filter_records` is the validated records as `(parameter, record)` pairs. |
-| `async apply_filtering(query, records, fields, bindings=None, *, value=None, collation="fold")` | `records` narrowed by the records of `query.fltr`. |
+| `async apply_filtering(query, records, fields, bindings=None, *, value=None, collation="locale")` | `records` narrowed by the records of `query.fltr`. |
 | `record_description(fields, filtering=None)`, `text_description(fields, filtering=None)` | The OpenAPI descriptions of `filter` and `q`. |
 
 See [fastapi-viewsets](../plugins/fastapi-viewsets.md).
@@ -136,6 +143,6 @@ See [fastapi-viewsets](../plugins/fastapi-viewsets.md).
 | Name | Meaning |
 | --- | --- |
 | `run_vectors(directory, filtering=None) -> list[CaseResult]` | The failing cases of a vectors directory. |
-| `VectorRunner(directory, filtering=None, translator=None)` | `cases()`, `run(case)`, `run_all()`; `translator(locale)` returns the `t` of `describe` and `errors` cases (default the shipped catalogue). |
+| `VectorRunner(directory, filtering=None, translator=None, now=None)` | `cases()`, `run(case)`, `run_all()`; `translator(locale)` returns the `t` of `describe` and `errors` cases (default the shipped catalogue); `now` is the `now` of `match` cases without one. |
 | `load_cases(directory) -> list[VectorCase]` | The cases, each with `group`, `file`, `name`, `data` and `id`. |
 | `CaseResult(case, status, message)` | `status` is `"passed"`, `"failed"` or `"skipped"`. |

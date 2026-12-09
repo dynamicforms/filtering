@@ -44,6 +44,7 @@ export default defineConfig({
         items: [
           { text: 'In memory', link: '/plugins/memory' },
           { text: 'vue-grid', link: '/plugins/vue-grid' },
+          { text: 'Search input (Vuetify)', link: '/plugins/vuetify' },
           { text: 'Databases', link: '/plugins/database' },
           { text: 'Django', link: '/plugins/django' },
           { text: 'adorm', link: '/plugins/adorm' },

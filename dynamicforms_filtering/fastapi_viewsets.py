@@ -172,8 +172,8 @@ def record_description(fields: Fields, filtering: Filtering | None = None) -> st
         '`{"version": 1, "locale": <BCP 47 tag>, "zone": <IANA zone>, "where": <node | null>}`. '
         'A node is a condition `{"field", "kind", "op", "value"}` (no `value` for `op: "empty"`) or a group '
         '`{"all": [<node>, …]}`, `{"any": [<node>, …]}`, `{"not": <node>}`. `zone` is required when a condition has '
-        "kind `datetime` or `time`. A record that does not validate answers 422 with the error `filtering.<code>` "
-        "under `filter`.",
+        'kind `datetime` or `time`, or a `date` condition has a relative value `{"relative": <seconds>}`. '
+        "A record that does not validate answers 422 with the error `filtering.<code>` under `filter`.",
         "",
         "Fields (`field`: label; `kind`: record operators):",
         "",
@@ -221,9 +221,16 @@ def _zone_description(fields: tuple[FieldDefinition, ...], filtering: Filtering)
         if any(getattr(filtering.kind(name), "needs_zone", False) for name in definition.kinds)
     ]
     text = "IANA time zone of the dates and times in `q`."
+    dated = [
+        f"`{definition.name}`"
+        for definition in fields
+        if "date" in definition.kinds and f"`{definition.name}`" not in zoned
+    ]
     if zoned:
         text += f" Required when `q` has a condition on {', '.join(zoned)}."
-    else:
+    if dated:
+        text += f" Required for a relative date (`+1d`, `-7d`) on {', '.join(dated)}."
+    if not zoned and not dated:
         text += " None of the fields needs it."
     return text
 
@@ -299,7 +306,7 @@ async def apply_filtering(
     bindings: Mapping[str, Any] | None = None,
     *,
     value: Callable[[Any, FieldDefinition], Any] | None = None,
-    collation: Any = "fold",
+    collation: Any = "locale",
 ) -> ListRecords:
     """`records` narrowed by the records of `query.fltr` (FLT-PLG-021), through the backend of `records`: an adorm
     query set (`dynamicforms_filtering.adorm`), a Django query set (`dynamicforms_filtering.django`), otherwise the

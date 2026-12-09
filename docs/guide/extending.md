@@ -78,6 +78,7 @@ interface OperandKind<V = unknown> {
   format(value: V, context: KindContext, field?: FieldDefinition): string;
   match(condition: Condition, value: unknown, context: MatchContext): boolean;
   describe?(condition: Condition, field: FieldDefinition, context: KindContext): KindDescription | null;
+  fieldHelp?(field: FieldDefinition): KindDescription | null;
 }
 ```
 
@@ -87,8 +88,13 @@ interface OperandKind<V = unknown> {
   `false` for a value the kind does not read.
 - `describe` returns a catalogue key and parameters for the condition phrase, or `null` for the generic phrase
   `filtering.describe.op.<op>`.
+- `fieldHelp` returns a catalogue key and parameters for a help item about one field of the kind, or `null` for none.
+  `help(fields, t)` adds the item after the kind's `help` items, once per field in list order. `duration` uses it to
+  state the unit of a bare number.
 
 The Python protocol `OperandKind` has the same members in snake_case; `describe` returns `(key, params)` or `None`.
+`help_section` and `field_help(field)` (returns `(key, params)` or `None`) are optional attributes outside the
+protocol.
 
 ## An operator
 

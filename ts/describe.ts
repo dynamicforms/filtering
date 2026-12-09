@@ -1,6 +1,8 @@
 import { ERROR_NAMESPACE, type FilteringErrorObject } from './errors';
 import type { Filtering } from './filtering';
 import { choicesOf } from './kinds/choice';
+import { formatDuration } from './kinds/duration';
+import { isRelative, RELATIVE_KINDS } from './kinds/relative';
 import { kindsOf } from './parse';
 import type {
   Condition,
@@ -56,8 +58,13 @@ class Describer {
     return this.fields.get(name)?.label ?? name;
   }
 
-  /** `value` of `condition` as its kind formats it (FLT-DSC-006). */
+  /** `value` of `condition` as its kind formats it (FLT-DSC-006); a relative value as words (FLT-DSC-011). */
   private formatValue(condition: Condition, value: unknown): string {
+    if (RELATIVE_KINDS.has(condition.kind) && isRelative(value)) {
+      if (value.relative === 0) return this.t(`${KEY}.relative.now`);
+      const offset = formatDuration(Math.abs(value.relative));
+      return this.t(`${KEY}.relative.${value.relative > 0 ? 'future' : 'past'}`, { offset });
+    }
     const kind = this.filtering.kind(condition.kind);
     if (!kind) return String(value);
     return kind.format(value, this.context, this.fields.get(condition.field));
@@ -239,9 +246,14 @@ export function helpSections(fields: readonly FieldDefinition[], t: Translate, f
     const section = kind.helpSection ?? `filtering.help.kinds.${kind.name}`;
     if (seen.has(section)) continue;
     seen.add(section);
+    const fieldItems = fields
+      .filter((field) => kindsOf(field).includes(kind.name))
+      .map((field) => kind.fieldHelp?.(field))
+      .filter((item) => item != null)
+      .map((item) => t(item.key, item.params));
     sections.push({
       heading: t(`${section}.heading`),
-      items: kind.help.map((item) => t(`${section}.items.${item}`)),
+      items: [...kind.help.map((item) => t(`${section}.items.${item}`)), ...fieldItems],
     });
   }
   return sections;

@@ -5,6 +5,7 @@ case's `fields` is a field list or the name of a list in the directory's `fields
 case schema: `operands`, `format`, `parse`, `validate`, `match`, `describe`, `errors` (FLT-VEC-003 to FLT-VEC-007).
 """
 
+import datetime as dt
 import json
 
 from collections.abc import Callable
@@ -79,15 +80,18 @@ def load_cases(directory: str | Path) -> list[VectorCase]:
 
 class VectorRunner:
     """Runs vector cases against `filtering`; `translator(locale)` returns the `t` of describe and errors cases (the
-    shipped catalogue by default)."""
+    shipped catalogue by default); `now` is the moment relative values count from in match cases without `now`
+    (default the current time)."""
 
     def __init__(
         self,
         directory: str | Path,
         filtering: Filtering | None = None,
         translator: Callable[[str], Callable[..., str]] | None = None,
+        now: dt.datetime | None = None,
     ):
         self.directory = Path(directory)
+        self.now = now
         self.filtering = filtering or DEFAULT
         self.translator = translator or _default_translator()
         fields_file = self.directory / "fields.json"
@@ -160,13 +164,17 @@ class VectorRunner:
         data = case.data
         try:
             predicate = matcher(
-                self._record(case), self.fields(case), collation=data.get("collation", "fold"), filtering=self.filtering
+                self._record(case),
+                self.fields(case),
+                collation=data.get("collation", "locale"),
+                filtering=self.filtering,
+                now=case_now(case) or self.now,
             )
+            actual = [index for index, row in enumerate(data["rows"]) if predicate(row)]
         except FilteringError as exc:
             if exc.error["code"].endswith(".collation_unavailable"):
                 raise _SkipError("locale collation unavailable") from None
             raise
-        actual = [index for index, row in enumerate(data["rows"]) if predicate(row)]
         return None if actual == list(data["expect"]) else f"matched {actual}, expected {data['expect']}"
 
     def _describe(self, case: VectorCase) -> str | None:
@@ -178,6 +186,12 @@ class VectorRunner:
         data = case.data
         text = self.filtering.error_text(data["error"], self.translator(data["locale"]))
         return None if text == data["expect"] else f"gave {text!r}, expected {data['expect']!r}"
+
+
+def case_now(case: VectorCase) -> dt.datetime | None:
+    """The `now` of a match case (an ISO 8601 instant), or None."""
+    now = case.data.get("now")
+    return None if now is None else dt.datetime.fromisoformat(now)
 
 
 class _SkipError(Exception):

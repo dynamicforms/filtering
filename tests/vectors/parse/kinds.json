@@ -570,7 +570,7 @@
       }
     },
     {
-      "name": "choice: foldDiacritics on labels",
+      "name": "choice: labels ignore diacritics",
       "text": "plačilo:plac",
       "locale": "sl",
       "fields": "payment",
@@ -600,6 +600,78 @@
             {
               "any": [{"field": "level", "kind": "choice", "op": "in", "value": ["2"]}],
               "term": {"text": "level:two", "position": 0, "fields": ["level"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "duration: a negative delay",
+      "text": "delay:<-2min",
+      "locale": "en",
+      "fields": "delay",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "delay", "kind": "duration", "op": "lt", "value": -120}],
+              "term": {"text": "delay:<-2min", "position": 0, "fields": ["delay"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "duration: a range from early to late",
+      "text": "delay:-5min..5min",
+      "locale": "en",
+      "fields": "delay",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"all": [{"field": "delay", "kind": "duration", "op": "gte", "value": -300}, {"field": "delay", "kind": "duration", "op": "lte", "value": 300}]}],
+              "term": {"text": "delay:-5min..5min", "position": 0, "fields": ["delay"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "duration: a negative unit sequence",
+      "text": "delay:-1h30min",
+      "locale": "en",
+      "fields": "delay",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "delay", "kind": "duration", "op": "eq", "value": -5400}],
+              "term": {"text": "delay:-1h30min", "position": 0, "fields": ["delay"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "duration: a negative bare number in the field unit",
+      "text": "delay:>=-5",
+      "locale": "sl",
+      "fields": "delay",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "delay", "kind": "duration", "op": "gte", "value": -300}],
+              "term": {"text": "delay:>=-5", "position": 0, "fields": ["delay"]}
             }
           ]
         }

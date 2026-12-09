@@ -23,8 +23,15 @@ function decimalSeconds(text: string, decimal: string, unitSeconds: number): num
   return total % scale === 0n ? safe(total / scale) : null;
 }
 
-/** Seconds of a duration text form of §5.5; null for any other text. */
+/** Signed seconds of a duration text form of §5.5, with an optional leading `-`; null for any other text. */
 export function parseDuration(text: string, decimal: string, unit?: string): number | null {
+  if (!text.startsWith('-')) return parseMagnitude(text, decimal, unit);
+  const seconds = parseMagnitude(text.slice(1), decimal, unit);
+  return seconds ? -seconds : seconds;
+}
+
+/** Seconds of an unsigned duration text form of §5.5; null for any other text. */
+export function parseMagnitude(text: string, decimal: string, unit?: string): number | null {
   let match = UNIT_SEQUENCE.exec(text);
   if (match && text) {
     const parts = match.slice(1, 5);
@@ -50,9 +57,9 @@ export function parseDuration(text: string, decimal: string, unit?: string): num
   return null;
 }
 
-/** Seconds as the shortest unit sequence (`1h30min`, `0s`). */
+/** Seconds as `-` for a negative value and the shortest unit sequence (`1h30min`, `-2min`, `0s`). */
 export function formatDuration(seconds: number): string {
-  let rest = seconds;
+  let rest = Math.abs(seconds);
   let text = '';
   for (const [unit, size] of [
     ['d', 86_400],
@@ -64,7 +71,7 @@ export function formatDuration(seconds: number): string {
     rest -= count * size;
     if (count) text += `${count}${unit}`;
   }
-  return text || '0s';
+  return `${seconds < 0 ? '-' : ''}${text || '0s'}`;
 }
 
 const fieldUnit = (field: FieldDefinition | undefined, option: string) => {
@@ -72,13 +79,20 @@ const fieldUnit = (field: FieldDefinition | undefined, option: string) => {
   return typeof value === 'string' ? value : undefined;
 };
 
-/** Durations in whole seconds (§5.5, FLT-MCH-010). */
-export const durationKind: OperandKind<number> = scalarKind<number, number>({
-  name: 'duration',
-  help: ['units', 'short', 'clock', 'bare'],
-  parse: (text, context, field) => parseDuration(text, context.conventions.decimal, fieldUnit(field, 'unit')),
-  isCanonical: (value) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0,
-  format: (value) => formatDuration(value),
-  point: (value) => value,
-  read: (value, context) => readDurationSeconds(value, fieldUnit(context.field, 'valueUnit') ?? 's'),
-});
+/** Signed durations in whole seconds (§5.5, FLT-MCH-010). */
+export const durationKind: OperandKind<number> = {
+  ...scalarKind<number, number>({
+    name: 'duration',
+    help: ['units', 'short', 'clock', 'negative'],
+    parse: (text, context, field) => parseDuration(text, context.conventions.decimal, fieldUnit(field, 'unit')),
+    isCanonical: (value) => typeof value === 'number' && Number.isSafeInteger(value),
+    format: (value) => formatDuration(value),
+    point: (value) => value,
+    read: (value, context) => readDurationSeconds(value, fieldUnit(context.field, 'valueUnit') ?? 's'),
+  }),
+  fieldHelp: (field) => {
+    const unit = fieldUnit(field, 'unit');
+    if (unit === undefined || !Object.hasOwn(UNIT_SECONDS, unit)) return null;
+    return { key: `filtering.help.kinds.duration.fieldUnit.${unit}`, params: { field: field.label } };
+  },
+};

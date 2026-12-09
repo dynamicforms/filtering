@@ -6,10 +6,12 @@ pytest.importorskip("django")
 
 from django.core.exceptions import FieldDoesNotExist  # noqa: E402
 from django.db import DataError, NotSupportedError  # noqa: E402
-from django.db.models import F, Q  # noqa: E402
+from django.db.models import F, Q, TextField, Value  # noqa: E402
+from django.db.models.functions import Upper  # noqa: E402
+from django.db.models.lookups import Exact, IContains  # noqa: E402
 
 from .database import PathBinding  # noqa: E402
-from .django import filter_q, PortableIRegex, regex_errors, register, REGISTRY  # noqa: E402
+from .django import filter_q, PortableIRegex, regex_errors, register, REGISTRY, Unaccent  # noqa: E402
 from .errors import FilteringError  # noqa: E402
 
 FIELDS = [
@@ -37,10 +39,28 @@ def condition(field, kind, op, value):
 
 
 def test_text_conditions_are_django_lookups():
+    fields = [{"name": "name", "label": "Name", "kind": "text", "options": {"foldDiacritics": False}}]
     where = {"all": [condition("name", "text", "contains", "nov"), condition("name", "text", "eq", "Ana")]}
-    assert filter_q(record(where), FIELDS[:2], {"name": "person__surname"}, model=Model) == Q(
+    assert filter_q(record(where), fields, {"name": "person__surname"}, model=Model) == Q(
         person__surname__icontains="nov"
     ) & Q(person__surname__iexact="Ana")
+
+
+def test_contains_and_eq_fold_diacritics_on_both_sides():
+    column, operand = Unaccent(F("name")), Unaccent(Value("nov", output_field=TextField()))
+    present = Q(name__isnull=False)
+    contains = filter_q(record(condition("name", "text", "contains", "nov")), FIELDS[:1], model=Model)
+    assert contains == present & Q(IContains(column, operand))
+    eq = filter_q(record(condition("name", "text", "eq", "nov")), FIELDS[:1], model=Model)
+    assert eq == present & Q(Exact(Upper(column), Upper(operand)))
+
+
+def test_unaccent_runs_on_postgresql_and_sqlite_only():
+    class Connection:
+        vendor = "mysql"
+
+    with pytest.raises(NotSupportedError, match="mysql"):
+        Unaccent(F("name")).as_sql(None, Connection())
 
 
 def test_a_regex_is_translated_for_the_database_it_runs_on():

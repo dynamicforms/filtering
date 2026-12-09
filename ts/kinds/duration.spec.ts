@@ -25,6 +25,12 @@ describe('parseDuration', () => {
     ['100:00', '.', undefined, 360_000],
     ['30', '.', 'min', 1800],
     ['1.5', '.', 'h', 5400],
+    ['-5min', '.', undefined, -300],
+    ['-1h30min', '.', undefined, -5400],
+    ['-1,5h', ',', undefined, -5400],
+    ['-1:30', '.', undefined, -5400],
+    ['-5', '.', 'min', -300],
+    ['-0s', '.', undefined, 0],
   ])('%s (decimal %s, unit %s) is %d s', (text, decimal, unit, expected) => {
     expect(parseDuration(text, decimal, unit)).toBe(expected);
   });
@@ -43,7 +49,10 @@ describe('parseDuration', () => {
     ['1.0000001h', '.', undefined],
     ['1:60', '.', undefined],
     ['30m', '.', undefined],
-    ['-5min', '.', undefined],
+    ['+5min', '.', undefined],
+    ['--5min', '.', undefined],
+    ['-', '.', 'min'],
+    ['- 5min', '.', undefined],
     ['', '.', 'min'],
     ['x', '.', 'min'],
   ])('%j (decimal %s, unit %s) is not a duration', (text, decimal, unit) => {
@@ -59,6 +68,8 @@ describe('formatDuration', () => {
     [90, '1min30s'],
     [0, '0s'],
     [86_401, '1d1s'],
+    [-120, '-2min'],
+    [-5400, '-1h30min'],
   ])('%d s is %s and parses back', (seconds, text) => {
     expect(formatDuration(seconds)).toBe(text);
     expect(parseDuration(text, '.')).toBe(seconds);
@@ -87,9 +98,17 @@ describe('durationKind', () => {
     expect(durationKind.match(cond('eq', 5400), '1h30min', context)).toBe(false);
   });
 
-  it('validates whole non-negative seconds', () => {
+  it('validates whole signed seconds', () => {
     expect(durationKind.validate(cond('eq', 1800), field, context)).toBeNull();
+    expect(durationKind.validate(cond('eq', -1), field, context)).toBeNull();
     expect(durationKind.validate(cond('eq', 1.5), field, context)?.code).toBe('filtering.invalid_value');
-    expect(durationKind.validate(cond('eq', -1), field, context)?.code).toBe('filtering.invalid_value');
+    expect(durationKind.validate(cond('eq', -(2 ** 53)), field, context)?.code).toBe('filtering.invalid_value');
+  });
+
+  it('reads a negative bare number in the field unit and compares negative row values', () => {
+    const alternative = { operator: 'lt', operands: ['-2'], text: '<-2', position: 0 };
+    expect(durationKind.resolve(alternative, field, context)).toEqual(cond('lt', -120));
+    expect(durationKind.match(cond('lt', -120), -3, context)).toBe(true);
+    expect(durationKind.match(cond('lt', -120), -2, context)).toBe(false);
   });
 });

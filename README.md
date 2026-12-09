@@ -17,9 +17,10 @@ pip install dynamicforms-filtering
 
 The core has no runtime dependencies. The TypeScript plugins are entry points of the npm package:
 `@dynamicforms/filtering/memory` (in-memory executor), `@dynamicforms/filtering/vue-grid` (field lists from vue-grid
-columns, with the optional peers `@dynamicforms/vue-grid` and `@dynamicforms/vuetify-inputs`) and
-`@dynamicforms/filtering/vectors` (test vector runner). The Python in-memory executor is part of the core; the other
-Python plugins are extras:
+columns, with the optional peers `@dynamicforms/vue-grid` and `@dynamicforms/vuetify-inputs`),
+`@dynamicforms/filtering/vuetify` (the search input `DfFilterInput`, with the optional peers `vue`, `vuetify` and the
+`@dynamicforms` Vuetify packages) and `@dynamicforms/filtering/vectors` (test vector runner). The Python in-memory
+executor is part of the core; the other Python plugins are extras:
 
 | Extra | Adds |
 | --- | --- |

@@ -7,6 +7,7 @@ from .errors import error, ErrorObject
 from .fields import FieldDefinition
 from .fold import fold_marks, WHITESPACE
 from .kinds.base import Alternative, KindContext, Node
+from .kinds.relative import needs_relative_zone
 from .periods import zone_info
 from .regex import check
 
@@ -251,7 +252,7 @@ class _Parser:
 
     def needs_zone(self, node: Node) -> bool:
         if "field" in node:
-            return self.filtering.kind(node["kind"]).needs_zone
+            return self.filtering.kind(node["kind"]).needs_zone or needs_relative_zone(node)
         children = node.get("all") or node.get("any") or ([node["not"]] if "not" in node else [])
         return any(self.needs_zone(child) for child in children)
 

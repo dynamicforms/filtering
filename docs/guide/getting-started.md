@@ -23,6 +23,7 @@ separate entry points:
 | --- | --- | --- |
 | `@dynamicforms/filtering/memory` | `createMatcher`, `filterRows` | — |
 | `@dynamicforms/filtering/vue-grid` | `fieldsFromColumns` | `@dynamicforms/vue-grid`, `@dynamicforms/vuetify-inputs` |
+| `@dynamicforms/filtering/vuetify` | `DfFilterInput`, the search input | `vue`, `vuetify`, `@dynamicforms/vuetify-inputs`, `@dynamicforms/vuetify-modal-form-kit`, `@dynamicforms/translatable`, `vue-cached-icon` |
 | `@dynamicforms/filtering/vectors` | the test vector runner (Node) | — |
 | `@dynamicforms/filtering/locales/<language>.json` | the message catalogue (`en`, `sl`) | — |
 

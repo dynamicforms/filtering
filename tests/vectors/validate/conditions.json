@@ -175,6 +175,30 @@
       "error": null
     },
     {
+      "name": "negative seconds",
+      "fields": "length",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "length", "kind": "duration", "op": "lt", "value": -120}]}
+      },
+      "error": null
+    },
+    {
+      "name": "invalid value: negative seconds beyond the safe integer",
+      "fields": "length",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "length", "kind": "duration", "op": "lt", "value": -9007199254740992}]}
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "-9007199254740992", "field": "Length"}
+      }
+    },
+    {
       "name": "a valid regex",
       "fields": "people",
       "record": {
@@ -193,6 +217,32 @@
         "where": {"all": [{"field": "age", "kind": "number", "op": "eq", "value": "007"}]}
       },
       "error": {"code": "filtering.invalid_value", "path": "/where/all/0/value", "params": {"value": "007", "field": "Age"}}
+    },
+    {
+      "name": "a JSON integer is a number value",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": {"all": [{"field": "age", "kind": "number", "op": "eq", "value": 7}]}},
+      "error": null
+    },
+    {
+      "name": "a JSON number with a fraction is a number value",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "age", "kind": "number", "op": "lt", "value": -12.5}]}
+      },
+      "error": null
+    },
+    {
+      "name": "invalid value: a boolean is not a number",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "age", "kind": "number", "op": "eq", "value": true}]}
+      },
+      "error": {"code": "filtering.invalid_value", "path": "/where/all/0/value", "params": {"value": "true", "field": "Age"}}
     },
     {
       "name": "invalid value: number with a decimal comma",

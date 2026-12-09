@@ -1,7 +1,8 @@
 import { DAY_MS } from '../calendar';
 import { readTimeOfDay } from '../row-values';
-import type { OperandKind } from '../types';
+import type { FieldDefinition, OperandKind } from '../types';
 
+import { formatRelative, isRelative, nowOf, parseRelative, relativeTimeBounds, type RelativeValue } from './relative';
 import { periodKind } from './scalar-kind';
 
 const CLOCK = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/u;
@@ -50,14 +51,23 @@ export function timeBounds(value: string): readonly [number, number] {
   return [start, Math.min(start + (match[3] === undefined ? 60_000 : 1000), DAY_MS)];
 }
 
-/** Time of day (§5.4, FLT-MCH-014). */
-export const timeKind: OperandKind<string> = periodKind<string, number>({
+/** Whether the field also has a kind of dates: a relative operand then names a moment, not a time of day. */
+function hasDateKind(field: FieldDefinition): boolean {
+  const kinds = typeof field.kind === 'string' ? [field.kind] : field.kind;
+  return kinds.includes('date') || kinds.includes('datetime');
+}
+
+/** Time of day (§5.4, FLT-MCH-014); a relative value is the time of day of the moment it names. */
+export const timeKind: OperandKind<string | RelativeValue> = periodKind<string | RelativeValue, number>({
   name: 'time',
   needsZone: true,
-  help: ['clock', 'ampm', 'period'],
-  parse: (text) => parseTime(text),
-  isCanonical: (value) => typeof value === 'string' && CANONICAL.test(value),
-  format: (value, context) => formatTime(value, context.conventions.hour12),
-  bounds: (value) => timeBounds(value),
+  help: ['clock', 'ampm', 'period', 'relative'],
+  parse: (text, context, field) =>
+    (hasDateKind(field) ? null : parseRelative(text, context.conventions.decimal)) ?? parseTime(text),
+  isCanonical: (value) => isRelative(value) || (typeof value === 'string' && CANONICAL.test(value)),
+  format: (value, context) =>
+    isRelative(value) ? formatRelative(value) : formatTime(value, context.conventions.hour12),
+  bounds: (value, context) =>
+    isRelative(value) ? relativeTimeBounds(value, nowOf(context), context.zone!) : timeBounds(value),
   read: (value, context) => readTimeOfDay(value, context.zone),
 });

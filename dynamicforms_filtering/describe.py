@@ -7,6 +7,8 @@ from .errors import ERROR_NAMESPACE, ErrorObject
 from .fields import FieldDefinition
 from .kinds.base import KindContext, Node
 from .kinds.choice import choice_list
+from .kinds.duration import format_duration
+from .kinds.relative import is_relative, RELATIVE_KINDS
 
 if TYPE_CHECKING:
     from .filtering import Filtering
@@ -68,6 +70,13 @@ class _Describer:
         return definition.label if definition is not None else name
 
     def format_value(self, condition: Node, value: Any) -> str:
+        """`value` as its kind formats it (FLT-DSC-006); a relative value as words (FLT-DSC-011)."""
+        if condition["kind"] in RELATIVE_KINDS and is_relative(value):
+            seconds = value["relative"]
+            if seconds == 0:
+                return _t(self.t, f"{KEY}.relative.now")
+            direction = "future" if seconds > 0 else "past"
+            return _t(self.t, f"{KEY}.relative.{direction}", {"offset": format_duration(abs(seconds))})
         if not self.filtering.has_kind(condition["kind"]):
             return str(value)
         return self.filtering.format_value(condition["kind"], value, self.context, self.fields.get(condition["field"]))
@@ -217,18 +226,31 @@ def error_text(error: ErrorObject, t: Translate) -> str:
 def help_sections(filtering: "Filtering", fields: tuple[FieldDefinition, ...], t: Translate) -> list[HelpSection]:
     """The syntax section, then one section per kind used by `fields` (FLT-DSC-009); see `Filtering.help`."""
     used = {kind for definition in fields for kind in definition.kinds}
-    sections = [("filtering.help.syntax", SYNTAX_HELP)]
+    sections: list[HelpSection] = [
+        {
+            "heading": t("filtering.help.syntax.heading"),
+            "items": [t(f"filtering.help.syntax.items.{item}") for item in SYNTAX_HELP],
+        }
+    ]
+    seen: set[str] = set()
     for name in filtering.kind_names:
-        if name not in used:
-            continue
         kind = filtering.kind(name)
         section = getattr(kind, "help_section", None) or f"filtering.help.kinds.{name}"
-        if kind.help and all(existing != section for existing, _ in sections):
-            sections.append((section, tuple(kind.help)))
-    return [
-        {"heading": t(f"{section}.heading"), "items": [t(f"{section}.items.{item}") for item in items]}
-        for section, items in sections
-    ]
+        if name not in used or not kind.help or section in seen:
+            continue
+        seen.add(section)
+        field_help = getattr(kind, "field_help", None)
+        field_items = (
+            [field_help(definition) for definition in fields if name in definition.kinds] if field_help else []
+        )
+        sections.append(
+            {
+                "heading": t(f"{section}.heading"),
+                "items": [t(f"{section}.items.{item}") for item in kind.help]
+                + [t(key, params) for key, params in filter(None, field_items)],
+            }
+        )
+    return sections
 
 
 def escape_html(text: str) -> str:

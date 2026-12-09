@@ -138,11 +138,11 @@ export function scalarKind<V, T>(options: ScalarKindOptions<V, T>): OperandKind<
  */
 export function periodKind<V, T>(options: PeriodKindOptions<V, T>): OperandKind<V> {
   const compare = options.compare ?? defaultCompare;
-  const cache = new WeakMap<Condition, { zone: string | null; bounds: readonly [T, T] }>();
+  const cache = new WeakMap<Condition, { zone: string | null; now?: number; bounds: readonly [T, T] }>();
   const boundsOf = (cond: Condition, context: MatchContext) => {
     let entry = cache.get(cond);
-    if (!entry || entry.zone !== context.zone) {
-      entry = { zone: context.zone, bounds: options.bounds(cond.value as V, context) };
+    if (!entry || entry.zone !== context.zone || entry.now !== context.now || context.now === undefined) {
+      entry = { zone: context.zone, now: context.now, bounds: options.bounds(cond.value as V, context) };
       cache.set(cond, entry);
     }
     return entry.bounds;

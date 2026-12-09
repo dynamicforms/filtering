@@ -27,6 +27,12 @@ from .duration import format_duration, read_duration, row_seconds
         ("30", ".", "min", 1800),
         ("1,5", ",", "h", 5400),
         ("0s", ".", None, 0),
+        ("-5min", ".", None, -300),
+        ("-1h30min", ".", None, -5400),
+        ("-1,5h", ",", None, -5400),
+        ("-1:30", ".", None, -5400),
+        ("-5", ".", "min", -300),
+        ("-0s", ".", None, 0),
     ],
 )
 def test_duration_forms(text, decimal, unit, seconds):
@@ -45,7 +51,10 @@ def test_duration_forms(text, decimal, unit, seconds):
         ("0,3s", ",", None),
         ("1:60", ".", None),
         ("30", ".", None),
-        ("-30", ".", "min"),
+        ("+5min", ".", None),
+        ("--5min", ".", None),
+        ("-", ".", "min"),
+        ("- 5min", ".", None),
         ("30m", ".", None),
         ("", ".", None),
         ("h", ".", None),
@@ -59,11 +68,15 @@ def test_format_is_the_unit_sequence_without_zero_parts():
     assert format_duration(5400) == "1h30min"
     assert format_duration(90061) == "1d1h1min1s"
     assert format_duration(0) == "0s"
+    assert format_duration(-5400) == "-1h30min"
+    assert DEFAULT.read("duration", format_duration(-120), "sl") == -120
     assert DEFAULT.read("duration", format_duration(90000), "sl") == 90000
 
 
 def test_row_seconds():
     assert row_seconds(30, "min") == 1800
+    assert row_seconds(-2, "min") == -120
+    assert row_seconds(dt.timedelta(minutes=-2)) == -120
     assert row_seconds(Decimal("1.5"), "h") == 5400
     assert row_seconds(dt.timedelta(minutes=30)) == 1800
     assert row_seconds("PT30M") == 1800

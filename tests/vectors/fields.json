@@ -18,7 +18,7 @@
     {"name": "born", "label": "Born", "kind": "date"}
   ],
   "note": [{"name": "note", "label": "Note", "kind": "text"}],
-  "note-folded": [{"name": "note", "label": "Note", "kind": "text", "options": {"foldDiacritics": true}}],
+  "note-marked": [{"name": "note", "label": "Note", "kind": "text", "options": {"foldDiacritics": false}}],
   "score": [{"name": "score", "label": "Score", "kind": "number"}],
   "day": [{"name": "day", "label": "Day", "kind": "date"}],
   "at": [{"name": "at", "label": "At", "kind": "datetime"}],
@@ -26,6 +26,7 @@
   "length": [{"name": "length", "label": "Length", "kind": "duration"}],
   "length-min": [{"name": "walk", "label": "Walk", "kind": "duration", "options": {"unit": "min"}}],
   "length-hours": [{"name": "hours", "label": "Hours", "kind": "duration", "options": {"valueUnit": "h"}}],
+  "delay": [{"name": "delay", "label": "Delay", "kind": "duration", "options": {"unit": "min"}}],
   "status": [
     {
       "name": "status",
@@ -60,8 +61,7 @@
       "label": "Plačilo",
       "kind": "choice",
       "options": {
-        "choices": [{"value": "paid", "label": "Plačano"}, {"value": "unpaid", "label": "Neplačano"}],
-        "foldDiacritics": true
+        "choices": [{"value": "paid", "label": "Plačano"}, {"value": "unpaid", "label": "Neplačano"}]
       }
     }
   ],

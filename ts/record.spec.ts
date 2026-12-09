@@ -96,10 +96,10 @@ describe('validate: fields, kinds, operators and values', () => {
       { operator: 'contains', field: 'Age' },
     ],
     [
-      record({ field: 'age', kind: 'number', op: 'eq', value: 1 }),
+      record({ field: 'age', kind: 'number', op: 'eq', value: true }),
       'invalid_value',
       '/where/value',
-      { value: '1', field: 'Age' },
+      { value: 'true', field: 'Age' },
     ],
     [
       record({ field: 'status', kind: 'choice', op: 'in', value: ['x'] }),

@@ -17,37 +17,45 @@
       "expect": [0]
     },
     {
-      "name": "diacritics are significant",
+      "name": "contains ignores diacritics",
       "fields": "persons",
       "text": "name:kovac",
       "locale": "sl",
-      "rows": [{"name": "Kovač"}, {"name": "Kovacs"}],
+      "rows": [{"name": "Kovač"}, {"name": "Kovacs"}, {"name": "Novak"}],
+      "expect": [0, 1]
+    },
+    {
+      "name": "foldDiacritics false: diacritics are significant",
+      "fields": "note-marked",
+      "text": "note:kovac",
+      "locale": "sl",
+      "rows": [{"note": "Kovač"}, {"note": "Kovacs"}],
       "expect": [1]
     },
     {
       "name": "letter case of letters with diacritics",
-      "fields": "persons",
-      "text": "name:kovač",
+      "fields": "note-marked",
+      "text": "note:kovač",
       "locale": "sl",
-      "rows": [{"name": "KOVAČ"}, {"name": "kovac"}],
+      "rows": [{"note": "KOVAČ"}, {"note": "kovac"}],
       "expect": [0],
       "memoryOnly": true
     },
     {
       "name": "a decomposed row value matches a composed operand",
-      "fields": "persons",
-      "text": "name:kovač",
+      "fields": "note-marked",
+      "text": "note:kovač",
       "locale": "sl",
-      "rows": [{"name": "Kovač"}, {"name": "Kovac"}],
+      "rows": [{"note": "Kovač"}, {"note": "Kovac"}],
       "expect": [0],
       "memoryOnly": true
     },
     {
       "name": "a composed row value matches a decomposed operand",
-      "fields": "persons",
-      "text": "name:kovač",
+      "fields": "note-marked",
+      "text": "note:kovač",
       "locale": "sl",
-      "rows": [{"name": "Kovač"}, {"name": "Kovac"}],
+      "rows": [{"note": "Kovač"}, {"note": "Kovac"}],
       "expect": [0],
       "memoryOnly": true
     },
@@ -136,10 +144,10 @@
     },
     {
       "name": "en: dotted capital I does not fold to i alone",
-      "fields": "persons",
-      "text": "name:istanbul",
+      "fields": "note-marked",
+      "text": "note:istanbul",
       "locale": "en",
-      "rows": [{"name": "İSTANBUL"}],
+      "rows": [{"note": "İSTANBUL"}],
       "expect": [],
       "memoryOnly": true
     },
@@ -198,52 +206,47 @@
       "memoryOnly": true
     },
     {
-      "name": "foldDiacritics: contains ignores combining marks",
-      "fields": "note-folded",
+      "name": "contains ignores combining marks in either letter case",
+      "fields": "note",
       "text": "note:kovac",
       "locale": "sl",
       "rows": [{"note": "Kovač"}, {"note": "Kovacs"}, {"note": "KOVAČ"}, {"note": "Novak"}],
-      "expect": [0, 1, 2],
-      "memoryOnly": true
+      "expect": [0, 1, 2]
     },
     {
-      "name": "foldDiacritics: the operand loses its marks too",
-      "fields": "note-folded",
+      "name": "the operand loses its diacritics too",
+      "fields": "note",
       "text": "note:kovač",
       "locale": "sl",
       "rows": [{"note": "Kovac"}, {"note": "Novak"}],
-      "expect": [0],
-      "memoryOnly": true
+      "expect": [0]
     },
     {
-      "name": "foldDiacritics: equality",
-      "fields": "note-folded",
+      "name": "equality ignores diacritics",
+      "fields": "note",
       "text": "note:=kovac",
       "locale": "sl",
       "rows": [{"note": "Kovač"}, {"note": "Kovač d.o.o."}],
-      "expect": [0],
-      "memoryOnly": true
+      "expect": [0]
     },
     {
-      "name": "foldDiacritics: a regex sees the row value without marks",
-      "fields": "note-folded",
-      "text": "note:/^kovac$/",
+      "name": "foldDiacritics false: equality keeps diacritics",
+      "fields": "note-marked",
+      "text": "note:=kovac",
       "locale": "sl",
-      "rows": [{"note": "Kovač"}],
-      "expect": [0],
-      "memoryOnly": true
+      "rows": [{"note": "Kovač"}, {"note": "KOVAC"}],
+      "expect": [1]
     },
     {
-      "name": "foldDiacritics: the pattern keeps its marks",
-      "fields": "note-folded",
+      "name": "a regex pattern keeps its diacritics",
+      "fields": "note",
       "text": "note:/č/",
       "locale": "sl",
-      "rows": [{"note": "Kovač"}],
-      "expect": [],
-      "memoryOnly": true
+      "rows": [{"note": "Kovač"}, {"note": "Kovac"}],
+      "expect": [0]
     },
     {
-      "name": "without foldDiacritics a regex sees the marks",
+      "name": "a regex sees the diacritics of the row value",
       "fields": "note",
       "text": "note:/^kovac$/",
       "locale": "sl",
@@ -257,6 +260,7 @@
       "locale": "sl",
       "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
       "expect": [3, 4, 5],
+      "collation": "fold",
       "memoryOnly": true
     },
     {
@@ -266,6 +270,7 @@
       "locale": "sl",
       "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
       "expect": [1, 2, 3, 4, 5],
+      "collation": "fold",
       "memoryOnly": true
     },
     {
@@ -275,6 +280,7 @@
       "locale": "sl",
       "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
       "expect": [0],
+      "collation": "fold",
       "memoryOnly": true
     },
     {
@@ -284,6 +290,7 @@
       "locale": "sl",
       "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
       "expect": [0, 1, 2],
+      "collation": "fold",
       "memoryOnly": true
     },
     {
@@ -293,6 +300,7 @@
       "locale": "sl",
       "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
       "expect": [4],
+      "collation": "fold",
       "memoryOnly": true
     },
     {
@@ -302,6 +310,7 @@
       "locale": "sl",
       "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
       "expect": [4, 5],
+      "collation": "fold",
       "memoryOnly": true
     },
     {
@@ -311,6 +320,7 @@
       "locale": "sl",
       "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
       "expect": [0, 1, 2],
+      "collation": "fold",
       "memoryOnly": true
     },
     {
@@ -320,6 +330,7 @@
       "locale": "sl",
       "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
       "expect": [1, 2, 3, 4, 5],
+      "collation": "fold",
       "memoryOnly": true
     },
     {
@@ -329,6 +340,7 @@
       "locale": "sl",
       "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
       "expect": [0, 1, 2, 3],
+      "collation": "fold",
       "memoryOnly": true
     },
     {
@@ -338,6 +350,7 @@
       "locale": "sl",
       "rows": [{"name": "😀"}, {"name": "a"}],
       "expect": [0],
+      "collation": "fold",
       "memoryOnly": true
     },
     {
@@ -347,7 +360,6 @@
       "locale": "sl",
       "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
       "expect": [4, 5],
-      "collation": "locale",
       "memoryOnly": true
     },
     {
@@ -357,7 +369,6 @@
       "locale": "sl",
       "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
       "expect": [4, 5],
-      "collation": "locale",
       "memoryOnly": true
     },
     {
@@ -367,7 +378,6 @@
       "locale": "sl",
       "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
       "expect": [1, 2, 3, 4, 5],
-      "collation": "locale",
       "memoryOnly": true
     },
     {
@@ -377,7 +387,6 @@
       "locale": "sl",
       "rows": [{"name": "Čeh"}, {"name": "Cvek"}],
       "expect": [0],
-      "collation": "locale",
       "memoryOnly": true
     },
     {
@@ -387,7 +396,6 @@
       "locale": "en",
       "rows": [{"name": "Čeh"}, {"name": "Cvek"}],
       "expect": [0, 1],
-      "collation": "locale",
       "memoryOnly": true
     }
   ]

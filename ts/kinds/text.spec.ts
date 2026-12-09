@@ -6,7 +6,7 @@ import { matchText, matchTextAlternative, textKind } from './text';
 
 const filtering = new Filtering();
 const FIELD: FieldDefinition = { name: 'name', label: 'Name', kind: 'text' };
-const FOLDING: FieldDefinition = { ...FIELD, options: { foldDiacritics: true } };
+const MARKED: FieldDefinition = { ...FIELD, options: { foldDiacritics: false } };
 const context = (field = FIELD, locale = 'sl'): MatchContext => ({
   ...filtering.kindContext(locale),
   collation: foldCollation(locale),
@@ -36,17 +36,23 @@ describe('textKind resolve', () => {
 });
 
 describe('textKind match', () => {
-  it('folds case for contains and eq, keeping diacritics significant', () => {
+  it('folds case and diacritics for contains and eq', () => {
     expect(textKind.match(cond('contains', 'NOV'), 'Ana Novak', context())).toBe(true);
     expect(textKind.match(cond('eq', 'ana'), 'ANA', context())).toBe(true);
-    expect(textKind.match(cond('contains', 'kovac'), 'Kovač', context())).toBe(false);
+    expect(textKind.match(cond('contains', 'kovac'), 'Kovač', context())).toBe(true);
+    expect(textKind.match(cond('eq', 'kovač'), 'Kovac', context())).toBe(true);
     expect(textKind.match(cond('contains', `C${String.fromCodePoint(0x30c)}`), 'Čuk', context())).toBe(true);
   });
 
-  it('ignores diacritics with foldDiacritics', () => {
-    expect(textKind.match(cond('contains', 'kovac'), 'Kovač', context(FOLDING))).toBe(true);
-    expect(textKind.match(cond('eq', 'kovač'), 'Kovac', context(FOLDING))).toBe(true);
-    expect(textKind.match(cond('regex', '^kovac$'), 'Kovač', context(FOLDING))).toBe(true);
+  it('keeps diacritics significant with foldDiacritics false', () => {
+    expect(textKind.match(cond('contains', 'kovac'), 'Kovač', context(MARKED))).toBe(false);
+    expect(textKind.match(cond('eq', 'kovač'), 'Kovac', context(MARKED))).toBe(false);
+    expect(textKind.match(cond('contains', 'KOVAČ'), 'Kovač', context(MARKED))).toBe(true);
+  });
+
+  it('matches a regex against the value with its diacritics', () => {
+    expect(textKind.match(cond('regex', '^kovac$'), 'Kovač', context())).toBe(false);
+    expect(textKind.match(cond('regex', 'č$'), 'Kovač', context())).toBe(true);
   });
 
   it('applies the tr fold', () => {

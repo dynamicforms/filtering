@@ -11,6 +11,8 @@
     {"name": "en 3601", "kind": "duration", "locale": "en", "value": 3601, "text": "1h1s"},
     {"name": "en 86401", "kind": "duration", "locale": "en", "value": 86401, "text": "1d1s"},
     {"name": "en 864000", "kind": "duration", "locale": "en", "value": 864000, "text": "10d"},
-    {"name": "sl 5400", "kind": "duration", "locale": "sl", "value": 5400, "text": "1h30min"}
+    {"name": "sl 5400", "kind": "duration", "locale": "sl", "value": 5400, "text": "1h30min"},
+    {"name": "en -120", "kind": "duration", "locale": "en", "value": -120, "text": "-2min"},
+    {"name": "sl -5415", "kind": "duration", "locale": "sl", "value": -5415, "text": "-1h30min15s"}
   ]
 }

@@ -9,6 +9,8 @@
     {"name": "en '1H30'", "kind": "duration", "locale": "en", "text": "1H30", "value": 5400},
     {"name": "en '9007199254740991s'", "kind": "duration", "locale": "en", "text": "9007199254740991s", "value": 9007199254740991},
     {"name": "en '9007199254740992s'", "kind": "duration", "locale": "en", "text": "9007199254740992s", "value": null},
+    {"name": "en '-9007199254740991s'", "kind": "duration", "locale": "en", "text": "-9007199254740991s", "value": -9007199254740991},
+    {"name": "en '-9007199254740992s'", "kind": "duration", "locale": "en", "text": "-9007199254740992s", "value": null},
     {"name": "en '9007199254740993s'", "kind": "duration", "locale": "en", "text": "9007199254740993s", "value": null},
     {"name": "en '99999999999999999999h'", "kind": "duration", "locale": "en", "text": "99999999999999999999h", "value": null},
     {"name": "en '104249991374d7h36min31s'", "kind": "duration", "locale": "en", "text": "104249991374d7h36min31s", "value": 9007199254740991},

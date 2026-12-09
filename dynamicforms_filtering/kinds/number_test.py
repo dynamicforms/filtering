@@ -67,3 +67,35 @@ def _context():
 def test_number_matching(op, value, row, expected):
     condition = {"field": "n", "kind": "number", "op": op, "value": value}
     assert match_number(condition, row, _context()) is expected
+
+
+@pytest.mark.parametrize(
+    ("value", "text"),
+    [
+        (12, "12"),
+        (12.5, "12.5"),
+        (-0.25, "-0.25"),
+        (-0.0, "0"),
+        (0.1, "0.1"),
+        (1e21, "1000000000000000000000"),
+        (1.5e-7, "0.00000015"),
+        (123456789.125, "123456789.125"),
+        ("7", "7"),
+    ],
+)
+def test_decimal_text_of_a_json_number(value, text):
+    from .number import decimal_text
+
+    assert decimal_text(value) == text
+
+
+def test_a_json_number_is_read_like_its_decimal_string():
+    from .number import is_number_value
+
+    assert all(is_number_value(value) for value in (1, 12.5, -0.25, 0, 1e21, "12.5"))
+    assert not any(is_number_value(value) for value in (float("nan"), float("inf"), "1.50", True, None))
+    assert DEFAULT.format("number", -0.5, "sl") == "-0,5"
+    condition = {"field": "n", "kind": "number", "op": "eq", "value": 0.1}
+    assert match_number(condition, Decimal("0.1"), _context()) is True
+    assert match_number(condition, 0.1, _context()) is True
+    assert match_number({**condition, "op": "gt", "value": 12}, 12.5, _context()) is True

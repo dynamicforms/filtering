@@ -41,8 +41,9 @@ const isObject = (value: unknown): value is JsonObject =>
   typeof value === 'object' && value !== null && !Array.isArray(value) && !(value instanceof Fraction);
 const isInt = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value);
 const isString = (value: unknown): value is string => typeof value === 'string';
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/u;
 
-/** JSON pointers of the numbers with a fraction or an exponent outside `rows`. */
+/** JSON pointers of the numbers with a fraction or an exponent outside `rows` and `value` of `number` conditions. */
 function fractions(value: Json, path = ''): string[] {
   const found: string[] = [];
   const stack: [Json, string][] = [[value, path]];
@@ -51,7 +52,10 @@ function fractions(value: Json, path = ''): string[] {
     if (item instanceof Fraction) found.push(pointer);
     else if (Array.isArray(item)) item.forEach((child, index) => stack.push([child, `${pointer}/${index}`]));
     else if (isObject(item)) {
-      for (const [key, child] of Object.entries(item)) if (key !== 'rows') stack.push([child, `${pointer}/${key}`]);
+      const numberCondition = item.kind === 'number' && 'op' in item;
+      for (const [key, child] of Object.entries(item)) {
+        if (key !== 'rows' && !(numberCondition && key === 'value')) stack.push([child, `${pointer}/${key}`]);
+      }
     }
   }
   return found.sort();
@@ -185,7 +189,7 @@ const CHECKS: Record<string, (item: JsonObject, where: string) => void> = {
     ensure(item.value !== null, `${where}: value`);
   },
   match(item, where) {
-    const optional = ['record', 'text', 'locale', 'zone', 'collation', 'memoryOnly'];
+    const optional = ['record', 'text', 'locale', 'zone', 'collation', 'memoryOnly', 'now'];
     checkKeys(item, ['name', 'fields', 'rows', 'expect'], optional, where);
     checkFieldsRef(item.fields, where);
     if (oneOf(item, ['record', 'text'], where) === 'record') {
@@ -206,8 +210,12 @@ const CHECKS: Record<string, (item: JsonObject, where: string) => void> = {
       ),
       `${where}: expect must be ascending row indices`,
     );
-    ensure(['fold', 'locale'].includes(String(item.collation ?? 'fold')), `${where}: collation`);
+    ensure(['fold', 'locale'].includes(String(item.collation ?? 'locale')), `${where}: collation`);
     ensure((item.memoryOnly ?? true) === true, `${where}: memoryOnly`);
+    ensure(
+      item.now === undefined || (isString(item.now) && INSTANT.test(item.now) && !Number.isNaN(Date.parse(item.now))),
+      `${where}: now`,
+    );
   },
   operands(item, where) {
     checkKeys(item, ['name', 'kind', 'locale', 'text', 'value'], ['options'], where);

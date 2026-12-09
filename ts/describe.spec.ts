@@ -197,6 +197,7 @@ describe('help', () => {
       'filtering.help.kinds.date.items.quarter',
       'filtering.help.kinds.date.items.week',
       'filtering.help.kinds.date.items.period',
+      'filtering.help.kinds.date.items.relative',
     ]);
   });
 
@@ -209,6 +210,41 @@ describe('help', () => {
       'filtering.help.syntax.heading',
       'filtering.help.kinds.date.heading',
       'filtering.help.kinds.time.heading',
+    ]);
+  });
+
+  it('states the unit of a bare number for each duration field that has one', () => {
+    const fields: FieldDefinition[] = [
+      { name: 'walk', label: 'Walk', kind: 'duration', options: { unit: 'min' } },
+      { name: 'stay', label: 'Stay', kind: 'duration' },
+      { name: 'trip', label: 'Trip', kind: ['duration', 'number'], options: { unit: 'h' } },
+    ];
+    const durations = (t: Translate) => filtering.help(fields, t)[2];
+    expect(durations(en)).toEqual({
+      heading: 'Durations',
+      items: [
+        'Write a duration with the units d (days), h (hours), min (minutes) and s (seconds): 90min, 1h30min, 2d, ' +
+          '1h30min15s.',
+        '1h30 is 1 hour 30 minutes; 1.5h is the same duration with a decimal fraction.',
+        '1:30 and 0:45:30: hours, minutes and seconds as on a clock.',
+        'A negative value is earlier or less: delay:<-2min finds arrivals more than 2 minutes early.',
+        'Walk: a number without a unit is minutes.',
+        'Trip: a number without a unit is hours.',
+      ],
+    });
+    expect(durations(sl).items.slice(4)).toEqual([
+      'Walk: število brez enote pomeni minute.',
+      'Trip: število brez enote pomeni ure.',
+    ]);
+  });
+
+  it('adds no unit item for a duration field without a known unit', () => {
+    const fields: FieldDefinition[] = [{ name: 'stay', label: 'Stay', kind: 'duration', options: { unit: 'week' } }];
+    expect(filtering.help(fields, echo)[1].items).toEqual([
+      'filtering.help.kinds.duration.items.units',
+      'filtering.help.kinds.duration.items.short',
+      'filtering.help.kinds.duration.items.clock',
+      'filtering.help.kinds.duration.items.negative',
     ]);
   });
 

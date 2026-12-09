@@ -5,10 +5,10 @@ import pytest
 
 pytest.importorskip("adorm")
 
-from adorm import DataError, F, Q, Value  # noqa: E402
-from adorm.query import LessThan  # noqa: E402
+from adorm import DataError, F, Q, Upper, Value  # noqa: E402
+from adorm.query import Exact, IContains, LessThan  # noqa: E402
 
-from .adorm import filter_q, FilteringWallTime, regex_errors  # noqa: E402
+from .adorm import filter_q, FilteringUnaccent, FilteringWallTime, regex_errors  # noqa: E402
 from .database import PathBinding  # noqa: E402
 from .errors import FilteringError  # noqa: E402
 from .regex import translate  # noqa: E402
@@ -37,10 +37,20 @@ def condition(field, kind, op, value):
 
 
 def test_text_conditions_are_adorm_lookups():
+    fields = [{"name": "name", "label": "Name", "kind": "text", "options": {"foldDiacritics": False}}]
     q = asyncio.run(
-        filter_q(record(condition("name", "text", "contains", "nov")), FIELDS, {"name": "person__name"}, model=Model)
+        filter_q(record(condition("name", "text", "contains", "nov")), fields, {"name": "person__name"}, model=Model)
     )
     assert q == Q(person__name__icontains="nov")
+
+
+def test_contains_and_eq_fold_diacritics_on_both_sides():
+    column, operand = FilteringUnaccent(F("name")), FilteringUnaccent(Value("nov"))
+    present = Q(name__isnull=False)
+    contains = asyncio.run(filter_q(record(condition("name", "text", "contains", "nov")), FIELDS, model=Model))
+    assert contains == present & Q(IContains(column, operand))
+    eq = asyncio.run(filter_q(record(condition("name", "text", "eq", "nov")), FIELDS, model=Model))
+    assert eq == present & Q(Exact(Upper(column), Upper(operand)))
 
 
 def test_a_regex_is_translated_to_postgresql():

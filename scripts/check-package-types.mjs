@@ -10,8 +10,8 @@
  *   node16     an ES module (`import` condition, `.d.ts`) and a CommonJS module (`require` condition, `.d.cts`).
  *   nodenext   the same as node16; an ES module's relative imports must name their file under both.
  *
- * The CommonJS consumer under node16 leaves out `./vue-grid`: `@dynamicforms/vue-grid` is an ES module only, which
- * node16 does not let a CommonJS module import; nodenext does.
+ * The CommonJS consumer under node16 leaves out `./vue-grid`, `./vuetify` and `./translatable`: their peers are ES
+ * modules only, which node16 does not let a CommonJS module import; nodenext does.
  *
  * The check does not skip library files: an unresolved import inside a declaration is an error, not `any`. Only
  * errors in the consumer and in this package's declarations count; those of the peers' declarations are not this
@@ -29,7 +29,11 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const TSC = join(ROOT, 'node_modules', '.bin', 'tsc');
 const NAME = '@dynamicforms/filtering';
 
-const VUE_GRID_IMPORT = `import { fieldsFromColumns } from '${NAME}/vue-grid';\n`;
+/** Subpaths whose peers are ES modules only. */
+const ESM_PEER_IMPORTS = `import { fieldsFromColumns } from '${NAME}/vue-grid';
+import { DfFilterInput } from '${NAME}/vuetify';
+import { translate } from '${NAME}/translatable';
+`;
 
 const CONSUMER = `import {
   createFiltering,
@@ -44,7 +48,7 @@ const CONSUMER = `import {
 import { filterParams } from '${NAME}/fastapi-viewsets';
 import { filterRows } from '${NAME}/memory';
 import { runVectors } from '${NAME}/vectors';
-${VUE_GRID_IMPORT}
+${ESM_PEER_IMPORTS}
 const kinds: OperandKind<string>[] = [dateKind, datetimeKind, numberKind, timeKind];
 const duration: OperandKind<number> = durationKind;
 const fields: FieldDefinition[] = [{ name: 'name', label: 'Name', kind: 'text' }];
@@ -91,7 +95,7 @@ try {
   linkModules(modules);
   writeFileSync(join(work, 'consumer.mts'), CONSUMER);
   writeFileSync(join(work, 'consumer.cts'), CONSUMER);
-  writeFileSync(join(work, 'consumer-node16.cts'), CONSUMER.replace(VUE_GRID_IMPORT, ''));
+  writeFileSync(join(work, 'consumer-node16.cts'), CONSUMER.replace(ESM_PEER_IMPORTS, ''));
 
   for (const run of RUNS) {
     const args = ['--noEmit', '--strict', '--types', 'node', '--target', 'es2022', '--skipLibCheck', 'false'];

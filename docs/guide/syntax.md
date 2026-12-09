@@ -116,11 +116,12 @@ saved filter stays current:
 | `day:-1d` | yesterday (in a date column, the offset names the whole day) |
 | `day:>-7d` | days after the day 7 days ago |
 
-In a date-time column the offset names a moment to the millisecond. In a date column it names the day of that moment
-in the record's time zone. In a column of times of day it names the time of day of that moment: such a comparison does
-not cross midnight, so `-10min..+1h` at 23:50 finds nothing. A column with both dates and times of day reads the
-offset as a moment only. In a number or duration column `-` is the sign of the value and `+` is not a number or
-duration.
+In a date-time column the offset names a moment to the millisecond. In a date column it moves the wall clock of the
+record's time zone, where a day always has 24 hours, and names the day the clock then shows: `-1d` is yesterday and
+`-7d` the same weekday a week back, also across a change to or from summer time. In a column of times of day it names
+the time of day of the moment: such a comparison does not cross midnight, so `-10min..+1h` at 23:50 finds nothing. A
+column with both dates and times of day reads the offset as a moment only. In a number or duration column `-` is the
+sign of the value and `+` is not a number or duration.
 
 **Durations**:
 

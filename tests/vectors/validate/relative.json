@@ -61,6 +61,70 @@
       "error": null
     },
     {
+      "name": "a relative value as a number with a zero fraction",
+      "fields": "day",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "day", "kind": "date", "op": "eq", "value": {"relative": 1.0}}
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "a relative value as a negative zero",
+      "fields": "at",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "at", "kind": "datetime", "op": "gte", "value": {"relative": -0.0}}
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "a relative value with an exponent",
+      "fields": "clock",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "clock", "kind": "time", "op": "lt", "value": {"relative": 1e3}}
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "a relative value with a fraction",
+      "fields": "at",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "at", "kind": "datetime", "op": "lt", "value": {"relative": 1.5}}
+          ]
+        }
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "{\"relative\":1.5}", "field": "At"}
+      }
+    },
+    {
       "name": "a relative date without a zone",
       "fields": "day",
       "record": {

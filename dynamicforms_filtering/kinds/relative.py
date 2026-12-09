@@ -7,7 +7,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from ..periods import DAY_MS, EPOCH_ORDINAL, MAX_ORDINAL, NEG_INF, POS_INF, zone_offset
-from .duration import format_duration, MAX_SAFE_INTEGER, read_magnitude
+from .duration import format_duration, read_magnitude, whole_seconds
 
 RELATIVE_KINDS = frozenset({"date", "datetime", "time"})
 
@@ -17,11 +17,13 @@ _LAST_MS = (MAX_ORDINAL + 1 - EPOCH_ORDINAL) * DAY_MS - 1
 
 
 def is_relative(value: Any) -> bool:
-    """Whether `value` is a relative value: `{"relative": n}` with an integer `n`, |n| ≤ 2⁵³ − 1."""
-    if not isinstance(value, dict) or value.keys() != {"relative"}:
-        return False
-    seconds = value["relative"]
-    return isinstance(seconds, int) and not isinstance(seconds, bool) and abs(seconds) <= MAX_SAFE_INTEGER
+    """Whether `value` is a relative value: `{"relative": n}` with an integral number `n`, |n| ≤ 2⁵³ − 1."""
+    return isinstance(value, dict) and value.keys() == {"relative"} and whole_seconds(value["relative"]) is not None
+
+
+def relative_seconds(value: dict[str, Any]) -> int:
+    """The seconds of a relative value as an int (`{"relative": -60.0}` → -60)."""
+    return whole_seconds(value["relative"])  # type: ignore[return-value]
 
 
 def needs_relative_zone(condition: dict[str, Any]) -> bool:
@@ -39,9 +41,9 @@ def read_relative(text: str, decimal: str) -> dict[str, int] | None:
     return {"relative": -seconds if text[0] == "-" else seconds}
 
 
-def format_relative(value: dict[str, int]) -> str:
+def format_relative(value: dict[str, Any]) -> str:
     """A relative value as its sign and the shortest unit sequence (`+30min`, `-7d`, `+0s`)."""
-    seconds = value["relative"]
+    seconds = relative_seconds(value)
     return ("-" if seconds < 0 else "+") + format_duration(abs(seconds))
 
 
@@ -58,27 +60,36 @@ def now_of(context: Any) -> int:
     return time.time_ns() // 1_000_000 if now is None else now
 
 
-def relative_instant(value: dict[str, int], now: int) -> int:
+def _clamp(ms: int) -> int:
+    return min(max(ms, _FIRST_MS), _LAST_MS)
+
+
+def relative_instant(value: dict[str, Any], now: int) -> int:
     """The instant `now + value` in epoch milliseconds, clamped to 0001-01-01T00:00Z … 9999-12-31T23:59:59.999Z."""
-    return min(max(now + value["relative"] * 1000, _FIRST_MS), _LAST_MS)
+    return _clamp(now + relative_seconds(value) * 1000)
 
 
-def relative_instant_bounds(value: dict[str, int], now: int) -> tuple[float, float]:
+def relative_wall(value: dict[str, Any], now: int, zone: ZoneInfo) -> int:
+    """The wall-clock time of `now` in `zone` plus `value`, in wall-clock milliseconds (days since 1970-01-01 × day +
+    time of day), clamped to 0001-01-01T00:00 … 9999-12-31T23:59:59.999. A day of wall-clock time is always 86 400 s,
+    so `-1d` is the previous calendar day also across a DST change."""
+    return _clamp(now + zone_offset(now, zone) + relative_seconds(value) * 1000)
+
+
+def relative_instant_bounds(value: dict[str, Any], now: int) -> tuple[float, float]:
     """`[start, end)` of a relative `datetime` value: the millisecond of `now + value`; −∞ for a start at
     0001-01-01T00:00Z, +∞ for an end after 9999-12-31T23:59:59.999Z."""
     instant = relative_instant(value, now)
     return (NEG_INF if instant <= _FIRST_MS else instant), (POS_INF if instant >= _LAST_MS else instant + 1)
 
 
-def relative_day_bounds(value: dict[str, int], now: int, zone: ZoneInfo) -> tuple[int, int]:
-    """`[start, end)` as day ordinals of a relative `date` value: the day of `now + value` in `zone`."""
-    instant = relative_instant(value, now)
-    day = (instant + zone_offset(instant, zone)) // DAY_MS + EPOCH_ORDINAL
-    day = min(max(day, 1), MAX_ORDINAL)
+def relative_day_bounds(value: dict[str, Any], now: int, zone: ZoneInfo) -> tuple[int, int]:
+    """`[start, end)` as day ordinals of a relative `date` value: the day of `relative_wall`."""
+    day = relative_wall(value, now, zone) // DAY_MS + EPOCH_ORDINAL
     return day, day + 1
 
 
-def relative_time_bounds(value: dict[str, int], now: int, zone: ZoneInfo) -> tuple[int, int]:
+def relative_time_bounds(value: dict[str, Any], now: int, zone: ZoneInfo) -> tuple[int, int]:
     """`[start, end)` in milliseconds since midnight of a relative `time` value: the time of day of `now + value`."""
     instant = relative_instant(value, now)
     start = (instant + zone_offset(instant, zone)) % DAY_MS

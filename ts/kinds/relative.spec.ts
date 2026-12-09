@@ -44,16 +44,26 @@ describe('parseRelative', () => {
 });
 
 describe('isRelative', () => {
-  it.each([{ relative: 0 }, { relative: -60 }, { relative: MAX }])('accepts %j', (value) => {
-    expect(isRelative(value)).toBe(true);
-  });
-
-  it.each([{ relative: MAX + 1 }, { relative: 1.5 }, { relative: true }, { relative: 1, x: 1 }, '+1min', null, [1]])(
-    'refuses %j',
+  it.each([{ relative: 0 }, { relative: -60 }, { relative: MAX }, { relative: -0 }, { relative: 1e3 }])(
+    'accepts %j',
     (value) => {
-      expect(isRelative(value)).toBe(false);
+      expect(isRelative(value)).toBe(true);
     },
   );
+
+  it.each([
+    { relative: MAX + 1 },
+    { relative: 1.5 },
+    { relative: Infinity },
+    { relative: NaN },
+    { relative: true },
+    { relative: 1, x: 1 },
+    '+1min',
+    null,
+    [1],
+  ])('refuses %j', (value) => {
+    expect(isRelative(value)).toBe(false);
+  });
 
   it('needs a zone only for the kinds of dates and times', () => {
     expect(needsRelativeZone({ field: 'd', kind: 'date', op: 'eq', value: { relative: 1 } })).toBe(true);
@@ -77,6 +87,23 @@ describe('bounds', () => {
     const day = daysFromCivil(2026, 10, 22);
     expect(relativeDayBounds({ relative: 0 }, late, 'Europe/Ljubljana')).toEqual([day, day + 1]);
     expect(relativeDayBounds({ relative: 0 }, late, 'America/New_York')[0]).toBe(day - 1);
+  });
+
+  it.each([
+    [Date.UTC(2026, 2, 29, 22, 30), -86400, 'Europe/Ljubljana', [2026, 3, 29]],
+    [Date.UTC(2026, 9, 24, 22, 30), 86400, 'Europe/Ljubljana', [2026, 10, 26]],
+    [Date.UTC(2026, 3, 4, 22, 30), -604800, 'Europe/Ljubljana', [2026, 3, 29]],
+    [Date.UTC(2026, 8, 7, 3, 30), -86400, 'America/Santiago', [2026, 9, 6]],
+    [Date.UTC(2026, 3, 5, 3, 30), -86400, 'America/Santiago', [2026, 4, 3]],
+    [Date.UTC(2026, 9, 24, 22, 30), 84600, 'Europe/Ljubljana', [2026, 10, 26]],
+  ] as const)('a day counts wall-clock days across DST (%i, %i, %s)', (now, seconds, zone, [y, m, d]) => {
+    const day = daysFromCivil(y, m, d);
+    expect(relativeDayBounds({ relative: seconds }, now, zone)).toEqual([day, day + 1]);
+  });
+
+  it('a time of day counts elapsed time across DST', () => {
+    const now = Date.UTC(2026, 9, 25, 0, 30);
+    expect(relativeTimeBounds({ relative: 3600 }, now, 'Europe/Ljubljana')).toEqual([9_000_000, 9_000_001]);
   });
 
   it('days past the years are the first and the last day', () => {

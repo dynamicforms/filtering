@@ -157,8 +157,16 @@ kind the fields use (`text`, `number`, dates, `time`, `duration`, `choice`, then
 order). `helpHtml(fields, t)` / `help_html(fields, t)` renders the same sections as HTML: each heading in
 `<p><strong>…</strong></p>` followed by a `<ul>` of its items, every text escaped.
 
-Each `duration` field with the `unit` option adds an item to the duration section that states its unit, in field list
-order: `Walk: a number without a unit is minutes.` (`filtering.help.kinds.duration.fieldUnit.<unit>`, param `field`).
+Some fields add an item about themselves to their kind's section, in field list order, each with the param `field`:
+
+- a `text` field with `foldDiacritics: false`: `Code: letters with diacritics are different letters: kovac does not
+  find Kovač.` (`filtering.help.kinds.text.fieldDiacritics`);
+- every `time` field states what a relative operand such as `+30min` means on it
+  (`filtering.help.kinds.time.fieldRelative.<meaning>`): `timeOfDay` (the time of day counted from now) for a field
+  without a kind of dates, `moment` for a field whose first kind of dates is `datetime`, `day` (the whole day) when it
+  is `date`;
+- a `duration` field with the `unit` option: `Walk: a number without a unit is minutes.`
+  (`filtering.help.kinds.duration.fieldUnit.<unit>`).
 
 The messages are `filtering.help.syntax.*` and `filtering.help.kinds.<kind>.*`, each with a `heading` and `items`. An
 extension kind lists its item keys in `help`; its section is `filtering.help.kinds.<name>` unless it names another

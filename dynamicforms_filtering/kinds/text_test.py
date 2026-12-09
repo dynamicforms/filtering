@@ -46,6 +46,14 @@ def test_fold_diacritics_false_keeps_them_significant():
 
 
 def test_turkish_fold():
-    assert _match("contains", "ı", "ISPARTA", locale="tr")
-    assert not _match("contains", "i", "ISPARTA", locale="tr")
-    assert _match("contains", "i", "ISPARTA", locale="en")
+    assert _match("contains", "ı", "ISPARTA", MARKED, locale="tr")
+    assert not _match("contains", "i", "ISPARTA", MARKED, locale="tr")
+    assert _match("contains", "i", "ISPARTA", MARKED, locale="en")
+
+
+def test_the_diacritic_fold_follows_unaccent():
+    assert _match("contains", "i", "ISPARTA", locale="tr")
+    assert _match("contains", "lodz", "Łódź")
+    assert _match("eq", "dorde", "Đorđe")
+    assert _match("contains", "strasse", "STRASSE Straße")
+    assert not _match("contains", "שלום", "שָׁלוֹם")

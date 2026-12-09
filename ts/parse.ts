@@ -13,7 +13,7 @@ import type {
   ParseResult,
   TermAnnotation,
 } from './types';
-import { codePoints, fold, stripMarks } from './unicode';
+import { codePoints, foldMarks } from './unicode';
 
 /** Built-in syntax operators written as a prefix of the operand (FLT-TXT-011). */
 const COMPARISON_OPERATORS: readonly [string, string][] = [
@@ -38,9 +38,9 @@ export function kindsOf(field: FieldDefinition): readonly string[] {
   return typeof field.kind === 'string' ? [field.kind] : field.kind;
 }
 
-/** Folded text for prefix matching (FLT-TXT-007): fold without combining marks. */
+/** Folded text for prefix matching (FLT-TXT-007): the diacritic fold. */
 function prefixFold(text: string, locale: string): string {
-  return stripMarks(fold(text, locale));
+  return foldMarks(text, locale);
 }
 
 interface TermContext {

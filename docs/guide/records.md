@@ -57,18 +57,20 @@ condition (`12.5`, read as `"12.5"`), for records written by other code.
 | `number` | decimal number as a string: no leading zeros, no trailing fraction zeros, `.` as separator; a finite JSON number is read too | `"12.5"`, `"-3"`, `"0"`, `12.5` |
 | `date`, `datetime` | date period, or a relative value | `"2026"`, `"2026-Q1"`, `"2026-W32"`, `"2026-08"`, `"2026-10-21"`, `{"relative": -604800}` |
 | `time` | time-of-day period, `HH:MM` or `HH:MM:SS`, or a relative value | `"09:00"`, `"09:00:30"`, `{"relative": 1800}` |
-| `duration` | whole seconds, negative for a negative duration (at most 2⁵³ − 1 either way) | `1800`, `-120` |
+| `duration` | whole seconds, negative for a negative duration (at most 2⁵³ − 1 either way); a JSON number without a fraction (`-120.0`) is read too | `1800`, `-120` |
 | `choice` | codes, with `op: "in"` | `["late", "cancelled"]` |
 
 Operators: `contains` (text), `eq`, `gt`, `gte`, `lt`, `lte`, `regex` (text), `in` (choice) and `empty`. A period
 `[start, end)` compares as a whole: `eq` holds inside it, `lt` before its start, `lte` before its end, `gt` from its
 end, `gte` from its start.
 
-A relative value `{"relative": n}` holds whole seconds (negative for the past, at most 2⁵³ − 1 either way) counted
-from the moment of filtering, which the executor resolves when it runs: a `datetime` value is the millisecond
-`now + n`, a `date` value the day of that moment in the record zone, a `time` value its time of day in the record
-zone. A record with a relative `date` value needs a `zone`. Every executor takes `now` (TS `Date` or epoch
-milliseconds, Python an aware `datetime`); the default is the time the predicate or the `Q` is built.
+A relative value `{"relative": n}` holds whole seconds (negative for the past, at most 2⁵³ − 1 either way; `60.0` is
+read as `60`) counted from the moment of filtering, which the executor resolves when it runs: a `datetime` value is
+the millisecond `now + n`, a `date` value the day of the record zone's wall-clock time of `now` plus `n` (a day of
+24 hours, so `-86400` is the previous calendar day also across a DST change), a `time` value the time of day of the
+millisecond `now + n` in the record zone. A record with a relative `date` value needs a `zone`. Every executor takes
+`now` (TS `Date` or epoch milliseconds, Python an aware `datetime`); the default is the time the predicate or the `Q`
+is built.
 
 ```ts
 import { createMatcher } from '@dynamicforms/filtering/memory';

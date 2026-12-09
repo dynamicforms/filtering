@@ -13,6 +13,7 @@ from .relative import (
     read_relative,
     relative_day_bounds,
     relative_instant_bounds,
+    relative_seconds,
     relative_time_bounds,
 )
 
@@ -43,8 +44,25 @@ class TestValue:
     def test_accepts_integer_seconds(self, value):
         assert is_relative(value)
 
+    @pytest.mark.parametrize(("seconds", "whole"), [(1.0, 1), (-0.0, 0), (1e3, 1000), (-60.0, -60)])
+    def test_accepts_numbers_without_a_fraction_as_ints(self, seconds, whole):
+        assert is_relative({"relative": seconds})
+        assert relative_seconds({"relative": seconds}) == whole
+        assert type(relative_seconds({"relative": seconds})) is int
+
     @pytest.mark.parametrize(
-        "value", [{"relative": 2**53}, {"relative": 1.5}, {"relative": True}, {"relative": 1, "x": 1}, "+1min", None]
+        "value",
+        [
+            {"relative": 2**53},
+            {"relative": 1.5},
+            {"relative": 2.0**53},
+            {"relative": float("inf")},
+            {"relative": float("nan")},
+            {"relative": True},
+            {"relative": 1, "x": 1},
+            "+1min",
+            None,
+        ],
     )
     def test_refuses_other_values(self, value):
         assert not is_relative(value)
@@ -69,6 +87,26 @@ class TestBounds:
         day = ordinal(2026, 10, 22)
         assert relative_day_bounds({"relative": 0}, late, LJUBLJANA) == (day, day + 1)
         assert relative_day_bounds({"relative": 0}, late, ZoneInfo("America/New_York"))[0] == day - 1
+
+    @pytest.mark.parametrize(
+        ("now", "seconds", "zone", "expected"),
+        [
+            ((2026, 3, 29, 22, 30), -86400, "Europe/Ljubljana", (2026, 3, 29)),
+            ((2026, 10, 24, 22, 30), 86400, "Europe/Ljubljana", (2026, 10, 26)),
+            ((2026, 4, 4, 22, 30), -604800, "Europe/Ljubljana", (2026, 3, 29)),
+            ((2026, 9, 7, 3, 30), -86400, "America/Santiago", (2026, 9, 6)),
+            ((2026, 4, 5, 3, 30), -86400, "America/Santiago", (2026, 4, 3)),
+            ((2026, 10, 24, 22, 30), 84600, "Europe/Ljubljana", (2026, 10, 26)),
+        ],
+    )
+    def test_a_day_counts_wall_clock_days_across_dst(self, now, seconds, zone, expected):
+        ms = epoch_ms(dt.datetime(*now, tzinfo=dt.UTC))
+        day = ordinal(*expected)
+        assert relative_day_bounds({"relative": seconds}, ms, ZoneInfo(zone)) == (day, day + 1)
+
+    def test_a_time_of_day_counts_elapsed_time_across_dst(self):
+        ms = epoch_ms(dt.datetime(2026, 10, 25, 0, 30, tzinfo=dt.UTC))
+        assert relative_time_bounds({"relative": 3600}, ms, LJUBLJANA) == (9_000_000, 9_000_001)
 
     def test_days_past_the_years_are_the_first_and_last_day(self):
         assert relative_day_bounds({"relative": -(2**53 - 1)}, NOW, ZoneInfo("America/New_York"))[0] == 1

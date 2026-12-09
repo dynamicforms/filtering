@@ -97,6 +97,7 @@
     "types:check": "node scripts/check-package-types.mjs",
     "generate:locale-conventions": "node scripts/generate-locale-conventions.mjs",
     "generate:zones": "node scripts/generate-zones.mjs",
+    "generate:unaccent": "node scripts/generate-unaccent.mjs",
     "docs:dev": "npm run docs:dev -w docs",
     "docs:build": "npm run docs:build -w docs",
     "docs:preview": "npm run docs:preview -w docs"

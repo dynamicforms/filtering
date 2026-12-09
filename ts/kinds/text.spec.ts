@@ -56,8 +56,16 @@ describe('textKind match', () => {
   });
 
   it('applies the tr fold', () => {
-    expect(textKind.match(cond('contains', 'ı'), 'ISTANBUL', context(FIELD, 'tr'))).toBe(true);
-    expect(textKind.match(cond('contains', 'ı'), 'ISTANBUL', context(FIELD, 'en'))).toBe(false);
+    expect(textKind.match(cond('contains', 'ı'), 'ISTANBUL', context(MARKED, 'tr'))).toBe(true);
+    expect(textKind.match(cond('contains', 'ı'), 'ISTANBUL', context(MARKED, 'en'))).toBe(false);
+  });
+
+  it('folds diacritics by the unaccent rules', () => {
+    expect(textKind.match(cond('contains', 'i'), 'ISTANBUL', context(FIELD, 'tr'))).toBe(true);
+    expect(textKind.match(cond('contains', 'lodz'), 'Łódź', context())).toBe(true);
+    expect(textKind.match(cond('eq', 'dorde'), 'Đorđe', context())).toBe(true);
+    expect(textKind.match(cond('contains', 'strasse'), 'Straße', context())).toBe(true);
+    expect(textKind.match(cond('contains', 'שלום'), 'שָׁלוֹם', context())).toBe(false);
   });
 
   it('compares by the collation', () => {

@@ -9,25 +9,24 @@ import type {
   KindContext,
   OperandKind,
 } from '../types';
-import { fold, stripMarks } from '../unicode';
+import { fold, foldMarks } from '../unicode';
 
 import { COMPARISONS, condition, invalidValue, rangeNode } from './common';
 
 export const TEXT_SYNTAX = ['plain', 'eq', ...COMPARISONS, 'range', 'regex', 'empty'] as const;
 
-/** Whether `contains` and `eq` on the field ignore combining marks (FLT-MCH-006): unless `foldDiacritics` is false. */
+/** Whether `contains` and `eq` on the field ignore diacritics (FLT-MCH-006): unless `foldDiacritics` is false. */
 export function foldsDiacritics(field: FieldDefinition | undefined): boolean {
   return field?.options?.foldDiacritics !== false;
 }
 
 function comparable(text: string, locale: string, diacritics: boolean): string {
-  const folded = fold(text, locale);
-  return diacritics ? stripMarks(folded) : folded;
+  return diacritics ? foldMarks(text, locale) : fold(text, locale);
 }
 
 /**
  * Whether the string `value` satisfies the text operator `op` with `operand` (FLT-MCH-006, FLT-MCH-007): `contains`
- * and `eq` on folded strings (without combining marks with `foldDiacritics`), `regex` on the NFC value, comparisons
+ * and `eq` on folded strings (the diacritic fold with `foldDiacritics`), `regex` on the NFC value, comparisons
  * by `collation`.
  */
 export function matchText(
@@ -90,6 +89,10 @@ export const textKind: OperandKind<string> = {
   syntax: TEXT_SYNTAX,
   operators: ['contains', 'eq', ...COMPARISONS, 'regex', 'empty'],
   help: ['contains', 'order'],
+  fieldHelp: (field) =>
+    foldsDiacritics(field)
+      ? null
+      : { key: 'filtering.help.kinds.text.fieldDiacritics', params: { field: field.label } },
   resolve(alternative: Alternative, field: FieldDefinition): FilterNode | null {
     const [first, second] = alternative.operands;
     switch (alternative.operator) {

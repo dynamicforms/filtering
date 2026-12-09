@@ -4,9 +4,10 @@ import {
   compareCodePoints,
   fold,
   foldCollation,
+  foldMarks,
   isWhitespace,
   localeCollation,
-  stripMarks,
+  unaccent,
 } from './unicode';
 
 describe('isWhitespace', () => {
@@ -42,9 +43,27 @@ describe('fold', () => {
   });
 });
 
-describe('stripMarks', () => {
-  it('removes combining marks after NFD', () => {
-    expect(stripMarks('Kovač Šoštanj')).toBe('Kovac Sostanj');
+describe('unaccent', () => {
+  it('applies the PostgreSQL rules', () => {
+    expect(unaccent('Kovač Šoštanj')).toBe('Kovac Sostanj');
+    expect(unaccent('Đorđe Łódź Straße Æsop Œuvre ﬁx İ')).toBe('Dorde Lodz Strasse AEsop OEuvre fix I');
+    expect(unaccent('“a” – © ½')).toBe('"a" - (C)  1/2');
+    expect(unaccent('c\u030c')).toBe('c');
+    expect(unaccent('plain ascii')).toBe('plain ascii');
+  });
+
+  it('keeps code points without a rule', () => {
+    expect(unaccent('שָׁלוֹם')).toBe('שָׁלוֹם');
+    expect(unaccent('й ӂ 😀')).toBe('й ӂ 😀');
+  });
+});
+
+describe('foldMarks', () => {
+  it('folds case around the rules', () => {
+    expect(foldMarks('ČRKA', 'sl')).toBe('crka');
+    expect(foldMarks('© ẞ', 'sl')).toBe('(c) ss');
+    expect(foldMarks('İstanbul', 'tr')).toBe('istanbul');
+    expect(foldMarks('istanbul', 'tr')).toBe('istanbul');
   });
 });
 

@@ -82,9 +82,10 @@
         "text": {
           "heading": "Besedilo",
           "items": {
-            "contains": "Besedilo je najdeno kjer koli v besedilu stolpca. Črke z diakritičnimi znaki so druge črke: kovac ne najde Kovač.",
+            "contains": "Besedilo je najdeno kjer koli v besedilu stolpca. Črka z diakritičnim znakom in brez njega je ista črka: kovac najde Kovač, kovač pa Kovac.",
             "order": "Primerjave in razponi besedila sledijo abecedi: ime:a..m."
-          }
+          },
+          "fieldDiacritics": "{field}: črke z diakritičnimi znaki so druge črke: kovac ne najde Kovač."
         },
         "number": {
           "heading": "Števila",
@@ -111,8 +112,12 @@
           "items": {
             "clock": "9:00, 14:30 ali 14:30:15: ura v 24-urnem zapisu.",
             "ampm": "9am, 2:30pm: ura v 12-urnem zapisu; 12am je polnoč, 12pm poldne.",
-            "period": "Ura pomeni celo minuto, s sekundami pa celo sekundo: <=9:00 najde tudi 9:00:59.",
-            "relative": "+30min, -1h: ura, šteta od zdaj, ko se filter izvede: <+30min najde ure pred uro čez 30 minut. Razpon ur ne gre čez polnoč."
+            "period": "Ura pomeni celo minuto, s sekundami pa celo sekundo: <=9:00 najde tudi 9:00:59."
+          },
+          "fieldRelative": {
+            "timeOfDay": "{field}: +30min, -1h: ura, šteta od zdaj, ko se filter izvede: <+30min najde ure pred uro čez 30 minut. Razpon ur ne gre čez polnoč.",
+            "moment": "{field}: +30min, -1h: trenutek, štet od zdaj, in ne ura: -10min..+1h najde zadnjih 10 minut in naslednjo uro.",
+            "day": "{field}: +30min, -7d: cel dan trenutka, štetega od zdaj, in ne ura: -7d najde dan pred 7 dnevi."
           }
         },
         "duration": {

@@ -45,23 +45,28 @@ A field list that is not valid raises `ValueError` when the model is built.
 
 ## Applying the filter
 
-`async apply_filtering(query, records, fields, bindings=None, *, value=None, collation="locale")` returns `records`
-narrowed by the records of `query.fltr`:
+`async apply_filtering(query, records, fields, bindings=None, *, value=None, collation="locale", now=None)` returns
+`records` narrowed by the records of `query.fltr`:
 
 | `records` | Executor |
 | --- | --- |
-| adorm `QuerySet` | `dynamicforms_filtering.adorm.filter_q` with `bindings` |
-| Django `QuerySet` | `dynamicforms_filtering.django.filter_q` with `bindings`, through `sync_to_async` |
-| anything else | `dynamicforms_filtering.memory.filter_rows` with `value` and `collation` |
+| adorm `QuerySet` | `dynamicforms_filtering.adorm.filter_q` with `bindings` and `now` |
+| Django `QuerySet` | `dynamicforms_filtering.django.filter_q` with `bindings` and `now`, through `sync_to_async` |
+| anything else | `dynamicforms_filtering.memory.filter_rows` with `value`, `collation` and `now` |
+
+`now` (an aware `datetime`) is the moment relative values (`+30min`, `-7d`) count from; without it, the time of the
+call. The records of `filter` and `q` resolve their relative values from the same moment.
 
 The override of `apply_filter` calls `apply_filtering` and then continues with `super().apply_filter(...)`:
 `apply_filtering` marks the `filter` stage applied unless the list has filters of its own (`query.extra_filters`, the
 predicate of cursor pagination), which the default stage then applies. Further fields of a model derived from
 `filtering_params` are applied by the override.
 
-A `FilteringError` an executor raises while the filter is applied (`filtering.collation_unavailable`, a condition
-without a translator) becomes a 422 response on the parameter the record came from. `query.fltr` that is not a model
-of `filtering_params` raises `TypeError`.
+A `FilteringError` an executor raises while the filter is applied (a condition without a translator) becomes a 422
+response on the parameter the record came from. `filtering.collation_unavailable` is a configuration error of the
+server, not of the request: the `locale` collation needs PyICU (extra `icu`), so the `FilteringError` propagates and
+the viewset answers 500. Install the extra or pass `collation="fold"`. `query.fltr` that is not a model of
+`filtering_params` raises `TypeError`.
 
 ## Client
 

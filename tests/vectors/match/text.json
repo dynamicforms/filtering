@@ -135,10 +135,10 @@
     },
     {
       "name": "tr: dotted capital I folds to i",
-      "fields": "persons",
-      "text": "name:istanbul",
+      "fields": "note-marked",
+      "text": "note:istanbul",
       "locale": "tr",
-      "rows": [{"name": "İSTANBUL"}],
+      "rows": [{"note": "İSTANBUL"}],
       "expect": [0],
       "memoryOnly": true
     },
@@ -153,55 +153,55 @@
     },
     {
       "name": "tr: capital I folds to dotless i",
-      "fields": "persons",
-      "text": "name:ı",
+      "fields": "note-marked",
+      "text": "note:ı",
       "locale": "tr",
-      "rows": [{"name": "I"}],
+      "rows": [{"note": "I"}],
       "expect": [0],
       "memoryOnly": true
     },
     {
       "name": "en: capital I folds to i",
-      "fields": "persons",
-      "text": "name:ı",
+      "fields": "note-marked",
+      "text": "note:ı",
       "locale": "en",
-      "rows": [{"name": "I"}],
+      "rows": [{"note": "I"}],
       "expect": [],
       "memoryOnly": true
     },
     {
       "name": "tr: an upper-case operand folds by the locale",
-      "fields": "persons",
-      "text": "name:I",
+      "fields": "note-marked",
+      "text": "note:I",
       "locale": "tr",
-      "rows": [{"name": "ı"}, {"name": "i"}],
+      "rows": [{"note": "ı"}, {"note": "i"}],
       "expect": [0],
       "memoryOnly": true
     },
     {
       "name": "az folds like tr",
-      "fields": "persons",
-      "text": "name:=i",
+      "fields": "note-marked",
+      "text": "note:=i",
       "locale": "az",
-      "rows": [{"name": "İ"}],
+      "rows": [{"note": "İ"}],
       "expect": [0],
       "memoryOnly": true
     },
     {
       "name": "tr: equality",
-      "fields": "persons",
-      "text": "name:=istanbul",
+      "fields": "note-marked",
+      "text": "note:=istanbul",
       "locale": "tr",
-      "rows": [{"name": "İstanbul"}, {"name": "Istanbul"}],
+      "rows": [{"note": "İstanbul"}, {"note": "Istanbul"}],
       "expect": [0],
       "memoryOnly": true
     },
     {
       "name": "tr with a region subtag",
-      "fields": "persons",
-      "text": "name:ı",
+      "fields": "note-marked",
+      "text": "note:ı",
       "locale": "tr-TR",
-      "rows": [{"name": "I"}],
+      "rows": [{"note": "I"}],
       "expect": [0],
       "memoryOnly": true
     },
@@ -227,6 +227,54 @@
       "text": "note:=kovac",
       "locale": "sl",
       "rows": [{"note": "Kovač"}, {"note": "Kovač d.o.o."}],
+      "expect": [0]
+    },
+    {
+      "name": "unaccent rules: ł folds to l",
+      "fields": "note",
+      "text": "note:lodz",
+      "locale": "pl",
+      "rows": [{"note": "Łódź"}, {"note": "łodz"}, {"note": "Lodž"}, {"note": "Ladz"}],
+      "expect": [0, 1, 2]
+    },
+    {
+      "name": "unaccent rules: đ folds to d",
+      "fields": "note",
+      "text": "note:=dorde",
+      "locale": "sl",
+      "rows": [{"note": "Đorđe"}, {"note": "đorđe"}, {"note": "Djordje"}],
+      "expect": [0, 1]
+    },
+    {
+      "name": "unaccent rules: ß folds to ss on both sides",
+      "fields": "note",
+      "text": "note:straße",
+      "locale": "de",
+      "rows": [{"note": "Strasse"}, {"note": "STRASSE"}, {"note": "Straße"}, {"note": "Strase"}],
+      "expect": [0, 1, 2]
+    },
+    {
+      "name": "unaccent rules: æ and œ fold to two letters",
+      "fields": "note",
+      "text": "note:aesop;oeuvre",
+      "locale": "en",
+      "rows": [{"note": "Æsop"}, {"note": "œuvre"}, {"note": "Esop"}],
+      "expect": [0, 1]
+    },
+    {
+      "name": "unaccent rules: Hebrew points stay",
+      "fields": "note",
+      "text": "note:שלום",
+      "locale": "he",
+      "rows": [{"note": "שָׁלוֹם"}, {"note": "שלום"}],
+      "expect": [1]
+    },
+    {
+      "name": "unaccent rules: an operand with Hebrew points finds them",
+      "fields": "note",
+      "text": "note:שָׁלוֹם",
+      "locale": "he",
+      "rows": [{"note": "שָׁלוֹם"}, {"note": "שלום"}],
       "expect": [0]
     },
     {

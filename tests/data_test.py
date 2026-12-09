@@ -178,12 +178,20 @@ def test_catalogue_messages(catalogue):
     assert set(help_messages) == {"syntax", "kinds"}
     assert tuple(help_messages["syntax"]["items"]) == HELP_SYNTAX
     assert tuple(help_messages["kinds"]) == HELP_KINDS
-    field_unit = help_messages["kinds"]["duration"]["fieldUnit"]
-    assert set(field_unit) == {"d", "h", "min", "s"}
-    assert all(set(PLACEHOLDER.findall(text)) == {"field"} for text in field_unit.values())
-    for section in (help_messages["syntax"], *help_messages["kinds"].values()):
-        assert set(section) - {"fieldUnit"} == {"heading", "items"}
-        messages_without_params = {key: value for key, value in section.items() if key != "fieldUnit"}
+    field_items = {
+        ("text", "fieldDiacritics"): None,
+        ("time", "fieldRelative"): {"timeOfDay", "moment", "day"},
+        ("duration", "fieldUnit"): {"d", "h", "min", "s"},
+    }
+    for (kind, key), variants in field_items.items():
+        messages_of_field = help_messages["kinds"][kind][key]
+        texts = [messages_of_field] if variants is None else list(messages_of_field.values())
+        assert variants is None or set(messages_of_field) == variants, key
+        assert all(set(PLACEHOLDER.findall(text)) == {"field"} for text in texts), key
+    for name, section in (("syntax", help_messages["syntax"]), *help_messages["kinds"].items()):
+        field_keys = {key for kind, key in field_items if kind == name}
+        assert set(section) - field_keys == {"heading", "items"}
+        messages_without_params = {key: value for key, value in section.items() if key not in field_keys}
         assert not any(PLACEHOLDER.search(text) for text in _flatten(messages_without_params).values())
 
 

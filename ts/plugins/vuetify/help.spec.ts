@@ -49,7 +49,7 @@ describe('fieldsHelpSection', () => {
 describe('filterInputHelpHtml', () => {
   it('puts the fields section after the syntax section and before the kind sections', () => {
     const html = filterInputHelpHtml(FIELDS, catalogueTranslator('en'), filtering);
-    const headings = [...html.matchAll(/<p><strong>(.*?)<\/strong><\/p>/gu)].map((match) => match[1]);
+    const headings = [...html.matchAll(/<h3>(.*?)<\/h3><ul>/gu)].map((match) => match[1]);
 
     expect(headings).toEqual(['How to search', 'Columns', 'Text', 'Numbers', 'Dates', 'Times of day']);
   });
@@ -58,5 +58,13 @@ describe('filterInputHelpHtml', () => {
     const html = filterInputHelpHtml([{ name: 'a', label: '<b>', kind: 'text' }], catalogueTranslator('en'), filtering);
 
     expect(html).toContain('<li>&#60;b&#62;: Text</li>');
+  });
+
+  it('writes the section headings at the given level', () => {
+    const html = filterInputHelpHtml(FIELDS, catalogueTranslator('en'), filtering, 2);
+
+    expect(html.startsWith('<h2>How to search</h2><ul><li>')).toBe(true);
+    expect(html).toContain('<h2>Columns</h2>');
+    expect(html).not.toMatch(/<h3>|<strong>/u);
   });
 });

@@ -1,6 +1,26 @@
 {
   "cases": [
     {
+      "name": "a relative value as a number with a zero fraction",
+      "fields": "day",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "day", "kind": "date", "op": "eq", "value": {"relative": -8.64e4}}
+          ]
+        }
+      },
+      "now": "2026-10-21T08:00:00Z",
+      "rows": [
+        {"day": "2026-10-20"},
+        {"day": "2026-10-21"}
+      ],
+      "expect": [0]
+    },
+    {
       "name": "a date-time before half an hour from now",
       "fields": "at",
       "text": "at:<+30min",
@@ -126,6 +146,98 @@
         {"day": "0001-01-01"}
       ],
       "expect": [0, 2]
+    },
+    {
+      "name": "a date yesterday the day after the change to summer time",
+      "fields": "day",
+      "text": "day:-1d",
+      "locale": "en",
+      "zone": "Europe/Ljubljana",
+      "now": "2026-03-29T22:30:00Z",
+      "rows": [
+        {"day": "2026-03-28"},
+        {"day": "2026-03-29"},
+        {"day": "2026-03-30"}
+      ],
+      "expect": [1]
+    },
+    {
+      "name": "a date tomorrow the day before the change to winter time",
+      "fields": "day",
+      "text": "day:+1d",
+      "locale": "en",
+      "zone": "Europe/Ljubljana",
+      "now": "2026-10-24T22:30:00Z",
+      "rows": [
+        {"day": "2026-10-25"},
+        {"day": "2026-10-26"}
+      ],
+      "expect": [1]
+    },
+    {
+      "name": "a date a week back across the change to summer time",
+      "fields": "day",
+      "text": "day:-7d",
+      "locale": "en",
+      "zone": "Europe/Ljubljana",
+      "now": "2026-04-04T22:30:00Z",
+      "rows": [
+        {"day": "2026-03-28"},
+        {"day": "2026-03-29"}
+      ],
+      "expect": [1]
+    },
+    {
+      "name": "a date yesterday the day after the change to summer time in the south",
+      "fields": "day",
+      "text": "day:-1d",
+      "locale": "en",
+      "zone": "America/Santiago",
+      "now": "2026-09-07T03:30:00Z",
+      "rows": [
+        {"day": "2026-09-05"},
+        {"day": "2026-09-06"}
+      ],
+      "expect": [1]
+    },
+    {
+      "name": "a date yesterday on the day of the change to winter time in the south",
+      "fields": "day",
+      "text": "day:-1d",
+      "locale": "en",
+      "zone": "America/Santiago",
+      "now": "2026-04-05T03:30:00Z",
+      "rows": [
+        {"day": "2026-04-03"},
+        {"day": "2026-04-04"}
+      ],
+      "expect": [0]
+    },
+    {
+      "name": "a date offset by hours counts wall-clock hours",
+      "fields": "day",
+      "text": "day:+23h30min",
+      "locale": "en",
+      "zone": "Europe/Ljubljana",
+      "now": "2026-10-24T22:30:00Z",
+      "rows": [
+        {"day": "2026-10-25"},
+        {"day": "2026-10-26"}
+      ],
+      "expect": [1]
+    },
+    {
+      "name": "a time of day an hour from now across the change to winter time",
+      "fields": "clock",
+      "text": "clock:+1h",
+      "locale": "en",
+      "zone": "Europe/Ljubljana",
+      "now": "2026-10-25T00:30:00Z",
+      "rows": [
+        {"clock": "02:30"},
+        {"clock": "03:30"}
+      ],
+      "expect": [0]
     },
     {
       "name": "a time of day before half an hour from now",

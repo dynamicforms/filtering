@@ -185,6 +185,50 @@
       "error": null
     },
     {
+      "name": "seconds as a number with a zero fraction",
+      "fields": "length",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "length", "kind": "duration", "op": "lt", "value": -60.0}]}
+      },
+      "error": null
+    },
+    {
+      "name": "seconds as a negative zero",
+      "fields": "length",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "length", "kind": "duration", "op": "eq", "value": -0.0}]}
+      },
+      "error": null
+    },
+    {
+      "name": "seconds with an exponent",
+      "fields": "length",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "length", "kind": "duration", "op": "eq", "value": 1.8e3}]}
+      },
+      "error": null
+    },
+    {
+      "name": "invalid value: seconds with a fraction",
+      "fields": "length",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "length", "kind": "duration", "op": "eq", "value": 1.5}]}
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "1.5", "field": "Length"}
+      }
+    },
+    {
       "name": "invalid value: negative seconds beyond the safe integer",
       "fields": "length",
       "record": {

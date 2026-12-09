@@ -108,7 +108,7 @@ each returns `null` for a value it does not read. `ownProperty(row, field)` is t
 
 | Export | Meaning |
 | --- | --- |
-| `fold(text, locale)`, `stripMarks(text)`, `compareCodePoints(a, b)` | Case folding, removal of combining marks, code point order. |
+| `fold(text, locale)`, `unaccent(text)`, `foldMarks(text, locale)`, `compareCodePoints(a, b)` | Case folding, the rules of PostgreSQL `unaccent`, the diacritic fold, code point order. |
 | `foldCollation(locale)`, `localeCollation(locale)` | The `fold` and `locale` collations. |
 | `isWellFormedTag(tag)`, `canonicalTag(tag)`, `CLDR_VERSION` | BCP 47 tags; the CLDR release of the conventions table. |
 | `isKnownZone(zone)`, `runtimeZone()`, `zoneOffset(ms, zone)`, `wallClock(ms, zone)`, `wallClockToInstant(wall, zone)` | Time zones. |
@@ -148,7 +148,8 @@ Needs the optional peers `vue`, `vuetify`, `@dynamicforms/vuetify-inputs`, `@dyn
 | `DfFilterInput` | The search input component: `v-model` of the record, `v-model:text` of the text. |
 | `FilterInputApply` | `'enter' \| 'live'`: when the input applies its text. |
 | `fieldsHelpSection(fields, t: Translate, filtering: Filtering): HelpSection` | The help section that lists the fields with their aliases and kinds. |
-| `filterInputHelpHtml(fields, t: Translate, filtering: Filtering): string` | The input's help as HTML: syntax, fields, then the kind sections. |
+| `filterInputHelpHtml(fields, t: Translate, filtering: Filtering, headingLevel?: HelpHeadingLevel): string` | The input's help as HTML: syntax, fields, then the kind sections, each under an `<h3>` (or `headingLevel`) heading. |
+| `HelpHeadingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6`: the heading level of help sections. |
 
 See [Search input (Vuetify)](../plugins/vuetify.md).
 

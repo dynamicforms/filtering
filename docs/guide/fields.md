@@ -127,6 +127,7 @@ on [Databases](../plugins/database.md#differences-from-the-in-memory-executor).
   time in a DST gap is the first instant after the gap; one in an overlap is its first occurrence.
 - A `time` period never crosses midnight: the last minute of the day ends at 24:00.
 - A relative value (`{"relative": n}`, typed `+30min` or `-7d`) counts from the executor's `now`: in a `datetime`
-  condition it is the millisecond `now + n`, in a `date` condition the day of that moment in the record zone, in a
-  `time` condition its time of day in the record zone. A `time` condition on a field that also has `date` or
+  condition it is the millisecond `now + n`, in a `date` condition the day of the record zone's wall-clock time of
+  `now` plus `n` (a day of 24 hours, so `-1d` is the previous calendar day across a DST change), in a `time` condition
+  the time of day of the millisecond `now + n` in the record zone. A `time` condition on a field that also has `date` or
   `datetime` does not read a relative operand.

@@ -14,7 +14,7 @@ from .errors import error, FilteringError
 from .fields import FieldDefinition
 from .filtering import DEFAULT, Fields, Filtering
 from .kinds.base import Condition, KindContext
-from .kinds.duration import UNITS
+from .kinds.duration import UNITS, whole_seconds
 from .kinds.number import number_decimal
 from .kinds.relative import (
     epoch_ms,
@@ -333,7 +333,7 @@ def _duration_value(seconds: int, binding: PathBinding) -> Any:
 
 def _duration(name: str) -> Translator:
     def translate(condition: Condition, binding: PathBinding, context: TranslationContext) -> Any:
-        value = binding.db(_duration_value(condition["value"], binding))
+        value = binding.db(_duration_value(whole_seconds(condition["value"]), binding))  # type: ignore[arg-type]
         return context.backend.lookup(binding.path, name, value)
 
     return translate

@@ -70,14 +70,27 @@ class DatetimeKind(DateKind):
         return None if zone is None else row_instant(value, zone)
 
 
+RELATIVE_HELP = {"date": "day", "datetime": "moment"}
+
+
+def dates_kind(field: FieldDefinition) -> str | None:
+    """The field's first kind of dates, which reads a relative operand: as a day for `date`, as a moment for
+    `datetime`; None when the field has none and a relative operand is a time of day."""
+    return next((kind for kind in field.kinds if kind in RELATIVE_HELP), None)
+
+
 class TimeKind(PeriodKind):
     name = "time"
     needs_zone = True
-    help = ("clock", "ampm", "period", "relative")
+    help = ("clock", "ampm", "period")
+
+    def field_help(self, field: FieldDefinition) -> tuple[str, dict]:
+        """The help item stating what a relative operand means on `field`."""
+        meaning = RELATIVE_HELP.get(dates_kind(field) or "", "timeOfDay")
+        return f"filtering.help.kinds.time.fieldRelative.{meaning}", {"field": field.label}
 
     def read(self, text: str, field: FieldDefinition, context: KindContext) -> Any:
-        # On a field that also has a kind of dates, a relative operand names a moment, not a time of day.
-        dated = "date" in field.kinds or "datetime" in field.kinds
+        dated = dates_kind(field) is not None
         return (None if dated else read_relative(text, context.conventions.decimal)) or read_time(text)
 
     def is_value(self, value: Any, _field: FieldDefinition, _context: KindContext) -> bool:

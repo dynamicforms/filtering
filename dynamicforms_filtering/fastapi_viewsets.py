@@ -13,6 +13,7 @@ class TrackViewSet(CollectionViewSet[int, Track], ListMixin[Track, Params]):
 ```
 """
 
+import datetime as dt
 import json
 import sys
 
@@ -282,21 +283,25 @@ async def _apply(
     fields: tuple[FieldDefinition, ...],
     bindings: Mapping[str, Any] | None,
     filtering: Filtering,
+    now: dt.datetime,
     memory_options: dict[str, Any],
 ) -> ListRecords:
     backend = _queryset_kind(records)
     if backend == "adorm":
         from .adorm import filter_q as adorm_filter_q
 
-        return records.filter(await adorm_filter_q(record, fields, bindings, model=records.model, filtering=filtering))
+        q = await adorm_filter_q(record, fields, bindings, model=records.model, filtering=filtering, now=now)
+        return records.filter(q)
     if backend == "django":
         from asgiref.sync import sync_to_async
 
         from .django import filter_q as django_filter_q
 
-        q = await sync_to_async(django_filter_q)(record, fields, bindings, model=records.model, filtering=filtering)
+        q = await sync_to_async(django_filter_q)(
+            record, fields, bindings, model=records.model, filtering=filtering, now=now
+        )
         return records.filter(q)
-    return filter_rows(record, fields, await materialize(records), filtering=filtering, **memory_options)
+    return filter_rows(record, fields, await materialize(records), filtering=filtering, now=now, **memory_options)
 
 
 async def apply_filtering(
@@ -307,26 +312,33 @@ async def apply_filtering(
     *,
     value: Callable[[Any, FieldDefinition], Any] | None = None,
     collation: Any = "locale",
+    now: dt.datetime | None = None,
 ) -> ListRecords:
     """`records` narrowed by the records of `query.fltr` (FLT-PLG-021), through the backend of `records`: an adorm
     query set (`dynamicforms_filtering.adorm`), a Django query set (`dynamicforms_filtering.django`), otherwise the
-    in-memory executor with `value` and `collation`. `bindings` go to the database executors.
+    in-memory executor with `value` and `collation`. `bindings` go to the database executors. `now` (an aware
+    `datetime`, default the time of the call) is the moment relative values count from, one for every record of the
+    request.
 
     Marks the `filter` stage applied, unless the pipeline has its own filters (`query.extra_filters`, the cursor
     predicate): those are left to the default stage, so the override continues with `super().apply_filter`. Other
     fields of a model derived from `filtering_params` are the override's to apply. A `FilteringError` of an executor
-    is a `RequestValidationError` at the parameter the record came from."""
+    is a `RequestValidationError` at the parameter the record came from, except `collation_unavailable`: a server
+    without PyICU and the `locale` collation is a configuration error, raised as the `FilteringError` itself (500)."""
     params = query.fltr
     if params is not None and not isinstance(params, FilteringParams):
         raise TypeError(f"query.fltr is not a filtering_params model: {type(params).__name__}")
     if params is not None:
         filtering = type(params).filtering_instance
         definitions = filtering.fields(fields)
+        moment = dt.datetime.now(dt.UTC) if now is None else now
         memory_options = {"collation": collation, "value": value}
         for parameter, record in params.filter_records:
             try:
-                records = await _apply(record, records, definitions, bindings, filtering, memory_options)
+                records = await _apply(record, records, definitions, bindings, filtering, moment, memory_options)
             except FilteringError as failure:
+                if failure.error["code"] == "filtering.collation_unavailable":
+                    raise
                 raise RequestValidationError([_request_error(parameter, getattr(params, parameter), failure)]) from None
     if not query.extra_filters:
         query.mark_applied("filter")

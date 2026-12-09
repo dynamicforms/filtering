@@ -43,7 +43,10 @@ const isInt = (value: unknown): value is number => typeof value === 'number' && 
 const isString = (value: unknown): value is string => typeof value === 'string';
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/u;
 
-/** JSON pointers of the numbers with a fraction or an exponent outside `rows` and `value` of `number` conditions. */
+/**
+ * JSON pointers of the numbers with a fraction or an exponent outside `rows`, the `value` of `number` and `duration`
+ * conditions and the seconds of relative values.
+ */
 function fractions(value: Json, path = ''): string[] {
   const found: string[] = [];
   const stack: [Json, string][] = [[value, path]];
@@ -52,9 +55,11 @@ function fractions(value: Json, path = ''): string[] {
     if (item instanceof Fraction) found.push(pointer);
     else if (Array.isArray(item)) item.forEach((child, index) => stack.push([child, `${pointer}/${index}`]));
     else if (isObject(item)) {
-      const numberCondition = item.kind === 'number' && 'op' in item;
+      const numericValue = (item.kind === 'number' || item.kind === 'duration') && 'op' in item;
+      const relative = Object.keys(item).length === 1 && 'relative' in item;
       for (const [key, child] of Object.entries(item)) {
-        if (key !== 'rows' && !(numberCondition && key === 'value')) stack.push([child, `${pointer}/${key}`]);
+        if (key === 'rows' || (numericValue && key === 'value') || relative) continue;
+        stack.push([child, `${pointer}/${key}`]);
       }
     }
   }

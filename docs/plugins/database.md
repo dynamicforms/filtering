@@ -82,7 +82,7 @@ Conditions on a path binding are translated by a registry keyed by `(kind, op)`.
 | --- | --- |
 | `text` | `contains` → `icontains`, `eq` → `iexact`, both on the column and the operand without diacritics (unless `foldDiacritics: false`), comparisons → `gt`/`gte`/`lt`/`lte`, `regex` → a case-insensitive regex in the database's dialect, `empty` → `isnull` or `exact ""` |
 | `number` | comparisons with `Decimal` |
-| `date` | the period `[start, end)` as comparisons with dates; a relative value as the day of `now + n` in the record zone |
+| `date` | the period `[start, end)` as comparisons with dates; a relative value as the day of the record zone's wall-clock time of `now` plus `n` (a day of 24 hours) |
 | `datetime` | the period as comparisons with the instants of its first and following midnight in the record zone; a relative value as the millisecond `now + n` |
 | `time` | the period as comparisons with `datetime.time`, or on the wall-clock time of a date-time column with `source="datetime"`; a relative value as the time of day of `now + n` in the record zone |
 | `duration` | comparisons with `timedelta`, or with numbers in the binding's `unit` |
@@ -121,10 +121,16 @@ class Migration(migrations.Migration):
     operations = [UnaccentExtension()]
 ```
 
-`unaccent` follows its rules file, which also replaces letters that have no combining mark (`ł` → `l`, `ß` → `ss`), so
-a few results differ from the in-memory executor. An index on the column is not used for these conditions. On SQLite
-the Django executor registers a function that removes combining marks as the in-memory executor does; on other
-databases the condition raises `NotSupportedError`. A field with `foldDiacritics: false` needs neither.
+Every executor folds diacritics by the same rules: the default rules file of `unaccent`, shipped as
+`dynamicforms_filtering/data/unaccent.json` for PostgreSQL 17 (`npm run generate:unaccent` regenerates it for the
+release pinned in `scripts/generate-unaccent.mjs`). The rules replace letters with diacritics and letters without a
+combining mark (`ł` → `l`, `đ` → `d`, `ß` → `ss`, `æ` → `ae`), ligatures (`ﬁ` → `fi`) and some symbols (`“` → `"`,
+`©` → `(C)`); code points without a rule, such as Cyrillic `й` and the points of Hebrew, stay. The in-memory
+executors apply them to the NFC text, the database to the text as stored: a value stored decomposed (`и` + U+0306 for
+`й`) can fold differently, and so can a server of another PostgreSQL release, whose rules file differs (18 adds
+`ª` → `a`, `º` → `o`). An index on the column is not used for these conditions. On SQLite
+the Django executor registers a function with the shipped rules; on other databases the condition raises
+`NotSupportedError`. A field with `foldDiacritics: false` needs neither.
 
 A regular expression is translated into the database's dialect. The database may still refuse a pattern; the context
 manager `regex_errors()` of each module re-raises that refusal as `FilteringError` `filtering.invalid_regex`. On

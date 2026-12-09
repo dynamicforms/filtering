@@ -1,4 +1,3 @@
-import { helpSectionsHtml } from '../../describe';
 import type { Filtering } from '../../filtering';
 import { kindsOf } from '../../parse';
 import type { FieldDefinition, HelpSection, Translate } from '../../types';
@@ -27,8 +26,31 @@ export function fieldsHelpSection(fields: readonly FieldDefinition[], t: Transla
   return { heading: t('filtering.input.fields.heading'), items };
 }
 
-/** The help of the search input as HTML: the syntax section, the fields section, then the sections of the kinds. */
-export function filterInputHelpHtml(fields: readonly FieldDefinition[], t: Translate, filtering: Filtering): string {
+/** The heading levels of help HTML. */
+export type HelpHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/gu, (ch) => `&#${ch.charCodeAt(0)};`);
+}
+
+/**
+ * The help of the search input as HTML: the syntax section, the fields section, then the sections of the kinds. Each
+ * section is an `<h{headingLevel}>` heading and a `<ul>` of its items, every text HTML-escaped.
+ */
+export function filterInputHelpHtml(
+  fields: readonly FieldDefinition[],
+  t: Translate,
+  filtering: Filtering,
+  headingLevel: HelpHeadingLevel = 3,
+): string {
   const [syntax, ...kinds] = filtering.help(fields, t);
-  return helpSectionsHtml([syntax, fieldsHelpSection(fields, t, filtering), ...kinds]);
+  const tag = `h${headingLevel}`;
+  return [syntax, fieldsHelpSection(fields, t, filtering), ...kinds]
+    .map(
+      (section) =>
+        `<${tag}>${escapeHtml(section.heading)}</${tag}><ul>${section.items
+          .map((item) => `<li>${escapeHtml(item)}</li>`)
+          .join('')}</ul>`,
+    )
+    .join('');
 }

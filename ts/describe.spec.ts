@@ -248,6 +248,45 @@ describe('help', () => {
     ]);
   });
 
+  it('states per text field that keeps diacritics significant', () => {
+    const fields: FieldDefinition[] = [
+      { name: 'name', label: 'Name', kind: 'text' },
+      { name: 'code', label: 'Code', kind: 'text', options: { foldDiacritics: false } },
+    ];
+    expect(filtering.help(fields, en)[1]).toEqual({
+      heading: 'Text',
+      items: [
+        "Text is found anywhere inside the column's text. Letters with and without diacritics are the same letter: " +
+          'kovac finds Kovač, and kovač finds Kovac.',
+        'Comparisons and ranges on text follow alphabetical order: name:a..m.',
+        'Code: letters with diacritics are different letters: kovac does not find Kovač.',
+      ],
+    });
+    expect(filtering.help(fields, sl)[1].items[2]).toBe(
+      'Code: črke z diakritičnimi znaki so druge črke: kovac ne najde Kovač.',
+    );
+  });
+
+  it('states per time field what a relative operand means on it', () => {
+    const fields: FieldDefinition[] = [
+      { name: 'planned', label: 'Planned', kind: 'time' },
+      { name: 'arrival', label: 'Arrival', kind: ['time', 'datetime'] },
+      { name: 'day', label: 'Day', kind: ['date', 'datetime', 'time'] },
+    ];
+    expect(filtering.help(fields, echo)[2].items).toEqual([
+      'filtering.help.kinds.time.items.clock',
+      'filtering.help.kinds.time.items.ampm',
+      'filtering.help.kinds.time.items.period',
+      'filtering.help.kinds.time.fieldRelative.timeOfDay',
+      'filtering.help.kinds.time.fieldRelative.moment',
+      'filtering.help.kinds.time.fieldRelative.day',
+    ]);
+    expect(filtering.help(fields.slice(1, 2), en)[2].items.slice(3)).toEqual([
+      'Arrival: +30min, -1h: a moment counted from now, not a time of day: -10min..+1h finds the last 10 minutes ' +
+        'and the next hour.',
+    ]);
+  });
+
   it('renders HTML with every text escaped', () => {
     const t: Translate = (key) => (key.endsWith('heading') ? 'A & B' : `<i>"x'</i>`);
     const html = filtering.helpHtml([{ name: 'a', label: 'A', kind: 'choice', options: { choices: [] } }], t);

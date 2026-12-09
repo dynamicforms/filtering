@@ -187,6 +187,10 @@ seconds after (`n` > 0) or before (`n` < 0) the moment of filtering, `now`, whic
 executes the record (FLT-MCH-018). The record stores the offset, never the resolved moment, so a stored record stays
 relative.
 
+An **integer** in a `duration` value and in a relative value is a JSON number without a fraction, in any notation
+(`60`, `60.0`, `6e1`, `-0.0`); readers treat it as that integer (`-0.0` as `0`), Python as an `int`. Writers write
+integers without a fraction or an exponent.
+
 ---
 
 ## 3. Field definitions
@@ -223,7 +227,7 @@ Built-in options:
 | `choices` | `choice` | Array of `{"value": string, "label": string}`; required. Labels in the parse locale's language. |
 | `unit` | `duration` | Unit (`d`, `h`, `min`, `s`) of a bare number typed for this field (`walk:<30` = 30 min with `"unit": "min"`). Without it a bare number is not a duration. |
 | `valueUnit` | `duration` | Unit of numeric row values; default `s`. |
-| `foldDiacritics` | `text`, `choice` | `contains` and `eq` (and choice labels) ignore combining marks (FLT-MCH-006). Default `true`; `false` keeps diacritics significant. |
+| `foldDiacritics` | `text`, `choice` | `contains` and `eq` (and choice labels) ignore diacritics by the diacritic fold (FLT-MCH-006). Default `true`; `false` keeps diacritics significant. |
 
 ---
 
@@ -467,9 +471,14 @@ The library ships the table for every CLDR locale (FLT-LOC-001); the columns abo
   the order `text`, `number`, `date` (also for `datetime`), `time`, `duration`, `choice`, then extension kinds in
   registration order. Each section's heading is `<section>.heading` and its items are `<section>.items.<key>` in the
   order the kind declares, followed by the kind's field items: for each field of `fields` (in list order) whose kinds
-  include the kind, the item `fieldHelp(field)` / `field_help(field)` returns, translated with its params. `duration`
-  gives `filtering.help.kinds.duration.fieldUnit.<unit>` with param `field` (the field's label) for a field whose
-  `unit` option is `d`, `h`, `min` or `s`, and no item for any other field. `helpHtml(fields, t)` MUST render the
+  include the kind, the item `fieldHelp(field)` / `field_help(field)` returns, translated with its params. Each
+  built-in field item has the param `field` (the field's label). `text` gives
+  `filtering.help.kinds.text.fieldDiacritics` for a field whose `foldDiacritics` option is `false`, and no item for
+  any other field. `time` gives
+  `filtering.help.kinds.time.fieldRelative.<meaning>` for every field: `day` when the first of `date` and `datetime`
+  among the field's kinds is `date`, `moment` when it is `datetime`, `timeOfDay` when the field has neither.
+  `duration` gives `filtering.help.kinds.duration.fieldUnit.<unit>` for a field whose `unit` option is `d`, `h`,
+  `min` or `s`, and no item for any other field. `helpHtml(fields, t)` MUST render the
   same sections as `<p><strong>heading</strong></p>` followed by `<ul>` of `<li>` items, every text HTML-escaped
   (`&`, `<`, `>`, `"`, `'` as numeric references).
 - **FLT-DSC-010** In Python, `dynamicforms_filtering.i18n.translator(locale, messages=None)` (extra `[i18n]`) MUST
@@ -610,11 +619,12 @@ The library ships the table for every CLDR locale (FLT-LOC-001); the columns abo
 - **FLT-FLD-006** The TS export `@dynamicforms/filtering/vuetify` MUST provide the search input `DfFilterInput`
   (Vue 3, Vuetify 4) over `fields`, `locale` and `zone`. It MUST emit the record of its text when the text is applied
   (Enter; with `apply: 'live'` also after a debounce): `null` for an empty or blank text; for a text with a parse
-  error nothing while `keepRecordOnError` is true (the default), else `null`; and only a record that differs from the
-  applied one. The row under the input MUST show the error text (FLT-DSC-007) of a parse error, the hint for an empty
+  error nothing while `keepRecordOnError` is true (the default), else `null`. Enter MUST emit also a record equal to
+  the applied one; the debounce MUST emit only a record that differs from it. Enter on the help button MUST NOT apply
+  the text. The row under the input MUST show the error text (FLT-DSC-007) of a parse error, the hint for an empty
   text, else the description (FLT-DSC-001) of the parsed record. Its help MUST hold the sections of FLT-DSC-009 with,
-  after `filtering.help.syntax`, a section `filtering.input.fields` listing every field with its aliases and kinds.
-  Its own strings are `filtering.input.*` of the catalogue.
+  after `filtering.help.syntax`, a section `filtering.input.fields` listing every field with its aliases and kinds,
+  each section heading a heading element (`<h1>`…`<h6>`). Its own strings are `filtering.input.*` of the catalogue.
 
 ### 7.5 `FLT-FMT-` — the record format
 
@@ -677,9 +687,12 @@ executors as FLT-PLG-013 states.
   before the mapping, for a record locale whose language subtag is `tr` or `az`.
 - **FLT-MCH-006** `text`: `contains` holds when fold(operand) is a substring of fold(row value); `eq` when they are
   equal; `regex` when the pattern finds a match anywhere in the NFC row value, case-insensitively (FLT-OPR-006).
-  Both sides of `contains` and `eq` additionally lose every code point of general category `M*` after NFD
-  decomposition (`kovac` matches `Kovač`), unless the field's option `foldDiacritics` is `false`. `regex` always
-  sees the diacritics of the row value.
+  Unless the field's option `foldDiacritics` is `false`, both sides of `contains` and `eq` use the **diacritic
+  fold** instead: fold, then every code point replaced by the default rules of the PostgreSQL extension `unaccent`
+  (the shipped table `dynamicforms_filtering/data/unaccent.json`, generated from `contrib/unaccent/unaccent.rules` of
+  the pinned PostgreSQL release; a code point without a rule stays), then fold again (`kovac` matches `Kovač`,
+  `dorde` `Đorđe`, `strasse` `Straße`, `(c)` `©`; marks of other scripts, such as Hebrew points, stay). `regex`
+  always sees the diacritics of the row value.
 - **FLT-MCH-007** `text` `gt`, `gte`, `lt`, `lte` MUST compare the row value with the operand by the executor's
   collation (FLT-MCH-008); the range is inclusive at both ends.
 - **FLT-MCH-008** A collation is `fold` or `locale`. `fold` compares fold(a) and fold(b) code point by code point
@@ -715,9 +728,12 @@ executors as FLT-PLG-013 states.
   FLT-PLG-014), an instant in epoch milliseconds, once per predicate or `Q`. The instant `t` is `now + n × 1000`
   clamped to [0001-01-01T00:00:00.000Z, 9999-12-31T23:59:59.999Z]. The period of the value, compared by
   FLT-MCH-011: `datetime` `[t, t + 1 ms)`, with `s` = −∞ when `t` is the first instant and `e` = +∞ when `t` is the
-  last; `date` the day of `t`'s wall-clock time in the record zone, clamped to 0001-01-01 … 9999-12-31; `time`
-  `[w, w + 1 ms)` with `w` the time of day of `t`'s wall-clock time in the record zone, so a range of relative times
-  does not cross midnight (FLT-MCH-014).
+  last; `date` the day of `u`, the wall-clock time of `now` in the record zone plus `n × 1000` ms counted on the
+  wall clock (a day is always 86 400 s, so `-1d` is the previous calendar day and `-7d` the same weekday a week back
+  also across a DST change), `u` clamped to 0001-01-01T00:00 … 9999-12-31T23:59:59.999; `time` `[w, w + 1 ms)` with
+  `w` the time of day of `t`'s wall-clock time in the record zone, so a range of relative times does not cross
+  midnight (FLT-MCH-014) and an offset counts elapsed time across a DST change (`+1h` at 02:30 before the change to
+  winter time is 02:30).
 
 ### 7.8 `FLT-OPD-` — built-in operand kinds
 
@@ -734,9 +750,9 @@ executors as FLT-PLG-013 states.
   `"1000000000000000000000"`); an integer beyond 2⁵³ − 1 is exact in Python and rounded to a double in TS.
 - **FLT-OPD-005** Date periods MUST use the proleptic Gregorian calendar and years 0001–9999. Week `Wn.Y` is week n
   of ISO week-year Y (week 1 contains 4 January). Canonical forms zero-pad month, day and week to two digits.
-- **FLT-OPD-006** `duration` values MUST be whole seconds, negative or not, with a magnitude of at most 2⁵³ − 1; a text
-  whose value is not is not a duration. Unit names match ASCII letters in either case only, without Unicode case folding
-  (`ſ` is not `s`).
+- **FLT-OPD-006** `duration` values MUST be whole seconds (an integer of §2.3), negative or not, with a magnitude of
+  at most 2⁵³ − 1; a text whose value is not is not a duration. Unit names match ASCII letters in either case only,
+  without Unicode case folding (`ſ` is not `s`).
 - **FLT-OPD-007** `choice` codes are strings; an integer row value is compared as its decimal string.
 - **FLT-OPD-008** A relative operand MUST be `+` or `-` followed by one of the duration forms of §5.5 other than the
   bare number, read with the record locale's `L.decimal`; its value is `{"relative": n}` with `n` the duration's
@@ -843,11 +859,12 @@ executors as FLT-PLG-013 states.
   `unit`; `choice` `in` → `in`; `any` of nothing → `Q(pk__in=[])`; `all` of nothing → `Q()`.
 - **FLT-PLG-013** Database executors MUST keep FLT-MCH-001, -003, -004 and -016: `not` holds for rows whose field is
   null, and every condition on a multi-valued path is evaluated on its own (one subquery or `Exists` per condition),
-  never as several conditions on one related row. Case-insensitivity, diacritic folding and text order follow the
-  database (`icontains`, PostgreSQL `unaccent`, the column's collation), not FLT-MCH-005 to -008; vectors marked
-  `memoryOnly` (FLT-VEC-006) state where the result differs. Diacritic folding needs the PostgreSQL extension
-  `unaccent` in the database; the Django executor folds on SQLite with a function that removes the combining marks of
-  FLT-MCH-006 and raises `NotSupportedError` on any other database.
+  never as several conditions on one related row. Case-insensitivity and text order follow the database
+  (`icontains`, the column's collation), not FLT-MCH-005, -007 and -008; vectors marked `memoryOnly` (FLT-VEC-006)
+  state where the result differs. Diacritic folding uses the rules of FLT-MCH-006 on the stored text, without NFC:
+  PostgreSQL `UNACCENT` of the extension `unaccent` (the server's rules file; it equals the shipped table for the
+  pinned release), and on SQLite a function of the Django executor that applies the shipped table. The Django
+  executor raises `NotSupportedError` for diacritic folding on any other database.
 - **FLT-PLG-014** The adorm executor: `async def filter_q(record, fields, bindings=None, *, model, filtering=None,
   registry=None, now=None) -> adorm.Q`. The Django executor: `def filter_q(record, fields, bindings=None, *, model,
   filtering=None, registry=None, now=None) -> django.db.models.Q`. Both share one translation core. `now` is as in
@@ -863,9 +880,12 @@ executors as FLT-PLG-013 states.
   `text=True`, `q` (filter text), `locale` and `zone`. Validation errors MUST surface as `PydanticCustomError` of type
   `filtering.<code>` with the error's params, so the viewset answers 422 `validation_failed` with the code on the
   parameter. Every parameter has an OpenAPI description that names the fields, their kinds and operators.
-- **FLT-PLG-021** The fastapi-viewsets plugin MUST provide `apply_filtering(query, records, fields, bindings=None)` for
-  a viewset's `apply_filter` override: it applies the record through the backend of `records` (adorm query set,
-  Django query set, or list via the in-memory executor) and calls `query.mark_applied("filter")`.
+- **FLT-PLG-021** The fastapi-viewsets plugin MUST provide `apply_filtering(query, records, fields, bindings=None, *,
+  value=None, collation="locale", now=None)` for a viewset's `apply_filter` override: it applies the record through
+  the backend of `records` (adorm query set, Django query set, or list via the in-memory executor) and calls
+  `query.mark_applied("filter")`. `now` is as in FLT-PLG-002, its default the time `apply_filtering` is called, one
+  moment for every record of the request. A `FilteringError` of an executor is a 422 field error on the parameter the
+  record came from, except `collation_unavailable`, which propagates as a server error.
 - **FLT-PLG-022** The TS export `./fastapi-viewsets` MUST provide `filterParams(result)`: the `filter` query
   parameter of a parse result or record (`{}` for no record).
 
@@ -883,7 +903,7 @@ executors as FLT-PLG-013 states.
 - **FLT-TXT-006** The prefix is the text before the first unquoted `:` after position 0 of the term (after `!`). A
   colon at the term's start, and colons after the first, are part of the value (`:name`, `name:a:b`).
 - **FLT-TXT-007** An unquoted prefix MUST match every field whose folded label or folded alias contains the folded
-  prefix, where this fold also removes combining marks (NFD, category `M*`); a prefix entirely in quotes MUST match
+  prefix, where this fold is the diacritic fold (FLT-MCH-006); a prefix entirely in quotes MUST match
   only fields whose folded label or alias equals it. Fields with an empty label never match. A prefix that matches no
   field MUST be part of the value (`12:30`, `foo:` are plain operands), and the term is a term without a prefix.
 - **FLT-TXT-008** A prefix that matched a field followed by a value without alternatives (`name:`, `name:;;`,
@@ -939,7 +959,7 @@ executors as FLT-PLG-013 states.
   vectors directory against a `Filtering` instance, for an application's extension kinds, with an option `now` for
   the match cases without one.
 - **FLT-VEC-009** Each `name` MUST be unique within its file. A case MUST NOT contain a JSON float except in `rows`
-  and in the `value` of a `number` condition.
+  in the `value` of a `number` or `duration` condition and in `n` of a relative value `{"relative": n}`.
 - **FLT-VEC-010** The vectors MUST cover at least: decimal comma and point (`sl`, `de`, `en`); the date orders `DMY`
   (`sl`, `en-GB`), `MDY` (`en`), `YMD` (`ja`) with every date form and every separator; non-existent dates, leap years,
   week 53 and week 1 across a year boundary; every duration form, decimal durations, negative durations and the `unit`

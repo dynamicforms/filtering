@@ -101,6 +101,7 @@ describe('durationKind', () => {
   it('validates whole signed seconds', () => {
     expect(durationKind.validate(cond('eq', 1800), field, context)).toBeNull();
     expect(durationKind.validate(cond('eq', -1), field, context)).toBeNull();
+    expect(durationKind.validate(cond('eq', -0), field, context)).toBeNull();
     expect(durationKind.validate(cond('eq', 1.5), field, context)?.code).toBe('filtering.invalid_value');
     expect(durationKind.validate(cond('eq', -(2 ** 53)), field, context)?.code).toBe('filtering.invalid_value');
   });

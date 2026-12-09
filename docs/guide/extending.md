@@ -89,8 +89,9 @@ interface OperandKind<V = unknown> {
 - `describe` returns a catalogue key and parameters for the condition phrase, or `null` for the generic phrase
   `filtering.describe.op.<op>`.
 - `fieldHelp` returns a catalogue key and parameters for a help item about one field of the kind, or `null` for none.
-  `help(fields, t)` adds the item after the kind's `help` items, once per field in list order. `duration` uses it to
-  state the unit of a bare number.
+  `help(fields, t)` adds the item after the kind's `help` items, once per field in list order. The built-in kinds use
+  it for a `text` field that keeps diacritics significant, for what a relative operand means on a `time` field and for
+  the unit of a bare number of a `duration` field.
 
 The Python protocol `OperandKind` has the same members in snake_case; `describe` returns `(key, params)` or `None`.
 `help_section` and `field_help(field)` (returns `(key, params)` or `None`) are optional attributes outside the

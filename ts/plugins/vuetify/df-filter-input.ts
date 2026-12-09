@@ -15,7 +15,7 @@ import { stringifyRecord } from '../../record';
 import type { FieldDefinition, FilterRecord, ParseResult, Translate } from '../../types';
 import { translate } from '../translatable';
 
-import { filterInputHelpHtml } from './help';
+import { filterInputHelpHtml, type HelpHeadingLevel } from './help';
 
 /** When the input emits the record of its text: on Enter, or also while the user types, after `debounce`. */
 export type FilterInputApply = 'enter' | 'live';
@@ -77,6 +77,8 @@ export const DfFilterInput = defineComponent({
     density: { type: String as PropType<FieldDensity>, default: undefined },
     clearable: { type: Boolean, default: true },
     disabled: { type: Boolean, default: false },
+    /** The heading level of the help sections in the help dialog. */
+    helpHeadingLevel: { type: Number as PropType<HelpHeadingLevel>, default: 3 },
   },
   emits: {
     'update:modelValue': (_record: FilterRecord | null) => true,
@@ -102,8 +104,9 @@ export const DfFilterInput = defineComponent({
     const ownRecord = ref<FilterRecord | null>(null);
     const applied = computed(() => (props.modelValue === undefined ? ownRecord.value : props.modelValue));
 
-    function emitRecord(record: FilterRecord | null) {
-      if (recordKey(record) === recordKey(applied.value)) return;
+    /** Emits `record`; unless `always`, only a record that differs from the applied one. */
+    function emitRecord(record: FilterRecord | null, always = false) {
+      if (!always && recordKey(record) === recordKey(applied.value)) return;
       ownRecord.value = record;
       emit('update:modelValue', record);
     }
@@ -115,20 +118,21 @@ export const DfFilterInput = defineComponent({
       timer = undefined;
     }
 
-    function applyText() {
+    /** Applies the text; `always` (Enter) emits also an unchanged record, so relative operands refresh. */
+    function applyText(always = false) {
       cancelPending();
       const result = parsed.value;
       if (result.error) {
-        if (!props.keepRecordOnError) emitRecord(null);
+        if (!props.keepRecordOnError) emitRecord(null, always);
         return;
       }
-      emitRecord(result.record);
+      emitRecord(result.record, always);
     }
 
     watch(parsed, () => {
       if (props.apply !== 'live') return;
       cancelPending();
-      timer = setTimeout(applyText, props.debounce);
+      timer = setTimeout(() => applyText(), props.debounce);
     });
     onBeforeUnmount(cancelPending);
 
@@ -144,9 +148,10 @@ export const DfFilterInput = defineComponent({
     }
 
     function onKeydown(event: KeyboardEvent) {
-      if (event.key !== 'Enter' || event.isComposing) return;
+      // Enter on the help button bubbles here; it stays the button's.
+      if (event.key !== 'Enter' || event.isComposing || !(event.target instanceof HTMLInputElement)) return;
       event.preventDefault();
-      applyText();
+      applyText(true);
     }
 
     const errorMessage = computed(() => {
@@ -164,7 +169,7 @@ export const DfFilterInput = defineComponent({
     });
 
     function showHelp() {
-      const html = filterInputHelpHtml(props.fields, t, instance.value);
+      const html = filterInputHelpHtml(props.fields, t, instance.value, props.helpHeadingLevel);
       return modal.message(t('filtering.input.helpTitle'), new HtmlString(html));
     }
 

@@ -1,6 +1,17 @@
 {
   "cases": [
     {
+      "name": "seconds as a number with a zero fraction",
+      "fields": "length",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "length", "kind": "duration", "op": "lt", "value": -60.0}]}
+      },
+      "rows": [{"length": -61}, {"length": -60}, {"length": -59.5}],
+      "expect": [0]
+    },
+    {
       "name": "equality in seconds",
       "fields": "length",
       "text": "length:30min",

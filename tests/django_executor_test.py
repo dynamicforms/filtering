@@ -103,3 +103,28 @@ def test_contains_and_eq_fold_diacritics_on_sqlite(rows):  # noqa: ARG001 - the 
     assert select("!name:ána") == [1, 2, 3]
     assert select("name:%") == []
     assert select("tags:réd") == [0, 1]
+
+
+def test_sqlite_folds_diacritics_by_the_unaccent_rules(sqlite_tables):  # noqa: ARG001 - the tables
+    Row.objects.all().delete()
+    for position, name in enumerate(["Łódź", "Đorđe", "Straße", "שָׁלוֹם", "Æsop"]):
+        Row.objects.create(position=position, name=name)
+    assert select("name:lodz") == [0]
+    assert select("name:=dorde") == [1]
+    assert select("name:strasse") == [2]
+    assert select("name:שלום") == []
+    assert select("name:שָׁלוֹם") == [3]
+    assert select("name:aesop") == [4]
+
+
+def test_apply_filtering_passes_now_to_the_executor(rows):  # noqa: ARG001 - the rows
+    from fastapi_viewsets.list_query import ListQuery
+
+    from dynamicforms_filtering.fastapi_viewsets import apply_filtering, filtering_params
+
+    params = filtering_params(FIELDS, text=True).model_validate(
+        {"q": "departure:<+1h", "locale": "sl", "zone": "Europe/Ljubljana"}
+    )
+    now = dt.datetime(2026, 10, 21, 6, 0, tzinfo=UTC)
+    records = asyncio.run(apply_filtering(ListQuery(fltr=params), Row.objects.all(), FIELDS, BINDINGS, now=now))
+    assert list(records.order_by("position").values_list("position", flat=True)) == [0]

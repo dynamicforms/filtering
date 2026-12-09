@@ -1,4 +1,5 @@
 import asyncio
+import datetime as dt
 import importlib.util
 import json
 
@@ -13,6 +14,7 @@ from fastapi_viewsets.list_query import ListQuery
 from fastapi_viewsets.mixins import ListMixin
 from pydantic import BaseModel, Field
 
+from .errors import error, FilteringError
 from .fastapi_viewsets import apply_filtering, filtering_params, FilteringParams
 
 FIELDS = [
@@ -207,15 +209,67 @@ def test_apply_filtering_refuses_other_filter_models():
         run(apply_filtering(ListQuery(fltr=Other(title="x")), [], FIELDS))
 
 
-@pytest.mark.skipif(importlib.util.find_spec("icu") is not None, reason="PyICU installed")
-def test_executor_errors_are_request_validation_errors():
-    query = ListQuery(fltr=Params.model_validate({"q": "title:>blue", "locale": "en"}))
+def test_apply_filtering_counts_relative_values_from_now():
+    params = Params.model_validate({"q": "released:>=-30d", "zone": "UTC", "locale": "en"})
+    september_1959 = dt.datetime(1959, 9, 1, tzinfo=dt.UTC)
+    rows = run(apply_filtering(ListQuery(fltr=params), list(TRACKS.values()), FIELDS, now=september_1959))
+    assert [row.id for row in rows] == [1, 3]
+    rows = run(apply_filtering(ListQuery(fltr=params), list(TRACKS.values()), FIELDS))
+    assert rows == []
+
+
+def test_one_now_serves_every_record_of_the_request(monkeypatch):
+    from . import fastapi_viewsets
+
+    seen = []
+
+    def filter_rows(_record, _fields, rows, **options):
+        seen.append(options["now"])
+        return rows
+
+    monkeypatch.setattr(fastapi_viewsets, "filter_rows", filter_rows)
+    where = {"field": "year", "kind": "number", "op": "gt", "value": "1900"}
+    params = Params.model_validate({"filter": record(where), "q": "blue", "locale": "en"})
+    run(apply_filtering(ListQuery(fltr=params), [], FIELDS))
+    assert len(seen) == 2
+    assert seen[0] is seen[1]
+    assert seen[0].tzinfo is not None
+
+
+def _failing_executor(monkeypatch, code: str, **params):
+    from . import fastapi_viewsets
+
+    def filter_rows(*_args, **_options):
+        raise FilteringError(error(code, **params))
+
+    monkeypatch.setattr(fastapi_viewsets, "filter_rows", filter_rows)
+
+
+def test_executor_errors_are_request_validation_errors(monkeypatch):
+    _failing_executor(monkeypatch, "invalid_regex")
+    query = ListQuery(fltr=Params.model_validate({"q": "title:/x/", "locale": "en"}))
     with pytest.raises(RequestValidationError) as raised:
         run(apply_filtering(query, [], FIELDS))
     (found,) = raised.value.errors()
-    assert found["type"] == "filtering.collation_unavailable"
+    assert found["type"] == "filtering.invalid_regex"
     assert found["loc"] == ("query", "q")
-    assert found["ctx"] == {"collation": "locale"}
+
+
+def test_an_unavailable_collation_is_a_server_error(monkeypatch):
+    _failing_executor(monkeypatch, "collation_unavailable", collation="locale")
+    response = TestClient(client().app, raise_server_exceptions=False).get(
+        "/tracks", params={"q": "title:>blue", "locale": "en"}
+    )
+    assert response.status_code == 500
+    assert response.json()["detail_code"] == "fastapi-viewsets.unhandled_error"
+
+
+@pytest.mark.skipif(importlib.util.find_spec("icu") is not None, reason="PyICU installed")
+def test_the_locale_collation_without_pyicu_raises():
+    query = ListQuery(fltr=Params.model_validate({"q": "title:>blue", "locale": "en"}))
+    with pytest.raises(FilteringError) as raised:
+        run(apply_filtering(query, [], FIELDS))
+    assert raised.value.error == {"code": "filtering.collation_unavailable", "params": {"collation": "locale"}}
 
 
 def test_the_model_is_a_filtering_params_subclass():

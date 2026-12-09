@@ -36,19 +36,20 @@ FIELD_LISTS: dict[str, Any] = load(VECTORS / "fields.json")
 
 
 def fractions(value: Any, path: str = "") -> list[str]:
-    """JSON pointers of the numbers with a fraction or an exponent outside `rows` and the `value` of `number`
-    conditions."""
+    """JSON pointers of the numbers with a fraction or an exponent outside `rows`, the `value` of `number` and
+    `duration` conditions and the seconds of relative values."""
     found, stack = [], [(value, path)]
     while stack:
         item, pointer = stack.pop()
         if isinstance(item, Fraction):
             found.append(pointer)
         elif isinstance(item, dict):
-            number_condition = item.get("kind") == "number" and "op" in item
+            numeric_value = item.get("kind") in ("number", "duration") and "op" in item
+            relative = item.keys() == {"relative"}
             stack.extend(
                 (child, f"{pointer}/{key}")
                 for key, child in item.items()
-                if key != "rows" and not (number_condition and key == "value")
+                if key != "rows" and not (numeric_value and key == "value") and not relative
             )
         elif isinstance(item, list):
             stack.extend((child, f"{pointer}/{index}") for index, child in enumerate(item))

@@ -106,8 +106,6 @@ describe('DfFilterInput', () => {
     expect(emittedRecords(wrapper)).toEqual([recordOf('who:ana age:>30')]);
     expect(messages(wrapper)).toBe(description);
 
-    await pressEnter(wrapper);
-    expect(emittedRecords(wrapper)).toHaveLength(1);
     wrapper.unmount();
   });
 
@@ -205,6 +203,32 @@ describe('DfFilterInput', () => {
     wrapper.unmount();
   });
 
+  it('leaves Enter on the help button to the button', async () => {
+    const wrapper = mountInput({ text: 'ana' });
+    const button = wrapper.find('button.df-filter-input-help').element;
+    const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+
+    button.dispatchEvent(event);
+    await nextTick();
+    expect(event.defaultPrevented).toBe(false);
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+
+    const inputEvent = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    wrapper.find('input').element.dispatchEvent(inputEvent);
+    expect(inputEvent.defaultPrevented).toBe(true);
+    expect(emittedRecords(wrapper)).toEqual([recordOf('ana')]);
+    wrapper.unmount();
+  });
+
+  it('emits the record on every Enter, also when it is unchanged', async () => {
+    const wrapper = mountInput({ modelValue: recordOf('ana'), text: 'ana' });
+
+    await pressEnter(wrapper);
+    await pressEnter(wrapper);
+    expect(emittedRecords(wrapper)).toEqual([recordOf('ana'), recordOf('ana')]);
+    wrapper.unmount();
+  });
+
   it('opens the help with the syntax and the fields', async () => {
     const wrapper = mountInput();
 
@@ -213,8 +237,18 @@ describe('DfFilterInput', () => {
     const [title, body] = modalMessage.mock.calls[0] as unknown as [string, HtmlString];
     expect(title).toBe('Searching');
     expect(body).toBeInstanceOf(HtmlString);
-    expect(String(body)).toContain('<p><strong>Columns</strong></p>');
+    expect(String(body)).toContain('<h3>Columns</h3>');
     expect(String(body)).toContain('<li>Name (also who): Text</li>');
+    wrapper.unmount();
+  });
+
+  it('gives the help sections the heading level of helpHeadingLevel', async () => {
+    const wrapper = mountInput({ helpHeadingLevel: 2 });
+
+    await wrapper.find('button.df-filter-input-help').trigger('click');
+    const [, body] = modalMessage.mock.calls[0] as unknown as [string, HtmlString];
+    expect(String(body)).toContain('<h2>Columns</h2>');
+    expect(String(body)).not.toContain('<h3>');
     wrapper.unmount();
   });
 });

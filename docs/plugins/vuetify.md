@@ -53,6 +53,7 @@ const fields = computed((): FieldDefinition[] => [
 | `density` | vuetify-inputs `FieldDensity` | the `defaultDensity` setting | The field density; `inline` is `compact`. |
 | `clearable` | `boolean` | `true` | Shows the clear button. |
 | `disabled` | `boolean` | `false` | Disables the input and the help button. |
+| `helpHeadingLevel` | `1` … `6` | `3` | The heading level of the help sections in the help dialog. |
 
 The `defaultVariant` and `defaultDensity` settings are those the application installed `DynamicFormsInputs` with.
 
@@ -63,8 +64,10 @@ The `defaultVariant` and `defaultDensity` settings are those the application ins
 - Enter applies the text in both modes. The clear button empties the text and applies `null`.
 - An empty or blank text applies `null`.
 - A text with a parse error applies nothing while `keepRecordOnError` is `true`, and `null` otherwise.
-- The input emits only a record that differs from the applied one (`modelValue`, or the last record it emitted when
-  `modelValue` is not bound).
+- Enter emits the record also when it equals the applied one (`modelValue`, or the last record it emitted when
+  `modelValue` is not bound): the application runs the search again, e.g. to resolve relative operands such as
+  `arrival:<+30min` against the current time.
+- The `live` debounce and the clear button emit only a record that differs from the applied one.
 
 `update:text` carries every change of the text.
 
@@ -84,15 +87,18 @@ the syntax section, a section of the fields: each field's label, its aliases, th
 their help sections, or the kind's name for a kind without help), and, for a field with `search: false`, that it is
 searched only with the column name.
 
-`filterInputHelpHtml(fields, t, filtering)` returns the dialog's HTML and `fieldsHelpSection(fields, t, filtering)`
-the fields section, for an application that shows the help elsewhere.
+Each section is a heading (`<h3>`, or the level of `helpHeadingLevel`) followed by a list of its items.
+
+`filterInputHelpHtml(fields, t, filtering, headingLevel = 3)` returns the dialog's HTML and
+`fieldsHelpSection(fields, t, filtering)` the fields section, for an application that shows the help elsewhere.
 
 ## Accessibility and keyboard
 
 - The input is labelled by `label` and described by the message row (`aria-describedby`); it has
   `aria-invalid="true"` while the text has an error.
-- The help button is a button in the tab order, named `filtering.input.help`.
-- Enter applies the text; Enter while an input method composes text does not.
+- The help button is a button in the tab order, named `filtering.input.help`; Enter and Space on it open the help.
+- Enter in the input applies the text; Enter while an input method composes text does not.
+- The help sections are headings, so a screen reader navigates the help dialog by them.
 
 ## Strings
 

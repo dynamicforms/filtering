@@ -1,3 +1,5 @@
+import unaccentTable from '../dynamicforms_filtering/data/unaccent.json';
+
 import type { Collation } from './types';
 
 /** Code points of the Unicode `White_Space` property (§4.1). */
@@ -42,9 +44,23 @@ export function fold(text: string, locale: string): string {
   return result.toLowerCase();
 }
 
-/** `text` in NFD without code points of general category `M*`. */
-export function stripMarks(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '');
+const UNACCENT_RULES: Readonly<Record<string, string>> = unaccentTable.rules;
+
+/**
+ * `text` with every code point replaced by the default rules of the PostgreSQL extension `unaccent`
+ * (`data/unaccent.json`); code points without a rule stay.
+ */
+export function unaccent(text: string): string {
+  // Every rule replaces a non-ASCII code point.
+  if (!/[^\0-\x7f]/u.test(text)) return text;
+  let result = '';
+  for (const ch of text) result += Object.hasOwn(UNACCENT_RULES, ch) ? UNACCENT_RULES[ch] : ch;
+  return result;
+}
+
+/** The diacritic fold (FLT-MCH-006): `fold`, `unaccent`, then `fold` of the replacements. */
+export function foldMarks(text: string, locale: string): string {
+  return fold(unaccent(fold(text, locale)), locale);
 }
 
 /** Compares two strings code point by code point. */

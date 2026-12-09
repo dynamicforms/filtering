@@ -60,7 +60,7 @@ export { canonicalRecord, countConditions, nodeDepth, stringifyRecord } from './
 export { compileRegex, isPortableRegex, translateRegex } from './regex';
 export { readDays, readDurationSeconds, readInstant, readTimeOfDay } from './row-values';
 export type * from './types';
-export { compareCodePoints, fold, foldCollation, localeCollation, stripMarks } from './unicode';
+export { compareCodePoints, fold, foldCollation, foldMarks, localeCollation, unaccent } from './unicode';
 export { isKnownZone, runtimeZone, wallClock, wallClockToInstant, zoneOffset } from './zone';
 
 /** The instance with the built-in kinds that the module-level functions use (FLT-EXT-001). */

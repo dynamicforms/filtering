@@ -56,7 +56,7 @@ from .database import (
 )
 from .errors import error, FilteringError
 from .filtering import Fields, Filtering
-from .fold import strip_marks
+from .fold import unaccent
 from .regex import translate
 
 INVALID_REGULAR_EXPRESSION = "2201B"
@@ -97,12 +97,12 @@ SQLITE_UNACCENT = "FILTERING_UNACCENT"
 
 
 def _sqlite_unaccent(text: Any) -> Any:
-    return strip_marks(text) if isinstance(text, str) else text
+    return unaccent(text) if isinstance(text, str) else text
 
 
 class Unaccent(Func):
-    """A text without diacritics: PostgreSQL `UNACCENT` (extension `unaccent`); on SQLite a function that removes the
-    combining marks of FLT-MCH-006. Raises `NotSupportedError` on other databases."""
+    """A text without diacritics: PostgreSQL `UNACCENT` (extension `unaccent`); on SQLite a function with the same
+    rules (`fold.unaccent`). Raises `NotSupportedError` on other databases."""
 
     function = "UNACCENT"
     output_field = TextField()

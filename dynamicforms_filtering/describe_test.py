@@ -163,6 +163,45 @@ def test_help_states_the_unit_of_a_bare_number_per_duration_field():
     ]
 
 
+def test_help_states_per_text_field_that_keeps_diacritics_significant():
+    fields = [
+        {"name": "name", "label": "Name", "kind": "text"},
+        {"name": "code", "label": "Code", "kind": "text", "options": {"foldDiacritics": False}},
+    ]
+    assert FILTERING.help(fields, simple_translator("en"))[1] == {
+        "heading": "Text",
+        "items": [
+            "Text is found anywhere inside the column's text. Letters with and without diacritics are the same letter: "
+            "kovac finds Kovač, and kovač finds Kovac.",
+            "Comparisons and ranges on text follow alphabetical order: name:a..m.",
+            "Code: letters with diacritics are different letters: kovac does not find Kovač.",
+        ],
+    }
+    assert FILTERING.help(fields, simple_translator("sl"))[1]["items"][2] == (
+        "Code: črke z diakritičnimi znaki so druge črke: kovac ne najde Kovač."
+    )
+
+
+def test_help_states_per_time_field_what_a_relative_operand_means():
+    fields = [
+        {"name": "planned", "label": "Planned", "kind": "time"},
+        {"name": "arrival", "label": "Arrival", "kind": ["time", "datetime"]},
+        {"name": "day", "label": "Day", "kind": ["date", "datetime", "time"]},
+    ]
+    assert FILTERING.help(fields, lambda key, _params=None: key)[2]["items"] == [
+        "filtering.help.kinds.time.items.clock",
+        "filtering.help.kinds.time.items.ampm",
+        "filtering.help.kinds.time.items.period",
+        "filtering.help.kinds.time.fieldRelative.timeOfDay",
+        "filtering.help.kinds.time.fieldRelative.moment",
+        "filtering.help.kinds.time.fieldRelative.day",
+    ]
+    assert FILTERING.help(fields[1:2], simple_translator("en"))[2]["items"][3:] == [
+        "Arrival: +30min, -1h: a moment counted from now, not a time of day: -10min..+1h finds the last 10 minutes "
+        "and the next hour.",
+    ]
+
+
 def test_help_html_escapes_every_text():
     html = FILTERING.help_html(FIELDS[:1], lambda key, _params=None: f"<{key}> & \"'")
     assert html.startswith("<p><strong>&#60;filtering.help.syntax.heading&#62; &#38; &#34;&#39;</strong></p><ul><li>")

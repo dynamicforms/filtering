@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   field's unit); the value is signed seconds, formatted and described with its sign.
 - Relative operands of dates, date-times and times of day (`departure:<+30min`, `date:>-7d`): the record stores the
   offset (`{"relative": seconds}`), every executor resolves it with its `now` option, described as “30min from now” /
-  “7d ago”.
+  “7d ago”. A relative date moves the record zone's wall clock, so `-1d` is yesterday also across a DST change.
 - Descriptions of records, error texts and help for a field list (also as HTML), from a vue-i18n message catalogue in
   English and Slovenian; a Python translator on vue-i18n-python (extra `i18n`).
 - `@dynamicforms/filtering/translatable`: `translateStrings(t, namespace?)` and `translate`, the catalogue through
@@ -35,12 +35,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `period_kind`), own syntax operators, locale conventions and limits.
 - In-memory executor in TypeScript (`@dynamicforms/filtering/memory`) and Python (`dynamicforms_filtering.memory`),
   with the `locale` collation by default (in Python with the extra `icu`) and the `fold` collation; `contains` and
-  `eq` ignore diacritics by default, unless a field sets `foldDiacritics: false`.
+  `eq` ignore diacritics by default, unless a field sets `foldDiacritics: false`. Diacritics fold by the default
+  rules of PostgreSQL `unaccent` (`đ` → `d`, `ß` → `ss`), shipped as a table, in every executor.
 - Django ORM and adorm executors (extras `django`, `adorm`): records as `Q` objects through path bindings, binding
   objects with `prepare`, and a registry of translators by kind and operator; diacritics folded by default, on
-  PostgreSQL with `unaccent`.
+  PostgreSQL with `unaccent`, on SQLite (Django) with a function over the shipped table.
 - fastapi-viewsets plugin (extra `fastapi-viewsets`): `filter`, `q`, `locale` and `zone` query parameters with OpenAPI
-  descriptions and 422 field errors, and `apply_filtering` for adorm and Django query sets and in-memory lists.
+  descriptions and 422 field errors, and `apply_filtering` for adorm and Django query sets and in-memory lists, with
+  an injectable `now`.
 - vue-grid plugin (`@dynamicforms/filtering/vue-grid`): field lists labelled by vue-grid columns.
 - Shared test vectors and a runner for them in both packages (`@dynamicforms/filtering/vectors`,
   `dynamicforms_filtering.vectors`).

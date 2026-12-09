@@ -80,14 +80,16 @@ lists an unknown syntax operator, an invalid or repeated operator, or an invalid
 `dynamicforms_filtering.kinds` also exports `condition(field, kind, op, value=...)` (a condition in record key order),
 `FoldCollation` and the built-in kind classes `TextKind`, `NumberKind`, `DateKind`, `DatetimeKind`, `TimeKind`,
 `DurationKind`, `ChoiceKind`. `dynamicforms_filtering.kinds.duration.read_duration(text, decimal, unit=None)` and
-`format_duration(seconds)` read and write durations in signed seconds; `dynamicforms_filtering.kinds.relative` reads,
-writes and checks relative values (`read_relative(text, decimal)`, `format_relative(value)`, `is_relative(value)`);
+`format_duration(seconds)` read and write durations in signed seconds, `whole_seconds(value)` reads a `duration` value
+(`-60.0` → `-60`); `dynamicforms_filtering.kinds.relative` reads, writes and checks relative values
+(`read_relative(text, decimal)`, `format_relative(value)`, `is_relative(value)`, `relative_seconds(value)`);
 `dynamicforms_filtering.periods` reads and writes dates and times (`read_date`, `format_date`, `date_bounds`,
 `read_time`, `format_time`, `time_bounds`) and row values (`row_date`, `row_instant`, `row_time_of_day`).
 `dynamicforms_filtering.kinds.number` has `is_number_value(value)` (a canonical decimal or a finite JSON number),
 `decimal_text(value)` (its canonical decimal) and `number_decimal(value)` (as a `Decimal`);
 `dynamicforms_filtering.kinds.text.folds_diacritics(field)` says whether `contains` and `eq` on a field ignore
-diacritics.
+diacritics; `dynamicforms_filtering.fold` has `unaccent(text)` (the rules of PostgreSQL `unaccent`) and
+`fold_marks(text, locale)` (the diacritic fold).
 
 ## `dynamicforms_filtering.memory`
 
@@ -133,7 +135,7 @@ See [Databases](../plugins/database.md).
 | --- | --- |
 | `filtering_params(fields, *, text=False, filtering=None, name="FilteringParams") -> type[FilteringParams]` | The filter model of a viewset. |
 | `FilteringParams` | Base of those models; `filter_records` is the validated records as `(parameter, record)` pairs. |
-| `async apply_filtering(query, records, fields, bindings=None, *, value=None, collation="locale")` | `records` narrowed by the records of `query.fltr`. |
+| `async apply_filtering(query, records, fields, bindings=None, *, value=None, collation="locale", now=None)` | `records` narrowed by the records of `query.fltr`; relative values count from `now`. |
 | `record_description(fields, filtering=None)`, `text_description(fields, filtering=None)` | The OpenAPI descriptions of `filter` and `q`. |
 
 See [fastapi-viewsets](../plugins/fastapi-viewsets.md).

@@ -17,7 +17,7 @@ const LAST_DAY = daysFromCivil(9999, 12, 31);
 const FIRST_MS = FIRST_DAY * DAY_MS;
 const LAST_MS = (LAST_DAY + 1) * DAY_MS - 1;
 
-/** Whether `value` is a relative value: `{"relative": n}` with a safe integer `n`. */
+/** Whether `value` is a relative value: `{"relative": n}` with an integral number `n`, |n| ≤ 2⁵³ − 1. */
 export function isRelative(value: unknown): value is RelativeValue {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const keys = Object.keys(value);
@@ -48,9 +48,20 @@ export function nowOf(context: MatchContext): number {
   return context.now ?? Date.now();
 }
 
+const clamp = (ms: number) => Math.min(Math.max(ms, FIRST_MS), LAST_MS);
+
 /** The instant `now + value`, clamped to 0001-01-01T00:00Z … 9999-12-31T23:59:59.999Z. */
 export function relativeInstant(value: RelativeValue, now: number): number {
-  return Math.min(Math.max(now + value.relative * 1000, FIRST_MS), LAST_MS);
+  return clamp(now + value.relative * 1000);
+}
+
+/**
+ * The wall-clock time of `now` in `zone` plus `value`, in wall-clock milliseconds, clamped to 0001-01-01T00:00 …
+ * 9999-12-31T23:59:59.999. A day of wall-clock time is always 86 400 s, so `-1d` is the previous calendar day also
+ * across a DST change.
+ */
+export function relativeWall(value: RelativeValue, now: number, zone: string): number {
+  return clamp(wallClock(now, zone) + value.relative * 1000);
 }
 
 /**
@@ -62,11 +73,10 @@ export function relativeInstantBounds(value: RelativeValue, now: number): readon
   return [instant <= FIRST_MS ? -Infinity : instant, instant >= LAST_MS ? Infinity : instant + 1];
 }
 
-/** `[start, end)` in days since 1970-01-01 of a relative `date` value: the day of `now + value` in `zone`. */
+/** `[start, end)` in days since 1970-01-01 of a relative `date` value: the day of `relativeWall`. */
 export function relativeDayBounds(value: RelativeValue, now: number, zone: string): readonly [number, number] {
-  const day = Math.floor(wallClock(relativeInstant(value, now), zone) / DAY_MS);
-  const clamped = Math.min(Math.max(day, FIRST_DAY), LAST_DAY);
-  return [clamped, clamped + 1];
+  const day = Math.floor(relativeWall(value, now, zone) / DAY_MS);
+  return [day, day + 1];
 }
 
 /** `[start, end)` in milliseconds since midnight of a relative `time` value: the time of day of `now + value`. */

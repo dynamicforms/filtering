@@ -20,8 +20,8 @@ normative schema of the files.
 Every file is UTF-8 JSON without comments. `fields.json` is an object `{"<name>": [FieldDefinition, …]}` with field
 definitions in the JSON form of SPEC §3 (`aliases`, `search` and `options` are present only when they differ from the
 default). Every other file is an object `{"cases": [case, …]}`. Each case has a `name`, unique within its file
-(FLT-VEC-009). No value in a case is a JSON number with a fraction or an exponent, except inside `rows` and as the
-`value` of a `number` condition.
+(FLT-VEC-009). No value in a case is a JSON number with a fraction or an exponent, except inside `rows`, as the
+`value` of a `number` or `duration` condition and as `n` of a relative value `{"relative": n}`.
 
 Common keys:
 

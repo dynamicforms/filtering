@@ -12,18 +12,18 @@ from .base import Alternative, BaseKind, compare, Condition, condition, invalid_
 
 
 def folds_diacritics(field: FieldDefinition | None) -> bool:
-    """Whether `contains` and `eq` on `field` ignore combining marks (FLT-MCH-006): unless its option
+    """Whether `contains` and `eq` on `field` ignore diacritics (FLT-MCH-006): unless its option
     `foldDiacritics` is false."""
     return field is None or field.options.get("foldDiacritics") is not False
 
 
 def fold_text(text: str, locale: str, diacritics: bool) -> str:
-    """`fold`, and without combining marks when `diacritics` is True."""
+    """`fold`, or the diacritic fold `fold_marks` when `diacritics` is True."""
     return fold_marks(text, locale) if diacritics else fold(text, locale)
 
 
 def text_matches(op: str, operand: str, text: str, locale: str, diacritics: bool, collation: Any) -> bool:
-    """Whether `text` satisfies `op operand` with the semantics of the `text` kind; `diacritics` folds combining
+    """Whether `text` satisfies `op operand` with the semantics of the `text` kind; `diacritics` folds diacritics
     marks in `contains` and `eq`."""
     if op == "contains":
         return fold_text(operand, locale, diacritics) in fold_text(text, locale, diacritics)
@@ -40,6 +40,12 @@ class TextKind(BaseKind):
     operators = ("contains", "eq", "gt", "gte", "lt", "lte", "regex", "empty")
     help = ("contains", "order")
     plain_op = "contains"
+
+    def field_help(self, field: FieldDefinition) -> tuple[str, dict] | None:
+        """The help item stating that `field` keeps diacritics significant; None when it folds them."""
+        if folds_diacritics(field):
+            return None
+        return "filtering.help.kinds.text.fieldDiacritics", {"field": field.label}
 
     def read(self, text: str, _field: FieldDefinition, _context: KindContext) -> Any:
         return text

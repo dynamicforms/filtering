@@ -82,9 +82,10 @@
         "text": {
           "heading": "Text",
           "items": {
-            "contains": "Text is found anywhere inside the column's text. Letters with diacritics are different letters: kovac does not find Kovač.",
+            "contains": "Text is found anywhere inside the column's text. Letters with and without diacritics are the same letter: kovac finds Kovač, and kovač finds Kovac.",
             "order": "Comparisons and ranges on text follow alphabetical order: name:a..m."
-          }
+          },
+          "fieldDiacritics": "{field}: letters with diacritics are different letters: kovac does not find Kovač."
         },
         "number": {
           "heading": "Numbers",
@@ -111,8 +112,12 @@
           "items": {
             "clock": "9:00, 14:30 or 14:30:15: a time of day on the 24-hour clock.",
             "ampm": "9am, 2:30pm: a time of day on the 12-hour clock; 12am is midnight and 12pm noon.",
-            "period": "A time stands for its whole minute, or second when it has seconds: <=9:00 also finds 9:00:59.",
-            "relative": "+30min, -1h: the time of day counted from now, when the filter runs: <+30min finds times before the time 30 minutes from now. A range of times does not cross midnight."
+            "period": "A time stands for its whole minute, or second when it has seconds: <=9:00 also finds 9:00:59."
+          },
+          "fieldRelative": {
+            "timeOfDay": "{field}: +30min, -1h: the time of day counted from now, when the filter runs: <+30min finds times before the time 30 minutes from now. A range of times does not cross midnight.",
+            "moment": "{field}: +30min, -1h: a moment counted from now, not a time of day: -10min..+1h finds the last 10 minutes and the next hour.",
+            "day": "{field}: +30min, -7d: the whole day of the moment counted from now, not a time of day: -7d finds the day 7 days ago."
           }
         },
         "duration": {

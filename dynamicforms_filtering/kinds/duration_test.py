@@ -5,7 +5,7 @@ from decimal import Decimal
 import pytest
 
 from ..filtering import DEFAULT
-from .duration import format_duration, read_duration, row_seconds
+from .duration import format_duration, read_duration, row_seconds, whole_seconds
 
 
 @pytest.mark.parametrize(
@@ -85,3 +85,14 @@ def test_row_seconds():
     assert row_seconds("P") is None
     assert row_seconds(True) is None
     assert row_seconds(float("inf")) is None
+
+
+@pytest.mark.parametrize(("value", "seconds"), [(60, 60), (-60.0, -60), (-0.0, 0), (1e3, 1000), (2**53 - 1, 2**53 - 1)])
+def test_whole_seconds_are_ints(value, seconds):
+    assert whole_seconds(value) == seconds
+    assert type(whole_seconds(value)) is int
+
+
+@pytest.mark.parametrize("value", [1.5, 2**53, 2.0**53, float("inf"), float("nan"), True, "60", None, Decimal(60)])
+def test_whole_seconds_refuses_other_values(value):
+    assert whole_seconds(value) is None

@@ -25,6 +25,16 @@ def _whole(seconds: Fraction) -> int | None:
     return int(seconds) if seconds.denominator == 1 and seconds >= 0 else None
 
 
+def whole_seconds(value: Any) -> int | None:
+    """`value` as an int when it is a whole number of seconds with a magnitude of at most 2⁵³ − 1: an int, or a float
+    without a fraction (a JSON number such as `-60.0` or `1e3`); else None."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if isinstance(value, float) and not value.is_integer():
+        return None
+    return int(value) if abs(value) <= MAX_SAFE_INTEGER else None
+
+
 def read_duration(text: str, decimal: str, unit: str | None = None) -> int | None:
     """Signed seconds of the duration `text` (§5.5), with an optional leading `-`; `unit` is the unit of a bare
     number. None when it is not a duration or its seconds exceed `MAX_SAFE_INTEGER`."""
@@ -114,10 +124,13 @@ class DurationKind(ScalarKind):
         return read_duration(text, context.conventions.decimal, field.options.get("unit"))
 
     def is_value(self, value: Any, _field: FieldDefinition, _context: KindContext) -> bool:
-        return isinstance(value, int) and not isinstance(value, bool) and abs(value) <= MAX_SAFE_INTEGER
+        return whole_seconds(value) is not None
+
+    def key(self, value: Any, _context: KindContext) -> Any:
+        return whole_seconds(value)
 
     def format(self, value: Any, _context: KindContext) -> str:
-        return format_duration(value)
+        return format_duration(whole_seconds(value))  # type: ignore[arg-type]
 
     def row(self, value: Any, context: MatchContext) -> Any:
         unit = context.field.options.get("valueUnit", "s") if context.field else "s"

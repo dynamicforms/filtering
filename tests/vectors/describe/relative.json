@@ -49,6 +49,53 @@
       "expect": "Clock ≥ now"
     },
     {
+      "name": "en a negative zero is now",
+      "fields": "clock",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "clock", "kind": "time", "op": "gte", "value": {"relative": -0.0}}
+          ]
+        }
+      },
+      "expect": "Clock ≥ now"
+    },
+    {
+      "name": "en a moment back as a number with a zero fraction",
+      "fields": "at",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "at", "kind": "datetime", "op": "gt", "value": {"relative": -5.4e3}}
+          ]
+        }
+      },
+      "expect": "At > 1h30min ago"
+    },
+    {
+      "name": "en a duration as a number with a zero fraction",
+      "fields": "length",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {"field": "length", "kind": "duration", "op": "lt", "value": -60.0}
+          ]
+        }
+      },
+      "expect": "Length < -1min"
+    },
+    {
       "name": "en a range around now",
       "fields": "at",
       "locale": "en",

@@ -1,6 +1,10 @@
-"""Character classes of the text syntax (§4.1) and the case fold (FLT-MCH-005)."""
+"""Character classes of the text syntax (§4.1), the case fold (FLT-MCH-005) and the diacritic fold (FLT-MCH-006)."""
 
+import json
 import unicodedata
+
+from functools import cache
+from importlib.resources import files
 
 WHITESPACE = frozenset("\t\n\v\f\r \x85\xa0                　")
 DIGITS = frozenset("0123456789")
@@ -19,11 +23,18 @@ def fold(text: str, locale: str) -> str:
     return text.lower()
 
 
-def strip_marks(text: str) -> str:
-    """`text` in NFD without the code points of general category `M*`."""
-    return "".join(ch for ch in unicodedata.normalize("NFD", text) if not unicodedata.category(ch).startswith("M"))
+@cache
+def _unaccent_table() -> dict[int, str]:
+    data = json.loads((files(__package__) / "data" / "unaccent.json").read_text(encoding="utf-8"))
+    return {ord(source): target for source, target in data["rules"].items()}
+
+
+def unaccent(text: str) -> str:
+    """`text` with every code point replaced by the default rules of the PostgreSQL extension `unaccent`
+    (`data/unaccent.json`); code points without a rule stay."""
+    return text.translate(_unaccent_table())
 
 
 def fold_marks(text: str, locale: str) -> str:
-    """`fold` followed by `strip_marks`."""
-    return strip_marks(fold(text, locale))
+    """The diacritic fold (FLT-MCH-006): `fold`, `unaccent`, then `fold` of the replacements."""
+    return fold(unaccent(fold(text, locale)), locale)

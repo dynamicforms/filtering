@@ -8,7 +8,7 @@ from .fields import FieldDefinition
 from .kinds.base import KindContext, Node
 from .kinds.choice import choice_list
 from .kinds.duration import format_duration
-from .kinds.relative import is_relative, RELATIVE_KINDS
+from .kinds.relative import is_relative, RELATIVE_KINDS, relative_seconds
 
 if TYPE_CHECKING:
     from .filtering import Filtering
@@ -72,7 +72,7 @@ class _Describer:
     def format_value(self, condition: Node, value: Any) -> str:
         """`value` as its kind formats it (FLT-DSC-006); a relative value as words (FLT-DSC-011)."""
         if condition["kind"] in RELATIVE_KINDS and is_relative(value):
-            seconds = value["relative"]
+            seconds = relative_seconds(value)
             if seconds == 0:
                 return _t(self.t, f"{KEY}.relative.now")
             direction = "future" if seconds > 0 else "past"

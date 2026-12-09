@@ -43,14 +43,17 @@ const isString = (value: unknown): value is string => typeof value === 'string';
 
 /** JSON pointers of the numbers with a fraction or an exponent outside `rows`. */
 function fractions(value: Json, path = ''): string[] {
-  if (value instanceof Fraction) return [path];
-  if (Array.isArray(value)) return value.flatMap((item, index) => fractions(item, `${path}/${index}`));
-  if (isObject(value)) {
-    return Object.entries(value)
-      .filter(([key]) => key !== 'rows')
-      .flatMap(([key, item]) => fractions(item, `${path}/${key}`));
+  const found: string[] = [];
+  const stack: [Json, string][] = [[value, path]];
+  while (stack.length > 0) {
+    const [item, pointer] = stack.pop()!;
+    if (item instanceof Fraction) found.push(pointer);
+    else if (Array.isArray(item)) item.forEach((child, index) => stack.push([child, `${pointer}/${index}`]));
+    else if (isObject(item)) {
+      for (const [key, child] of Object.entries(item)) if (key !== 'rows') stack.push([child, `${pointer}/${key}`]);
+    }
   }
-  return [];
+  return found.sort();
 }
 
 const FIELD_LISTS = load(join(VECTORS, 'fields.json'));
@@ -121,7 +124,15 @@ function checkTerm(term: Json, where: string): void {
   ensure(!Object.hasOwn(object, 'negated') || object.negated === true, `${where}: negated`);
 }
 
-function checkNode(node: Json, where: string): void {
+function checkNode(root: Json, rootWhere: string): void {
+  const stack: [Json, string][] = [[root, rootWhere]];
+  while (stack.length > 0) {
+    const [node, where] = stack.pop()!;
+    checkOneNode(node, where, (child, childWhere) => stack.push([child, childWhere]));
+  }
+}
+
+function checkOneNode(node: Json, where: string, visit: (child: Json, where: string) => void): void {
   ensure(isObject(node), where);
   const object = node as JsonObject;
   if (Object.hasOwn(object, 'field')) {
@@ -132,13 +143,13 @@ function checkNode(node: Json, where: string): void {
   }
   if (Object.hasOwn(object, 'not')) {
     checkKeys(object, ['not'], [], where);
-    checkNode(object.not, `${where}/not`);
+    visit(object.not, `${where}/not`);
     return;
   }
   const group = Object.hasOwn(object, 'all') ? 'all' : 'any';
   checkKeys(object, [group], ['term'], where);
   ensure(Array.isArray(object[group]), `${where}/${group}`);
-  (object[group] as Json[]).forEach((child, index) => checkNode(child, `${where}/${group}/${index}`));
+  (object[group] as Json[]).forEach((child, index) => visit(child, `${where}/${group}/${index}`));
   if (Object.hasOwn(object, 'term')) checkTerm(object.term, `${where}/term`);
 }
 

@@ -21,7 +21,38 @@ export function rangeNode(field: string, kind: string, from: unknown, to: unknow
 
 /** A value as the `value` parameter of an error: strings as they are, other values as JSON. */
 export function displayValue(value: unknown): string {
-  return typeof value === 'string' ? value : (JSON.stringify(value) ?? String(value));
+  return typeof value === 'string' ? value : stringify(value);
+}
+
+/** `JSON.stringify` without recursion, so a value of any depth is written. */
+function stringify(value: unknown): string {
+  const parts: string[] = [];
+  const stack: unknown[] = [value];
+  while (stack.length > 0) {
+    const item = stack.pop();
+    if (typeof item === 'symbol') {
+      parts.push(String(item.description));
+    } else if (Array.isArray(item)) {
+      parts.push('[');
+      stack.push(Symbol(']'));
+      for (let index = item.length - 1; index >= 0; index--) {
+        stack.push(item[index] === undefined ? null : item[index]);
+        if (index > 0) stack.push(Symbol(','));
+      }
+    } else if (item !== null && typeof item === 'object') {
+      const entries = Object.entries(item).filter(([, child]) => child !== undefined);
+      parts.push('{');
+      stack.push(Symbol('}'));
+      for (let index = entries.length - 1; index >= 0; index--) {
+        stack.push(entries[index][1]);
+        stack.push(Symbol(`${JSON.stringify(entries[index][0])}:`));
+        if (index > 0) stack.push(Symbol(','));
+      }
+    } else {
+      parts.push(JSON.stringify(item) ?? String(item));
+    }
+  }
+  return parts.join('');
 }
 
 export function invalidValue(value: unknown, field: FieldDefinition): FilteringErrorObject {

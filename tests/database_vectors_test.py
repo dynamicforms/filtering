@@ -86,7 +86,10 @@ def db_value(field: FieldDefinition, value: Any, zone: str | None) -> Any:
         millis = row_instant(value, ZoneInfo(zone or "UTC")) if isinstance(value, str) else None
         if millis is None:
             raise UnrepresentableError(f"not a date-time: {value!r}")
-        return dt.datetime(1970, 1, 1, tzinfo=dt.UTC) + dt.timedelta(milliseconds=millis)
+        try:
+            return dt.datetime(1970, 1, 1, tzinfo=dt.UTC) + dt.timedelta(milliseconds=millis)
+        except OverflowError as exc:
+            raise UnrepresentableError(f"outside the range of a database date-time: {value!r}") from exc
     if "date" in kinds:
         day = row_date(value)
         if day is None:

@@ -7,8 +7,11 @@ import dts from 'vite-plugin-dts';
 
 const OUT_DIR = resolve(import.meta.dirname, 'dist');
 
-/** A relative module specifier in a declaration: `from './x'`, `export * from '../x'`, `import('./x')`. */
-const RELATIVE_SPECIFIER = /(\bfrom\s*|\bimport\s*\()(['"])(\.{1,2}\/[^'"]*)\2/gu;
+/**
+ * A relative module specifier in a declaration: `from './x'`, `export * from '../x'`, `import('./x')`,
+ * `import('..')`.
+ */
+const RELATIVE_SPECIFIER = /(\bfrom\s*|\bimport\s*\()(['"])(\.{1,2}(?:\/[^'"]*)?)\2/gu;
 
 function declarationFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

@@ -1,10 +1,12 @@
 import { readDurationSeconds, UNIT_SECONDS } from '../row-values';
-import type { FieldDefinition } from '../types';
+import type { FieldDefinition, OperandKind } from '../types';
 
 import { scalarKind } from './scalar-kind';
 
-const UNIT_SEQUENCE = /^(?:(\d+)d)?(?:(\d+)h)?(?:(\d+)min)?(?:(\d+)s)?$/iu;
-const HOURS_MINUTES = /^(\d+)h([0-5]\d)$/iu;
+// Unit letters are ASCII in either case; `/iu` would also fold `ſ` to `s`.
+const UNIT_SEQUENCE = /^(?:(\d+)[dD])?(?:(\d+)[hH])?(?:(\d+)[mM][iI][nN])?(?:(\d+)[sS])?$/u;
+const HOURS_MINUTES = /^(\d+)[hH]([0-5]\d)$/u;
+const DECIMAL_UNIT = /^(.+?)([dD]|[hH]|[mM][iI][nN]|[sS])$/u;
 const CLOCK = /^(\d+):([0-5]\d)(?::([0-5]\d))?$/u;
 const CARRY = [Infinity, 24, 60, 60];
 
@@ -38,7 +40,7 @@ export function parseDuration(text: string, decimal: string, unit?: string): num
   }
   match = HOURS_MINUTES.exec(text);
   if (match) return safe(BigInt(match[1]) * 3600n + BigInt(match[2]) * 60n);
-  const unitMatch = /^(.+?)(d|h|min|s)$/iu.exec(text);
+  const unitMatch = DECIMAL_UNIT.exec(text);
   if (unitMatch && unitMatch[1].includes(decimal)) {
     return decimalSeconds(unitMatch[1], decimal, UNIT_SECONDS[unitMatch[2].toLowerCase()]);
   }
@@ -71,7 +73,7 @@ const fieldUnit = (field: FieldDefinition | undefined, option: string) => {
 };
 
 /** Durations in whole seconds (§5.5, FLT-MCH-010). */
-export const durationKind = scalarKind<number, number>({
+export const durationKind: OperandKind<number> = scalarKind<number, number>({
   name: 'duration',
   help: ['units', 'short', 'clock', 'bare'],
   parse: (text, context, field) => parseDuration(text, context.conventions.decimal, fieldUnit(field, 'unit')),

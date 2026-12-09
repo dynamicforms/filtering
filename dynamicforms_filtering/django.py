@@ -5,9 +5,10 @@ q = filter_q(record, FIELDS, {"tags": "tags__name", "sent_at": PathBinding("sent
 Message.objects.filter(q)
 ```
 
-Bindings, translators and the semantics are those of `dynamicforms_filtering.database`. With `model`, a condition on a
-path that crosses a multi-valued relation is an `Exists` subquery of its own (FLT-PLG-013); without it, Django joins
-the relation once for the whole `Q`.
+Bindings, translators and the semantics are those of `dynamicforms_filtering.database`. `model` is the queried model:
+a condition on a path that crosses one of its multi-valued relations is an `Exists` subquery of its own (FLT-PLG-013).
+
+Regular expressions run on PostgreSQL and SQLite; on other databases a `regex` condition raises `NotSupportedError`.
 """
 
 import copy
@@ -18,12 +19,19 @@ from contextlib import contextmanager
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from django.conf import settings
-from django.core.exceptions import FieldDoesNotExist
-from django.db import DataError
-from django.db.models import Exists, F, OuterRef, Q
-from django.db.models.functions import TruncTime
-from django.db.models.lookups import Exact, GreaterThan, GreaterThanOrEqual, IRegex, LessThan, LessThanOrEqual
+try:
+    from django.conf import settings
+    from django.core.exceptions import FieldDoesNotExist
+    from django.db import DataError, NotSupportedError
+    from django.db.models import Exists, F, OuterRef, Q
+    from django.db.models.functions import TruncTime
+    from django.db.models.lookups import Exact, GreaterThan, GreaterThanOrEqual, IRegex, LessThan, LessThanOrEqual
+except ModuleNotFoundError as missing:
+    if missing.name is None or missing.name.split(".")[0] != "django":
+        raise
+    raise ImportError(
+        'dynamicforms_filtering.django needs the extra "django": pip install "dynamicforms-filtering[django]"'
+    ) from missing
 
 from .database import (
     Backend,
@@ -54,11 +62,20 @@ _LOOKUPS = {
 }
 
 
+REGEX_DIALECTS = {"postgresql": "postgres", "sqlite": "python"}
+"""The regex dialect (FLT-OPR-006) of each database vendor that runs `regex` conditions."""
+
+
 class PortableIRegex(IRegex):
-    """`iregex` with a pattern of the portable subset (FLT-OPR-005), translated for the database it runs on."""
+    """`iregex` with a pattern of the portable subset (FLT-OPR-005), translated for the database it runs on. Raises
+    `NotSupportedError` on a vendor not in `REGEX_DIALECTS`."""
 
     def as_sql(self, compiler: Any, connection: Any) -> Any:
-        dialect = "postgres" if connection.vendor == "postgresql" else "python"
+        dialect = REGEX_DIALECTS.get(connection.vendor)
+        if dialect is None:
+            raise NotSupportedError(
+                f"Filtering runs regex conditions on PostgreSQL and SQLite, not on {connection.vendor}"
+            )
         translated = copy.copy(self)
         translated.rhs = translate(self.rhs, dialect)
         return super(PortableIRegex, translated).as_sql(compiler, connection)
@@ -112,17 +129,17 @@ def filter_q(
     fields: Fields,
     bindings: Bindings | None = None,
     *,
+    model: Any,
     filtering: Filtering | None = None,
-    model: Any = None,
     registry: Registry | None = None,
 ) -> Q:
     """The `Q` of the rows `record` selects; `Q()` for a `None` record or `where: null`.
 
     `bindings` maps field names to a path, a `PathBinding` or an object with `condition()` (and optionally a
     synchronous `prepare()`); a field without a binding is read from the path of its name. `model` is the queried
-    model class. Raises `FilteringError` for a record that does not validate against `fields` and `unsupported_operator`
-    for a condition without a translator; `ValueError` for a binding of a field not in `fields`; `TypeError` for an
-    asynchronous `prepare()`."""
+    model class (`queryset.model`). Raises `FilteringError` for a record that does not validate against `fields` and
+    `unsupported_operator` for a condition without a translator; `ValueError` for a binding of a field not in
+    `fields`; `TypeError` for a `None` model or an asynchronous `prepare()`."""
     plan = Plan(
         record, fields, bindings, filtering=filtering, backend=BACKEND, registry=registry or REGISTRY, model=model
     )
@@ -166,6 +183,7 @@ __all__ = [
     "DjangoBackend",
     "PathBinding",
     "PortableIRegex",
+    "REGEX_DIALECTS",
     "Registry",
     "TranslationContext",
     "filter_q",

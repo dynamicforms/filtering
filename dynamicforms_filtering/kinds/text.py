@@ -7,7 +7,7 @@ from typing import Any
 from ..errors import error, ErrorObject
 from ..fields import FieldDefinition
 from ..fold import fold, fold_marks, strip_marks
-from ..regex import check, compile_python
+from ..regex import check, compile_matcher
 from .base import Alternative, BaseKind, compare, Condition, condition, invalid_value, KindContext, MatchContext, Node
 
 
@@ -28,7 +28,7 @@ def text_matches(op: str, operand: str, text: str, locale: str, diacritics: bool
     if op == "eq":
         return fold_text(operand, locale, diacritics) == fold_text(text, locale, diacritics)
     if op == "regex":
-        return compile_python(operand).search(regex_subject(text, diacritics)) is not None
+        return compile_matcher(operand).search(regex_subject(text, diacritics))
     return compare(collation.compare(text, operand), op)
 
 

@@ -19,10 +19,23 @@ import sys
 from collections.abc import Callable, Mapping
 from typing import Any, ClassVar
 
-from fastapi.exceptions import RequestValidationError
-from fastapi_viewsets.list_query import ListQuery, ListRecords, materialize
-from pydantic import BaseModel, create_model, Field, field_validator, model_validator, PrivateAttr, ValidationError
-from pydantic_core import InitErrorDetails, PydanticCustomError
+try:
+    from fastapi.exceptions import RequestValidationError
+    from fastapi_viewsets.list_query import ListQuery, ListRecords, materialize
+    from pydantic import BaseModel, create_model, Field, field_validator, model_validator, PrivateAttr, ValidationError
+    from pydantic_core import InitErrorDetails, PydanticCustomError
+except ModuleNotFoundError as missing:
+    if missing.name is None or missing.name.split(".")[0] not in (
+        "fastapi",
+        "fastapi_viewsets",
+        "pydantic",
+        "pydantic_core",
+    ):
+        raise
+    raise ImportError(
+        'dynamicforms_filtering.fastapi_viewsets needs the extra "fastapi-viewsets": '
+        'pip install "dynamicforms-filtering[fastapi-viewsets]"'
+    ) from missing
 
 from .catalogue import simple_translator
 from .conventions import is_well_formed
@@ -100,7 +113,7 @@ def _read_record(
 ) -> tuple[ErrorObject | None, dict[str, Any]]:
     try:
         record = json.loads(text)
-    except ValueError:
+    except (ValueError, RecursionError):
         return error("invalid_record"), {}
     return filtering.validate(record, fields), record
 
@@ -268,13 +281,13 @@ async def _apply(
     if backend == "adorm":
         from .adorm import filter_q as adorm_filter_q
 
-        return records.filter(await adorm_filter_q(record, fields, bindings, filtering=filtering))
+        return records.filter(await adorm_filter_q(record, fields, bindings, model=records.model, filtering=filtering))
     if backend == "django":
         from asgiref.sync import sync_to_async
 
         from .django import filter_q as django_filter_q
 
-        q = await sync_to_async(django_filter_q)(record, fields, bindings, filtering=filtering)
+        q = await sync_to_async(django_filter_q)(record, fields, bindings, model=records.model, filtering=filtering)
         return records.filter(q)
     return filter_rows(record, fields, await materialize(records), filtering=filtering, **memory_options)
 

@@ -1,0 +1,72 @@
+{
+  "cases": [
+    {
+      "name": "\\W never matches an ASCII word character",
+      "fields": "persons",
+      "text": "name:/a\\Wb/",
+      "locale": "en",
+      "rows": [{"name": "asb"}, {"name": "akb"}, {"name": "aib"}, {"name": "aKb"}, {"name": "a-b"}, {"name": "a b"}],
+      "expect": [4, 5]
+    },
+    {
+      "name": "\\W in a class never matches an ASCII word character",
+      "fields": "persons",
+      "text": "name:/a[\\Wx]b/",
+      "locale": "en",
+      "rows": [{"name": "asb"}, {"name": "aKb"}, {"name": "aXb"}, {"name": "a-b"}],
+      "expect": [2, 3]
+    },
+    {
+      "name": "a negated class with \\W is the ASCII word characters but the listed ones",
+      "fields": "persons",
+      "text": "name:/^a[^\\Wx]b$/",
+      "locale": "en",
+      "rows": [{"name": "ayb"}, {"name": "aYb"}, {"name": "axb"}, {"name": "aXb"}, {"name": "a-b"}],
+      "expect": [0, 1]
+    },
+    {
+      "name": "\\D in a class never matches a digit",
+      "fields": "persons",
+      "text": "name:/^[\\Dx]$/",
+      "locale": "en",
+      "rows": [{"name": "5"}, {"name": "X"}, {"name": "-"}],
+      "expect": [1, 2]
+    },
+    {
+      "name": "the long s and the Kelvin sign: case variants by the lower-case mapping",
+      "fields": "persons",
+      "text": "name:/^(s|k)$/",
+      "locale": "en",
+      "rows": [{"name": "ſ"}, {"name": "K"}, {"name": "S"}, {"name": "K"}],
+      "expect": [1, 2, 3],
+      "memoryOnly": true
+    },
+    {
+      "name": "the long s is not a word character",
+      "fields": "persons",
+      "text": "name:/^\\W$/",
+      "locale": "en",
+      "rows": [{"name": "ſ"}, {"name": "s"}, {"name": "K"}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "dotted and dotless i are not case variants of i",
+      "fields": "persons",
+      "text": "name:/^i$/",
+      "locale": "tr",
+      "rows": [{"name": "ı"}, {"name": "İ"}, {"name": "I"}, {"name": "i"}],
+      "expect": [2, 3],
+      "memoryOnly": true
+    },
+    {
+      "name": "dotless i matches only itself",
+      "fields": "persons",
+      "text": "name:/^ı$/",
+      "locale": "en",
+      "rows": [{"name": "ı"}, {"name": "I"}, {"name": "i"}],
+      "expect": [0],
+      "memoryOnly": true
+    }
+  ]
+}

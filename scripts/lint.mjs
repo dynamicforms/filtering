@@ -13,9 +13,10 @@ const fix = process.argv.includes('--fix') || process.env.npm_config_fix === 'tr
 const fixArg = fix ? ['--fix'] : [];
 
 const steps = [
-  ['eslint', ...fixArg, 'ts', 'tests', 'docs/.vitepress/config.ts'],
+  ['eslint', ...fixArg, 'ts', 'tests', 'docs/.vitepress/config.ts', 'docs/examples'],
   ['markdownlint-cli2', ...fixArg, '**/*.md'],
   ['tsc', '--noEmit'],
+  ['tsc', '--noEmit', '-p', 'docs/examples'],
 ];
 
 let failed = false;

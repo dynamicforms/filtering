@@ -4,10 +4,13 @@ import pytest
 
 from .conventions import conventions
 from .periods import (
+    canonical_zone,
     date_bounds,
+    day_start,
     format_date,
     format_time,
     is_date_value,
+    MAX_ORDINAL,
     ordinal,
     read_date,
     read_time,
@@ -195,3 +198,44 @@ def test_zone_names():
     assert zone_info("Mars/Olympus") is None
     assert zone_info("/etc/localtime") is None
     assert zone_info("") is None
+
+
+@pytest.mark.parametrize(
+    ("name", "canonical"),
+    [
+        ("America/Santiago", "America/Santiago"),
+        ("Europe/Ljubljana", "Europe/Belgrade"),
+        ("Asia/Calcutta", "Asia/Kolkata"),
+        ("Europe/Kiev", "Europe/Kyiv"),
+        ("US/Pacific", "America/Los_Angeles"),
+        ("EST", "America/Panama"),
+        ("UTC", "Etc/UTC"),
+    ],
+)
+def test_names_of_the_zone_table_resolve_to_their_zone(name, canonical):
+    assert canonical_zone(name) == canonical
+    assert zone_info(name) is not None
+
+
+@pytest.mark.parametrize("name", ["localtime", "posixrules", "Factory", "EST5EDT", "right/UTC", "utc", None, 42])
+def test_names_outside_the_zone_table(name):
+    assert canonical_zone(name) is None
+    if isinstance(name, str):
+        assert zone_info(name) is None
+
+
+def test_datetime_row_values_at_the_year_limits():
+    santiago = zone_info("America/Santiago")
+    ljubljana = zone_info("Europe/Ljubljana")
+    assert row_instant("9999-12-31T23:59:59", santiago) == 253_402_311_599_000
+    assert row_instant("0001-01-01T00:00", ljubljana) == -62_135_601_720_000
+    assert row_instant("0001-01-01T00:30+05:00", ljubljana) == -62_135_613_000_000
+    assert row_time_of_day("0001-01-01T00:30+05:00", zone_info("Etc/GMT-14")) == 34_200_000
+    assert row_time_of_day("9999-12-31T23:30-05:00", zone_info("Etc/GMT-14")) == 66_600_000
+
+
+def test_the_first_and_last_day_have_open_ends():
+    utc = zone_info("UTC")
+    assert day_start(1, utc) == float("-inf")
+    assert day_start(MAX_ORDINAL, utc) == 253_402_214_400_000
+    assert day_start(MAX_ORDINAL + 1, utc) == float("inf")

@@ -176,7 +176,7 @@ def _unsupported(condition: Condition, field: FieldDefinition, path: str | None)
 
 def _path_result(translator: Translator, condition: Condition, binding: PathBinding, context: TranslationContext):
     result = translator(condition, binding, context)
-    if isinstance(result, bool) or context.model is None:
+    if isinstance(result, bool):
         return result
     if context.backend.is_many(context.model, binding.path):
         return context.backend.each(context.model, result)
@@ -355,7 +355,7 @@ def _conditions(node: Any, path: str) -> Iterator[tuple[Condition, str]]:
 class Plan:
     """A validated record with its fields and bindings: `preparations()` lists the `prepare` calls, `q(prepared)`
     builds the `Q`. Raises `FilteringError` for an invalid record or a condition without a translator, `ValueError`
-    for a binding of an unknown field or of an unknown type."""
+    for a binding of an unknown field or of an unknown type, `TypeError` for a `None` model."""
 
     def __init__(
         self,
@@ -366,8 +366,10 @@ class Plan:
         filtering: Filtering | None,
         backend: Backend,
         registry: Registry,
-        model: Any = None,
+        model: Any,
     ):
+        if model is None:
+            raise TypeError("The database executors need the queried model (queryset.model)")
         self.filtering = filtering or DEFAULT
         self.backend = backend
         self.registry = registry

@@ -7,18 +7,18 @@ pages for [Django](./django.md) and [adorm](./adorm.md) only add what differs.
 ```python
 from dynamicforms_filtering.django import filter_q
 
-q = filter_q(record, FIELDS, {"walk": PathBinding("walk_minutes", unit="min"), "line": "line__name"})
+q = filter_q(record, FIELDS, {"walk": PathBinding("walk_minutes", unit="min"), "line": "line__name"}, model=Journey)
 Journey.objects.filter(q)
 ```
 
-`filter_q(record, fields, bindings=None, *, filtering=None, model=None, registry=None)` validates the record and
+`filter_q(record, fields, bindings=None, *, model, filtering=None, registry=None)` validates the record and
 raises `FilteringError` for an invalid one. `Q()` is returned for a `None` record or `where: null`.
 
 | Argument | Meaning |
 | --- | --- |
 | `bindings` | How each field is read in the database, by field name (below). A field without a binding is read from the path of its name. A binding of a field that is not in `fields` raises `ValueError`. |
 | `filtering` | The `Filtering` instance; default the instance with the built-in kinds. |
-| `model` | The queried model. With it, each condition on a path across a multi-valued relation is its own `Exists` subquery. |
+| `model` | The queried model (`queryset.model`), required: each condition on a path across one of its multi-valued relations is its own `Exists` subquery. `None` raises `TypeError`. |
 | `registry` | The translators; default the module's `REGISTRY`. |
 
 ## Bindings
@@ -99,7 +99,7 @@ module's default registry; `REGISTRY.copy()` and the `registry` argument keep it
 ## Differences from the in-memory executor
 
 The database executors keep the rules for `null`, `not`, lists and `empty`: `not` holds for rows whose column is
-null, and with `model` every condition on a multi-valued relation is evaluated on its own. Case folding and text order
+null, and every condition on a multi-valued relation is evaluated on its own. Case folding and text order
 follow the database: `icontains` and the column's collation, not the library's fold and collation. `foldDiacritics` is
 not applied. The test vectors marked `memoryOnly` are the cases where the results differ.
 

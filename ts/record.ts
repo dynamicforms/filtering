@@ -20,11 +20,19 @@ function isObject(value: unknown): value is JsonObject {
   return prototype === Object.prototype || prototype === null;
 }
 
+/** Whether `value` is a JSON value; iterative, so the depth of `value` is not bounded by the call stack. */
 function isJson(value: unknown): boolean {
-  if (value === null || typeof value === 'string' || typeof value === 'boolean') return true;
-  if (typeof value === 'number') return Number.isFinite(value);
-  if (Array.isArray(value)) return value.every(isJson);
-  return isObject(value) && Object.values(value).every(isJson);
+  const pending = [value];
+  while (pending.length) {
+    const item = pending.pop();
+    if (item === null || typeof item === 'string' || typeof item === 'boolean') continue;
+    if (typeof item === 'number') {
+      if (!Number.isFinite(item)) return false;
+    } else if (Array.isArray(item) || isObject(item)) {
+      for (const child of Object.values(item)) pending.push(child);
+    } else return false;
+  }
+  return true;
 }
 
 const pointer = (path: string, key: string | number) =>
@@ -69,26 +77,33 @@ function isTerm(term: unknown): boolean {
   return !Object.hasOwn(term, 'negated') || term.negated === true;
 }
 
-/** Checks the node at `path` and then its children; a fault in its own keys or key types is reported at `path`. */
-function checkNode(node: unknown, path: string) {
-  if (!isObject(node)) throw new Invalid(path);
-  for (const group of ['all', 'any'] as const) {
-    if (!Object.hasOwn(node, group)) continue;
-    checkKeys(node, [group, 'term'], [group], path);
-    const children = node[group];
-    if (!Array.isArray(children)) throw new Invalid(path);
-    if (Object.hasOwn(node, 'term') && !isTerm(node.term)) throw new Invalid(path);
-    children.forEach((child, index) => checkNode(child, pointer(pointer(path, group), index)));
-    return;
+/**
+ * Checks the node at `path` and then its children in pre-order; a fault in a node's own keys or key types is reported
+ * at its path. Iterative, so the depth of the record is not bounded by the call stack.
+ */
+function checkNode(root: unknown, rootPath: string) {
+  const pending: [unknown, string][] = [[root, rootPath]];
+  while (pending.length) {
+    const [node, path] = pending.pop()!;
+    if (!isObject(node)) throw new Invalid(path);
+    const group = (['all', 'any'] as const).find((key) => Object.hasOwn(node, key));
+    if (group) {
+      checkKeys(node, [group, 'term'], [group], path);
+      const children = node[group];
+      if (!Array.isArray(children)) throw new Invalid(path);
+      if (Object.hasOwn(node, 'term') && !isTerm(node.term)) throw new Invalid(path);
+      for (let index = children.length - 1; index >= 0; index--) {
+        pending.push([children[index], pointer(pointer(path, group), index)]);
+      }
+    } else if (Object.hasOwn(node, 'not')) {
+      checkKeys(node, ['not'], ['not'], path);
+      pending.push([node.not, pointer(path, 'not')]);
+    } else {
+      checkKeys(node, CONDITION_KEYS, ['field', 'kind', 'op'], path);
+      if (!['field', 'kind', 'op'].every((key) => isNonEmptyString(node[key]))) throw new Invalid(path);
+      if (Object.hasOwn(node, 'value') && !isJson(node.value)) throw new Invalid(path);
+    }
   }
-  if (Object.hasOwn(node, 'not')) {
-    checkKeys(node, ['not'], ['not'], path);
-    checkNode(node.not, pointer(path, 'not'));
-    return;
-  }
-  checkKeys(node, CONDITION_KEYS, ['field', 'kind', 'op'], path);
-  if (!['field', 'kind', 'op'].every((key) => isNonEmptyString(node[key]))) throw new Invalid(path);
-  if (Object.hasOwn(node, 'value') && !isJson(node.value)) throw new Invalid(path);
 }
 
 /** The `invalid_record` error of the first structural fault (§2.2, FLT-FMT-001, FLT-FMT-003, FLT-FMT-010). */
@@ -172,17 +187,30 @@ export function validateRecord(
     if (kind.needsZone && context.zone === null) refuse(filteringError('zone_required'), pointer(path, 'kind'));
   };
 
-  const visit = (node: FilterNode, path: string, depth: number) => {
-    if ('field' in node) return visitCondition(node, path);
-    if (depth + 1 > limits.depth) refuse(filteringError('too_complex', { limit: limits.depth }), path);
-    if ('not' in node) return visit(node.not, pointer(path, 'not'), depth + 1);
-    const key = 'all' in node ? 'all' : 'any';
-    const children = 'all' in node ? node.all : node.any;
-    children.forEach((child, index) => visit(child, pointer(pointer(path, key), index), depth + 1));
+  /** Visits the nodes in pre-order; a group deeper than `limits.depth` is refused before its children. */
+  const visit = (root: FilterNode) => {
+    const pending: [FilterNode, string, number][] = [[root, '/where', 0]];
+    while (pending.length) {
+      const [node, path, depth] = pending.pop()!;
+      if ('field' in node) {
+        visitCondition(node, path);
+        continue;
+      }
+      if (depth + 1 > limits.depth) refuse(filteringError('too_complex', { limit: limits.depth }), path);
+      if ('not' in node) {
+        pending.push([node.not, pointer(path, 'not'), depth + 1]);
+        continue;
+      }
+      const key = 'all' in node ? 'all' : 'any';
+      const children = 'all' in node ? node.all : node.any;
+      for (let index = children.length - 1; index >= 0; index--) {
+        pending.push([children[index]!, pointer(pointer(path, key), index), depth + 1]);
+      }
+    }
   };
 
   try {
-    visit(valid.where, '/where', 0);
+    visit(valid.where);
     return null;
   } catch (error) {
     if (error instanceof Refused) return error.error;

@@ -120,6 +120,43 @@ def test_limits():
     }
 
 
+def test_a_record_of_any_depth_is_too_complex():
+    where = condition("name", "text", "eq", "a")
+    for level in range(200_000):
+        where = {"not": where} if level % 2 else {"all": [where]}
+    assert FILTERING.validate(record(where), FIELDS) == {
+        "code": "filtering.too_complex",
+        "path": "/where" + "/not/all/0" * 8,
+        "params": {"limit": 16},
+    }
+
+
+def test_the_structure_of_a_record_of_any_depth_is_checked():
+    where = {"field": "name", "kind": "text"}
+    for _ in range(200_000):
+        where = {"not": where}
+    assert check(record(where)) == ("invalid_record", "/where" + "/not" * 200_000, {})
+
+
+def test_a_value_of_any_depth_is_checked():
+    value = float("nan")
+    for level in range(200_000):
+        value = [value] if level % 2 else {"v": value}
+    assert check(record(condition("name", "text", "eq", value))) == ("invalid_record", "/where", {})
+
+
+def test_a_json_value_of_any_depth_is_an_invalid_value():
+    value = {"v": None, "w": [1, "č"]}
+    for _ in range(200_000):
+        value = [value, True]
+    text = "[" * 200_000 + '{"v":null,"w":[1,"č"]}' + ",true]" * 200_000
+    assert check(record(condition("name", "text", "eq", value))) == (
+        "invalid_value",
+        "/where/value",
+        {"value": text, "field": "Name"},
+    )
+
+
 def test_dumps_writes_the_key_order_and_leaves_out_a_null_zone():
     value = {
         "where": {

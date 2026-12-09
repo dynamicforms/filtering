@@ -28,6 +28,9 @@
       "condition": "{field} {condition}",
       "group": "({content})",
       "not": "not {content}",
+      "noMatch": "“{text}” matches nothing",
+      "everyRow": "every row",
+      "noRow": "no row",
       "op": {
         "contains": "contains “{value}”",
         "eq": "is {value}",

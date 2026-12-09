@@ -2,6 +2,7 @@
 binding that resolves its values with its own query, regexes in Python's dialect and the time of day of a date-time
 column."""
 
+import asyncio
 import datetime as dt
 
 import pytest
@@ -39,22 +40,22 @@ def rows(sqlite_tables):
     return sqlite_tables
 
 
-def select(text, bindings=BINDINGS, **options):
+def select(text, bindings=BINDINGS):
     result = parse(text, FIELDS, locale="sl", zone="Europe/Ljubljana")
     assert result.error is None
-    q = filter_q(result.record, FIELDS, bindings, **options)
+    q = filter_q(result.record, FIELDS, bindings, model=Row)
     return list(Row.objects.filter(q).order_by("position").values_list("position", flat=True))
 
 
 def test_each_condition_on_a_relation_holds_on_its_own(rows):  # noqa: ARG001 - the rows
-    assert select("tags:red tags:blue", model=Row) == [0]
-    assert select("tags:b..c", model=Row) == [0, 2]
+    assert select("tags:red tags:blue") == [0]
+    assert select("tags:b..c") == [0, 2]
 
 
 def test_not_holds_for_null_values_and_empty_relations(rows):  # noqa: ARG001 - the rows
     assert select("!name:a") == [1, 2, 3]
-    assert select("!tags:red", model=Row) == [2, 3]
-    assert select('tags:=""', model=Row) == [3]
+    assert select("!tags:red") == [2, 3]
+    assert select('tags:=""') == [3]
 
 
 def test_a_regex_runs_in_the_python_dialect(rows):  # noqa: ARG001 - the rows
@@ -84,3 +85,13 @@ def test_a_binding_resolves_its_values_with_its_own_query(rows):  # noqa: ARG001
             return Q(pk__in=context.prepared[condition["value"]])
 
     assert select("tags:red !tags:blue", {"tags": Tagged()}) == [1]
+
+
+def test_apply_filtering_tests_each_condition_on_a_relation_on_its_own(rows):  # noqa: ARG001 - the rows
+    from fastapi_viewsets.list_query import ListQuery
+
+    from dynamicforms_filtering.fastapi_viewsets import apply_filtering, filtering_params
+
+    params = filtering_params(FIELDS, text=True).model_validate({"q": "tags:red tags:blue", "locale": "sl"})
+    records = asyncio.run(apply_filtering(ListQuery(fltr=params), Row.objects.all(), FIELDS, BINDINGS))
+    assert list(records.order_by("position").values_list("position", flat=True)) == [0]

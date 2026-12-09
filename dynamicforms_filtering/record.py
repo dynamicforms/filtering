@@ -78,20 +78,41 @@ def _non_empty_string(value: Any) -> bool:
 
 
 def _is_json(value: Any) -> bool:
-    if value is None or isinstance(value, (str, bool, int)):
-        return True
-    if isinstance(value, float):
-        return math.isfinite(value)
-    if isinstance(value, list):
-        return all(_is_json(item) for item in value)
-    if isinstance(value, dict):
-        return all(isinstance(key, str) and _is_json(item) for key, item in value.items())
-    return False
+    """Whether `value` is a JSON value; iterative, so the depth of `value` is not bounded by the recursion limit."""
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if item is None or isinstance(item, (str, bool, int)):
+            continue
+        if isinstance(item, float):
+            if not math.isfinite(item):
+                return False
+        elif isinstance(item, list):
+            pending.extend(item)
+        elif isinstance(item, dict):
+            if not all(isinstance(key, str) for key in item):
+                return False
+            pending.extend(item.values())
+        else:
+            return False
+    return True
 
 
-def _keys(node: dict[str, Any], allowed: tuple[str, ...], required: tuple[str, ...], path: str) -> None:
+_Path = tuple[Any, str] | str
+"""A JSON Pointer as `(parent, segment)` links, joined only when an error reports it."""
+
+
+def _pointer(path: _Path) -> str:
+    segments: list[str] = []
+    while isinstance(path, tuple):
+        path, segment = path
+        segments.append(segment)
+    return path + "".join(f"/{segment}" for segment in reversed(segments))
+
+
+def _keys(node: dict[str, Any], allowed: tuple[str, ...], required: tuple[str, ...], path: _Path) -> None:
     if any(key not in allowed for key in node) or any(key not in node for key in required):
-        raise _invalid("invalid_record", path)
+        raise _invalid("invalid_record", _pointer(path))
 
 
 def _is_term(term: Any) -> bool:
@@ -109,29 +130,30 @@ def _is_term(term: Any) -> bool:
     )
 
 
-def _structure_node(node: Any, path: str) -> None:
-    """Checks the node at `path`, then its children; a fault in its own keys or key types is reported at `path`."""
-    if not isinstance(node, dict):
-        raise _invalid("invalid_record", path)
-    for group in ("all", "any"):
-        if group not in node:
-            continue
-        _keys(node, (group, "term"), (group,), path)
-        children = node[group]
-        if not isinstance(children, list) or ("term" in node and not _is_term(node["term"])):
-            raise _invalid("invalid_record", path)
-        for index, child in enumerate(children):
-            _structure_node(child, f"{path}/{group}/{index}")
-        return
-    if "not" in node:
-        _keys(node, ("not",), ("not",), path)
-        _structure_node(node["not"], f"{path}/not")
-        return
-    _keys(node, ("field", "kind", "op", "value"), ("field", "kind", "op"), path)
-    if not all(_non_empty_string(node[key]) for key in ("field", "kind", "op")):
-        raise _invalid("invalid_record", path)
-    if "value" in node and not _is_json(node["value"]):
-        raise _invalid("invalid_record", path)
+def _structure_node(root: Any, root_path: str) -> None:
+    """Checks the node at `root_path`, then its children in pre-order; a fault in a node's own keys or key types is
+    reported at its path. Iterative, so the depth of the record is not bounded by the recursion limit."""
+    pending: list[tuple[Any, _Path]] = [(root, root_path)]
+    while pending:
+        node, path = pending.pop()
+        if not isinstance(node, dict):
+            raise _invalid("invalid_record", _pointer(path))
+        group = next((key for key in ("all", "any") if key in node), None)
+        if group is not None:
+            _keys(node, (group, "term"), (group,), path)
+            children = node[group]
+            if not isinstance(children, list) or ("term" in node and not _is_term(node["term"])):
+                raise _invalid("invalid_record", _pointer(path))
+            pending.extend((children[index], ((path, group), str(index))) for index in reversed(range(len(children))))
+        elif "not" in node:
+            _keys(node, ("not",), ("not",), path)
+            pending.append((node["not"], (path, "not")))
+        else:
+            _keys(node, ("field", "kind", "op", "value"), ("field", "kind", "op"), path)
+            if not all(_non_empty_string(node[key]) for key in ("field", "kind", "op")):
+                raise _invalid("invalid_record", _pointer(path))
+            if "value" in node and not _is_json(node["value"]):
+                raise _invalid("invalid_record", _pointer(path))
 
 
 def _structure(record: dict[str, Any]) -> None:
@@ -155,18 +177,24 @@ class _Validator:
         self.zone: str | None = record.get("zone")
         self.context = KindContext(record["locale"], filtering.conventions(record["locale"]), self.zone, filtering)
 
-    def node(self, node: dict[str, Any], path: str, depth: int) -> None:
-        if "field" in node:
-            self.condition(node, path)
-            return
-        if depth + 1 > self.filtering.limits.depth:
-            raise _invalid("too_complex", path, limit=self.filtering.limits.depth)
-        if "not" in node:
-            self.node(node["not"], f"{path}/not", depth + 1)
-            return
-        group = "all" if "all" in node else "any"
-        for index, child in enumerate(node[group]):
-            self.node(child, f"{path}/{group}/{index}", depth + 1)
+    def visit(self, root: dict[str, Any]) -> None:
+        """Visits the nodes in pre-order; a group deeper than `limits.depth` is refused before its children."""
+        pending: list[tuple[dict[str, Any], str, int]] = [(root, "/where", 0)]
+        while pending:
+            node, path, depth = pending.pop()
+            if "field" in node:
+                self.condition(node, path)
+                continue
+            if depth + 1 > self.filtering.limits.depth:
+                raise _invalid("too_complex", path, limit=self.filtering.limits.depth)
+            if "not" in node:
+                pending.append((node["not"], f"{path}/not", depth + 1))
+                continue
+            group = "all" if "all" in node else "any"
+            children = node[group]
+            pending.extend(
+                (children[index], f"{path}/{group}/{index}", depth + 1) for index in reversed(range(len(children)))
+            )
 
     def condition(self, node: dict[str, Any], path: str) -> None:
         self.conditions += 1
@@ -210,7 +238,7 @@ def validate_record(filtering: "Filtering", record: Any, fields: tuple[FieldDefi
         if "zone" in record and zone_info(record["zone"]) is None:
             raise _invalid("unknown_zone", "/zone", zone=record["zone"])
         if record["where"] is not None:
-            _Validator(filtering, fields, record).node(record["where"], "/where", 0)
+            _Validator(filtering, fields, record).visit(record["where"])
     except _InvalidError as invalid:
         return invalid.error
     return None

@@ -114,3 +114,19 @@ def test_an_async_prepare_resolves_values_with_its_own_query(rows, driver):
         return await select("tags:red !tags:blue", {"tags": Tagged()})
 
     assert run(driver, rows, scenario) == [1]
+
+
+@pytest.mark.parametrize("driver", sorted(DRIVERS))
+def test_apply_filtering_tests_each_condition_on_a_relation_on_its_own(rows, driver):
+    from django_app.adorm_models.django_app import Row as AdormRow
+    from fastapi_viewsets.list_query import ListQuery
+
+    from dynamicforms_filtering.fastapi_viewsets import apply_filtering, filtering_params
+
+    params = filtering_params(FIELDS, text=True).model_validate({"q": "tags:red tags:blue", "locale": "sl"})
+
+    async def scenario():
+        records = await apply_filtering(ListQuery(fltr=params), AdormRow.objects.all(), FIELDS, BINDINGS)
+        return [row.position async for row in records.order_by("position")]
+
+    assert run(driver, rows, scenario) == [0]

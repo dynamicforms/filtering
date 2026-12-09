@@ -2,7 +2,7 @@ import datetime as dt
 
 from typing import Any
 
-from django.db.models import Q
+from django.db.models import Model, Q
 from extending import daypart_kind, filtering
 
 from dynamicforms_filtering import FieldDefinition
@@ -24,10 +24,11 @@ registry.register(daypart_kind.name, "eq", daypart_eq)
 FIELDS = [FieldDefinition("departure", "Departure", ("time", "app.daypart"))]
 
 
-def departure_q(text: str) -> Q:
+def departure_q(text: str, model: type[Model]) -> Q:
     record = filtering.parse(text, FIELDS, locale="en-GB", zone="Europe/Ljubljana").record
-    return filter_q(record, FIELDS, {"departure": "first_leg__departs"}, filtering=filtering, registry=registry)
+    bindings = {"departure": "first_leg__departs"}
+    return filter_q(record, FIELDS, bindings, model=model, filtering=filtering, registry=registry)
 
 
-# departure_q("departure:morning")
+# departure_q("departure:morning", Journey)
 # → Q(first_leg__departs__gte=datetime.time(6, 0), first_leg__departs__lt=datetime.time(12, 0))

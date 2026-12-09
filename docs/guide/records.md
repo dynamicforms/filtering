@@ -28,7 +28,7 @@ with a JSON Schema, is in [SPEC.md §2](https://github.com/dynamicforms/filterin
 | --- | --- | --- |
 | `version` | yes | `1`, the version of the format. |
 | `locale` | yes | BCP 47 tag. Selects the case folding and the locale collation of text conditions and the number and date forms of descriptions. |
-| `zone` | when a condition's kind needs one (`datetime`, `time`) | IANA time zone. Periods and date-times without an offset are wall-clock times in this zone. |
+| `zone` | when a condition's kind needs one (`datetime`, `time`) | IANA time zone or link name (`Europe/Ljubljana`, `Asia/Calcutta`, `UTC`), in its exact letter case. Periods and date-times without an offset are wall-clock times in this zone. |
 | `where` | yes | A node, or `null` for every row. |
 
 A node is one of:

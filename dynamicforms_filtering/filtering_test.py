@@ -92,6 +92,15 @@ def test_extension_kind_help_comes_after_the_built_in_kinds():
         Operator("near", "~ "),
         Operator("near", '~"'),
         Operator("near", "~;"),
+        Operator("near", ".."),
+        Operator("near", "."),
+        Operator("near", "-"),
+        Operator("near", "~:"),
+        Operator("near", ","),
+        Operator("near", "~="),
+        Operator("near", "~/"),
+        Operator("near", "”"),
+        Operator("near", "«"),
         Operator("eq", "~"),
         Operator("", "~"),
     ],
@@ -99,6 +108,11 @@ def test_extension_kind_help_comes_after_the_built_in_kinds():
 def test_invalid_operators(operator):
     with pytest.raises(ValueError, match="."):
         Filtering(operators=[operator])
+
+
+@pytest.mark.parametrize("symbol", ["~", "≈", "~~", "\u001c"])
+def test_valid_operator_symbols(symbol):
+    assert Filtering(operators=[Operator("near", symbol)]).operators == {"near": symbol}
 
 
 def test_conflicting_operators():

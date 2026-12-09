@@ -109,7 +109,7 @@ placeholders only.
 
 | Name | Meaning |
 | --- | --- |
-| `django.filter_q(record, fields, bindings=None, *, filtering=None, model=None, registry=None) -> Q` | The Django `Q` of a record. |
+| `django.filter_q(record, fields, bindings=None, *, model, filtering=None, registry=None) -> Q` | The Django `Q` of a record. |
 | `adorm.filter_q(...)` | The same, a coroutine returning an adorm `Q`. |
 | `register(kind, op, translator)`, `REGISTRY`, `regex_errors()` | In each of the two modules. |
 | `database.PathBinding(path, to_db=None, source="time", unit=None)` | A field read from one path. |

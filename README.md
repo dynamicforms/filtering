@@ -28,6 +28,7 @@ Python plugins are extras:
 | `fastapi-viewsets` | filter query parameters for fastapi-viewsets lists (`dynamicforms_filtering.fastapi_viewsets`) |
 | `i18n` | a translator for descriptions on vue-i18n-python (`dynamicforms_filtering.i18n`) |
 | `icu` | the `locale` collation of the in-memory executor through PyICU |
+| `tzdata` | the IANA zone database, for systems without one |
 
 ```sh
 pip install "dynamicforms-filtering[django,i18n]"

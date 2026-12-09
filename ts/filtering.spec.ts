@@ -21,6 +21,7 @@ describe('createFiltering', () => {
   it.each([
     [[{ name: 'near', symbol: '~' }], false],
     [[{ name: 'near', symbol: '≈' }], false],
+    [[{ name: 'near', symbol: '\u001c' }], false],
     [
       [
         { name: 'near', symbol: '~' },
@@ -36,6 +37,15 @@ describe('createFiltering', () => {
     [[{ name: 'near', symbol: '~ ' }], true],
     [[{ name: 'near', symbol: '~"' }], true],
     [[{ name: 'near', symbol: '~;' }], true],
+    [[{ name: 'near', symbol: '..' }], true],
+    [[{ name: 'near', symbol: '.' }], true],
+    [[{ name: 'near', symbol: '-' }], true],
+    [[{ name: 'near', symbol: '~:' }], true],
+    [[{ name: 'near', symbol: ',' }], true],
+    [[{ name: 'near', symbol: '~=' }], true],
+    [[{ name: 'near', symbol: '~/' }], true],
+    [[{ name: 'near', symbol: '”' }], true],
+    [[{ name: 'near', symbol: '«' }], true],
     [[{ name: 'range', symbol: '~' }], true],
     [
       [

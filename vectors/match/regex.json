@@ -79,8 +79,7 @@
       "text": "name:/\\bnov/",
       "locale": "sl",
       "rows": [{"name": "Ana Novak"}, {"name": "Janovič"}, {"name": "čnov"}],
-      "expect": [0, 2],
-      "memoryOnly": true
+      "expect": [0, 2]
     },
     {
       "name": ". does not match line terminators",
@@ -96,8 +95,7 @@
       "text": "name:/^a.b$/",
       "locale": "sl",
       "rows": [{"name": "a😀b"}, {"name": "ab"}],
-      "expect": [0],
-      "memoryOnly": true
+      "expect": [0]
     },
     {
       "name": "counted quantifier",

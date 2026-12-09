@@ -210,7 +210,8 @@ const CHECKS: Record<string, (item: JsonObject, where: string) => void> = {
     if (oneOf(item, ['record', 'error'], where) === 'record') {
       checkRecord(item.record, where);
     } else {
-      checkError(item.error, where, { position: true });
+      // The zone is an option of parse, not text: its error has no position.
+      checkError(item.error, where, { position: (item.error as JsonObject).code !== 'filtering.unknown_zone' });
       ensure(!Object.hasOwn(item.error as JsonObject, 'path'), `${where}: path in a parse error`);
     }
   },

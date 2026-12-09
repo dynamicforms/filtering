@@ -22,6 +22,9 @@ describe('portable subset', () => {
     '(a|b)*',
     '(a+){2}',
     '(a*)?',
+    '(a|a)*b',
+    'a{1000}',
+    '(a{100}){10}',
   ])('accepts %j', (pattern) => {
     expect(isPortableRegex(pattern, 200)).toBe(true);
   });
@@ -53,6 +56,8 @@ describe('portable subset', () => {
     ['[a', 'unclosed class'],
     ['a{2', 'unclosed repetition'],
     ['\\', 'trailing backslash'],
+    ['a{1000}b', 'size above 1000'],
+    ['(a{100}){11}', 'size above 1000'],
   ])('refuses %j (%s)', (pattern) => {
     expect(isPortableRegex(pattern, 200)).toBe(false);
   });
@@ -98,5 +103,48 @@ describe('compiled semantics', () => {
 
   it('is null outside the subset', () => {
     expect(compileRegex('(a+)+')).toBeNull();
+  });
+
+  it.each([
+    ['a\\Wb', 'asb', false],
+    ['a\\Wb', 'akb', false],
+    ['a\\Wb', 'aib', false],
+    ['a[\\W]b', 'aKb', false],
+    ['a\\Wb', 'a\u017fb', true],
+    ['k', '\u212a', true],
+    ['s', '\u017f', false],
+    ['i', '\u0131', false],
+    ['i', '\u0130', false],
+    ['\u0131', 'I', false],
+    ['[^\\Wx]', 'y', true],
+    ['[^\\Wx]', 'x', false],
+    ['[^\\Wx]', '-', false],
+    ['[\\Dx]', 'X', true],
+    ['[\\Dx]', '5', false],
+    ['(a?)*b', 'aab', true],
+    ['^a{2,3}$', 'aaaa', false],
+    ['', '', true],
+  ])('matches %j against %j: %s', (pattern, text, found) => {
+    expect(test(pattern, text)).toBe(found);
+  });
+
+  it.each([
+    ['(a|a)*b', 'a'.repeat(30)],
+    ['.*.*.*.*.*.*x', 'a'.repeat(200)],
+    ['(a?){25}a{25}', 'a'.repeat(24)],
+    ['.*.*x', 'a'.repeat(100_000)],
+  ])('matches %j in linear time', (pattern, text) => {
+    const start = performance.now();
+    expect(test(pattern, text)).toBe(false);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+});
+
+describe('translation', () => {
+  it('keeps negations as negated classes', () => {
+    const regex = new RegExp(translateRegex('a\\W[\\Dx]')!, 'iu');
+    expect(regex.test('a-y')).toBe(true);
+    expect(regex.test('asy')).toBe(false);
+    expect(regex.test('a-5')).toBe(false);
   });
 });

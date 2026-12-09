@@ -86,7 +86,7 @@ describe('describe generic records', () => {
         FIELDS,
         en,
       ),
-    ).toBe('(Name is Ana or Name is Eva) and not Name is Bor or Name is Jan');
+    ).toBe('(Name is Ana or Name is Eva) and not (Name is Bor or Name is Jan)');
     expect(filtering.describe(record({ any: [name('Ana'), { all: [name('Eva')] }] }), FIELDS, en)).toBe(
       'Name is Ana or Name is Eva',
     );

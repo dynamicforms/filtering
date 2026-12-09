@@ -1,4 +1,4 @@
-import type { KindContext } from '../types';
+import type { KindContext, OperandKind } from '../types';
 
 import { scalarKind } from './scalar-kind';
 
@@ -33,7 +33,7 @@ export function formatNumber(value: string, context: KindContext): string {
   return value.replace('.', context.conventions.decimal);
 }
 
-export const numberKind = scalarKind<string, number>({
+export const numberKind: OperandKind<string> = scalarKind<string, number>({
   name: 'number',
   help: ['format', 'compare'],
   parse: (text, context) => parseNumber(text, context.conventions.decimal),

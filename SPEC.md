@@ -47,7 +47,7 @@ packages, not the record format.
 | **canonical value** | The JSON value a condition carries for its kind; one value has exactly one canonical form. |
 | **period** | A canonical value that denotes a half-open interval `[start, end)`: a date pattern (`2026-08`) or a time of day (`09:00`). |
 | **filter text** | The text a user types. |
-| **token** | A maximal run of filter text characters that are not whitespace outside double quotes (§4.1). |
+| **token** | A maximal run of filter text characters that are not whitespace outside quotes (§4.1). |
 | **term** | One token, parsed: optional negation, optional field prefix, one or more alternatives. |
 | **alternative** | One operand with its syntax operator (`/re/`, `>x`, `=x`, `a..b`, plain `x`, `=""`). |
 | **syntax operator** | The operator an alternative is written with: `plain`, `eq`, `gt`, `gte`, `lt`, `lte`, `range`, `regex`, `empty`, or an extension's. |
@@ -230,10 +230,22 @@ The parser reads the filter text as a sequence of Unicode code points. **Whitesp
 the Unicode `White_Space` property: U+0009–U+000D, U+0020, U+0085, U+00A0, U+1680, U+2000–U+200A, U+2028, U+2029,
 U+202F, U+205F, U+3000. **Digits** are ASCII `0`–`9` only.
 
-The double quote `"` (U+0022) toggles quoting. Every code point between an opening and a closing quote is **quoted**;
-quote characters themselves belong to no operand. A quoted code point is literal: it never acts as syntax
-(`!`, `:`, `;`, `/`, `>`, `<`, `=`, `..`) and never ends a token. Outside quotes, whitespace ends a token. A token may
-consist of several quoted and unquoted runs (`surname:"Ana Marija"`, `da"te cr"eated:2026`).
+Quoting uses these pairs of an opening and a closing quote:
+
+| Opening | Closing | Example |
+| --- | --- | --- |
+| `"` U+0022 | `"` U+0022 | `"Ana Marija"` |
+| `„` U+201E | `“` U+201C | `„Ana Marija“` |
+| `“` U+201C | `”` U+201D | `“Ana Marija”` |
+| `»` U+00BB | `«` U+00AB | `»Ana Marija«` |
+| `«` U+00AB | `»` U+00BB | `«Ana Marija»` |
+
+Outside quotes, an opening quote opens a quoted run; inside it, only the closing quote of the same pair closes it, and
+every other quote character is a quoted code point. A closing quote that is not an opening quote (`”`) is an ordinary
+code point outside quotes. Every code point between an opening and its closing quote is **quoted**; the two quote
+characters belong to no operand. A quoted code point is literal: it never acts as syntax (`!`, `:`, `;`, `/`, `>`,
+`<`, `=`, `..`) and never ends a token. Outside quotes, whitespace ends a token. A token may consist of several quoted
+and unquoted runs (`surname:"Ana Marija"`, `da"te cr"eated:2026`).
 
 In the grammar below, a quoted literal such as `":"` matches only an **unquoted** code point; `char` matches any code
 point of a token, quoted or not. The text of an operand is the concatenation of its code points, quotes removed.
@@ -249,7 +261,9 @@ value       = [ alternative ] , { ";" , [ alternative ] } ;
 alternative = regex | comparison | empty | equality | range | plain ;
 regex       = "/" , char , { char } , "/" ;           (* the whole alternative; FLT-TXT-010 *)
 comparison  = ( ">=" | "<=" | ">" | "<" ) , operand ;
-empty       = "=" , '""' ;                            (* "=" and an empty quoted run, nothing else *)
+empty       = "=" , open , close ;                    (* "=" and an empty quoted run, nothing else *)
+open        = '"' | "„" | "“" | "»" | "«" ;           (* an opening quote, §4.1 *)
+close       = '"' | "“" | "”" | "«" | "»" ;           (* the closing quote of the same pair *)
 equality    = "=" , operand ;
 range       = [ operand ] , ".." , [ operand ] ;      (* first unquoted "..", at least one operand *)
 plain       = operand ;
@@ -343,7 +357,7 @@ Syntax operators: plain → `eq`, `=`, comparisons, range, `empty`. Row values: 
 
 ### 5.5 `duration`
 
-Text forms (units in any letter case):
+Text forms (unit letters ASCII, in either case: `30S` is a duration, `30ſ` is not):
 
 | Form | Example | Seconds |
 | --- | --- | --- |
@@ -353,7 +367,8 @@ Text forms (units in any letter case):
 | clock: `H:MM` or `H:MM:SS` (H any number of digits) | `1:30`, `0:45:30` | 5400, 2730 |
 | bare number, when the field has the `unit` option | `30` with `"unit": "min"` | 1800 |
 
-A text whose value is not a whole number of seconds is not a duration. Canonical value: integer seconds. Syntax
+A text whose value is not a whole number of seconds, or is more than 2⁵³ − 1 seconds (`Number.MAX_SAFE_INTEGER`), is
+not a duration (FLT-OPD-006). Canonical value: integer seconds. Syntax
 operators: plain → `eq`, `=`, comparisons, range, `empty`. Row values: numbers in the field's `valueUnit` (default
 `s`), ISO 8601 durations `P[nD][T[nH][nM][n[.f]S]]`, Python `datetime.timedelta`.
 
@@ -386,8 +401,8 @@ The library ships the table for every CLDR locale (FLT-LOC-001); the columns abo
 
 - **FLT-DSC-001** `describe(record, fields, t)` MUST return the description of the record in the language of `t`,
   built only from catalogue keys (FLT-DSC-008) through `t`, with the parameters this section names. It MUST return
-  the empty string for `where: null`. Given the same record, fields and catalogue, the TS and Python implementations
-  MUST return the same string.
+  the empty string for `where: null`. A field name that is not in `fields` is described by the name. Given the same
+  record, fields and catalogue, the TS and Python implementations MUST return the same string.
 - **FLT-DSC-002** A root `all` MUST be described as its children's descriptions joined with
   `filtering.describe.and`; the first code point of the result is upper-cased with the Unicode default mapping.
 - **FLT-DSC-003** A group with a `term` annotation MUST be described as `filtering.describe.term {field, condition}`:
@@ -399,7 +414,11 @@ The library ships the table for every CLDR locale (FLT-LOC-001); the columns abo
   values (FLT-DSC-004) in order of first appearance joined with `filtering.describe.or` (`Clock is 0:00 or 21:30`).
   The phrases of `contains` and `regex` are not merged: their messages enclose the value in delimiters. A two-node
   `all` of the group described by FLT-DSC-004 as a range has the `between` phrase. A `not` whose child carries a
-  `term` with `negated: true` MUST be described as `filtering.describe.notTerm {field, condition}`.
+  `term` with `negated: true` MUST be described as `filtering.describe.notTerm {field, condition}`. A group with a
+  `term` and without nodes (a term no field reads, FLT-TXT-020) MUST be described as
+  `filtering.describe.noMatch {text}` with `text` the term's text without the `!` of a negated term; under such a
+  `not`, as `filtering.describe.not {content}` over `filtering.describe.group {content}` of that phrase
+  (`Not (“x” matches nothing)`).
 - **FLT-DSC-004** The condition phrase of a condition MUST be `filtering.describe.op.<op> {value}` with `value`
   formatted by its kind (FLT-DSC-006); `in` formats the labels of its codes joined with `filtering.describe.or`;
   `empty` has no parameter. In an `all`, the root included, a `gte a` condition directly followed by an `lte b`
@@ -409,13 +428,16 @@ The library ships the table for every CLDR locale (FLT-LOC-001); the columns abo
 - **FLT-DSC-005** Nodes without a `term` annotation MUST be described generically: a condition as
   `filtering.describe.condition {field, condition}` (field label, phrase); `any` and `all` as their descriptions
   (FLT-DSC-004 for a range) joined with `or`/`and`, wrapped in `filtering.describe.group {content}` when there is
-  more than one and the group is nested in another group with more than one child; `not` as
-  `filtering.describe.not {content}`.
-- **FLT-DSC-006** Every kind MUST format its canonical value as a text form of the record locale that parses back to
-  the same canonical value for that kind and locale (`format` then `parse` is the identity): `number` with
-  `L.decimal`; date periods as `Y`, `Qn.Y`, `Wn.Y`, and day and month in `L.dateOrder` with `L.dateSeparator`;
-  `time` as `H:MM[:SS]`, with `am`/`pm` when `L.hour12`; `duration` as the shortest unit sequence (`1h30min`);
-  `text` as the value. Vectors: `vectors/format/`.
+  more than one and the group is the operand of a `not` or nested in another group with more than one child; `not`
+  as `filtering.describe.not {content}`. An `all` without children, other than the root `all` (FLT-DSC-002), MUST
+  be described as `filtering.describe.everyRow`, an `any` without children as `filtering.describe.noRow`.
+- **FLT-DSC-006** Every kind MUST format its canonical value as an operand of the record locale (the text of one
+  operand, quotes removed, §4.1) that the kind reads back as a plain operand to the same canonical value for that
+  kind and locale (`format` then reading the operand is the identity): `number` with `L.decimal`; date periods as
+  `Y`, `Qn.Y`, `Wn.Y`, and day and month in `L.dateOrder` with `L.dateSeparator`; `time` as `H:MM[:SS]`, with
+  `am`/`pm` when `L.hour12`; `duration` as the shortest unit sequence (`1h30min`); `text` as the value. The operand
+  is not filter text: written into filter text it needs quotes when it contains whitespace or syntax (`"a b"`,
+  `";"`), and a text value containing `"` has no filter text form. Vectors: `vectors/format/`.
 - **FLT-DSC-007** `errorText(error, t)` MUST return `t("filtering.errors.<code>", params)` where `<code>` is the error
   code without its namespace and `params` are the error's params plus `column`, the position counted from 1, for an
   error with a position.
@@ -442,9 +464,10 @@ The library ships the table for every CLDR locale (FLT-LOC-001); the columns abo
   `ERROR_NAMESPACE = "filtering"`.
 - **FLT-ERR-002** `parse` MUST NOT throw for any text: it returns `{record, error}` with exactly one of them
   non-null. Only the first error in text order is reported; with an error, `record` is `null`.
-- **FLT-ERR-003** `validate(record, fields)` MUST return the first error in document order or `null`. Executors MUST
-  validate before executing and raise `FilteringError` (Python exception; TS class extending `Error`) carrying the
-  error object.
+- **FLT-ERR-003** `validate(record, fields)` MUST return the first error in document order or `null`, and MUST NOT
+  throw for any JSON value, whatever its nesting depth: a structurally valid record nested deeper than
+  `limits.depth` gives `too_complex`. Executors MUST validate before executing and raise `FilteringError` (Python
+  exception; TS class extending `Error`) carrying the error object.
 - **FLT-ERR-004** The error codes are exactly these, with these params:
 
   | Code | Raised by | Params | When |
@@ -462,7 +485,7 @@ The library ships the table for every CLDR locale (FLT-LOC-001); the columns abo
   | `unknown_field` | validate | `field` | The condition names a field not in the field list. |
   | `unsupported_kind` | validate | `kind`, `field` | The condition's kind is not one of the field's kinds, or not registered. |
   | `zone_required` | parse, validate | — | A condition's kind needs a zone and there is none. |
-  | `unknown_zone` | parse, validate | `zone` | The zone is not an IANA zone name the platform knows. |
+  | `unknown_zone` | parse, validate | `zone` | The zone is not a name of the shipped IANA table, or the platform lacks its zone (FLT-FMT-009). |
   | `too_long` | parse | `limit` | The text is longer than the limit (FLT-TXT-024). |
   | `too_complex` | parse, validate | `limit` | The record has more conditions or a deeper nesting than the limits. |
   | `collation_unavailable` | executor construction | `collation` | The locale collation is requested where it is not available (FLT-MCH-008). |
@@ -525,9 +548,10 @@ The library ships the table for every CLDR locale (FLT-LOC-001); the columns abo
 - **FLT-EXT-006** Both implementations MUST export helpers that build a kind from a parse function and an ordering
   (`scalarKind`, `scalar_kind`), and from a period parse function (`periodKind`, `period_kind`), with the plain,
   comparison, range and empty mappings of §5.2 and the period semantics of FLT-MCH-011.
-- **FLT-EXT-010** An extension operator MUST be declared as `{name, symbol}`: `symbol` is one or more code points
-  that are not whitespace, quote, digit or letter and that do not start a built-in operator (`>`, `<`, `=`, `/`,
-  `!`). An alternative whose unquoted first code points are the symbol is that syntax operator with the rest as its
+- **FLT-EXT-010** An extension operator MUST be declared as `{name, symbol}`: `symbol` is one or more code points,
+  none of which is whitespace (§4.1), a quote character of §4.1 (opening or closing), a letter (`L*`), a decimal
+  digit (`Nd`) or a code point of the built-in syntax and operands: `!`, `:`, `;`, `/`, `>`, `<`, `=`, `.`, `,`, `-`.
+  An alternative whose unquoted first code points are the symbol is that syntax operator with the rest as its
   operand; the longest matching symbol wins. `createFiltering` MUST throw/raise `ValueError` for a conflicting or
   invalid symbol. A kind accepts the operator by listing `name` in `syntax`.
 - **FLT-EXT-011** An extension record operator (a new `op`) MUST be matched by the kind's `match` and translated by
@@ -573,7 +597,11 @@ The library ships the table for every CLDR locale (FLT-LOC-001); the columns abo
   ensure_ascii=False, separators=(",", ":"))`.
 - **FLT-FMT-008** Readers MUST compare records structurally; the byte form of FLT-FMT-007 serves tests and caching.
 - **FLT-FMT-009** A record MUST have `zone` when a condition's kind has `needsZone` (`datetime`, `time`), else
-  `zone_required`. `zone` MUST be an IANA name the platform's time zone database knows (`unknown_zone`).
+  `zone_required`. `zone` MUST be a name of the shipped IANA table `dynamicforms_filtering/data/zones.json`
+  (`unknown_zone`): a `Zone` or `Link` name of the IANA time zone database release it names, exactly in its letter
+  case, without the zones of its `backward` and `factory` files and without names of system databases (`localtime`,
+  `posixrules`, `posix/…`, `right/…`). A link is evaluated as the zone it resolves to; parse writes `zone` as given.
+  A name whose zone the platform's time zone database lacks is `unknown_zone` too.
 - **FLT-FMT-010** `locale` MUST be a well-formed BCP 47 tag (`invalid_record` otherwise); an unknown but well-formed
   tag uses the lookup of FLT-LOC-002.
 
@@ -628,9 +656,12 @@ executors as FLT-PLG-013 states.
   `[s(a), e(b))`.
 - **FLT-MCH-012** `datetime`: `s` and `e` are the instants of 00:00 wall-clock time of the period's first and
   following day in the record zone; a wall-clock time in a gap is the first instant after the gap, one in an overlap
-  is its first occurrence. Row values are instants; fractional seconds are truncated to milliseconds in both
-  implementations. A string row value that is not a valid date-time (`2026-02-30`, `T24:00`, `10:60`) matches
-  nothing.
+  is its first occurrence. `s` of 0001-01-01 is −∞ and `e` of 9999-12-31 is +∞. Row values are instants;
+  fractional seconds are truncated to milliseconds in both implementations. Every valid date-time of years 0001–9999
+  is read, also when its offset or the record zone puts the instant outside those years (`0001-01-01T00:30+05:00`);
+  the offset of the record zone at an instant in the first day of year 1 or the last two days of 9999 (UTC) or
+  outside them is its offset at the nearest instant inside. A string row value that is not a valid date-time
+  (`2026-02-30`, `T24:00`, `10:60`) matches nothing.
 - **FLT-MCH-013** `date`: row values are calendar dates; `s` and `e` are days; no zone is involved.
 - **FLT-MCH-014** `time`: `v` is the time of day in milliseconds since midnight (a `datetime` row value's wall-clock
   time in the record zone); `e` of the last minute of the day is 24:00. Comparisons never cross midnight.
@@ -651,7 +682,9 @@ executors as FLT-PLG-013 states.
   `-0.5`, `-0` → `0`).
 - **FLT-OPD-005** Date periods MUST use the proleptic Gregorian calendar and years 0001–9999. Week `Wn.Y` is week n
   of ISO week-year Y (week 1 contains 4 January). Canonical forms zero-pad month, day and week to two digits.
-- **FLT-OPD-006** `duration` values MUST be whole non-negative seconds; a text whose value is not is not a duration.
+- **FLT-OPD-006** `duration` values MUST be whole non-negative seconds of at most 2⁵³ − 1; a text whose value is not
+  is not a duration. Unit names match ASCII letters in either case only, without Unicode case folding (`ſ` is not
+  `s`).
 - **FLT-OPD-007** `choice` codes are strings; an integer row value is compared as its decimal string.
 
 ### 7.9 `FLT-OPR-` — operators
@@ -679,13 +712,26 @@ executors as FLT-PLG-013 states.
   classchar   = ? any code point except "\", "]" ? ;
   ```
 
-  `\d` is `[0-9]`, `\w` is `[A-Za-z0-9_]`, `\s` the whitespace of §4.1, `\b` the boundary between `\w` and
-  non-`\w`; `.` is any code point except U+000A, U+000D, U+2028, U+2029. `{m,n}` requires m ≤ n ≤ 1000. A
-  quantified group whose content contains an unbounded quantifier (`*`, `+`, `{m,}`) under an unbounded quantifier
-  (`(a+)+`, `(a*)*`) is refused. The pattern is at most `limits.regexLength` code points.
-- **FLT-OPR-006** Implementations MUST translate the subset into the native dialect (TS `RegExp` with flags `iu`,
-  Python `re` with `IGNORECASE`, PostgreSQL ARE with `~*`) with the semantics of FLT-OPR-005, never pass a pattern
-  through unchanged.
+  `\d` is `[0-9]`, `\w` is `[A-Za-z0-9_]`, `\s` the whitespace of §4.1, `\b` the boundary between a code point that
+  matches `\w` and one that does not (or the start or end of the text); `.` is any code point except U+000A, U+000D,
+  U+2028, U+2029. `\D`, `\W`, `\S`, `[^…]`, and `\D`, `\W`, `\S` inside a class, match exactly the code points the
+  non-negated form does not match. `{m,n}` requires m ≤ n ≤ 1000. A quantified group whose content contains an
+  unbounded quantifier (`*`, `+`, `{m,}`) under an unbounded quantifier (`(a+)+`, `(a*)*`) is refused. The *size* of
+  a pattern, at most 1000, counts every atom other than a group once per copy: a piece with `{m,n}` has n copies of
+  its atom, with `{m}` or `{m,}` m copies, with `*`, `+` or `?` one copy, and never fewer than one (`a{1000}` has
+  size 1000, `(ab){2,3}` size 6). The pattern is at most `limits.regexLength` code points.
+
+  Matching is case-insensitive: the case form of a code point is its Unicode default lower-case mapping when that is
+  one code point, else the code point itself; a code point matches a literal when their case forms are equal, and a
+  set (`.`, a class, `\d`, `\w`, `\s`) when the set contains a code point of the same case form. The case form takes
+  no locale tailoring: `ı` (U+0131) and `İ` (U+0130) match only themselves, `K` (U+212A) matches `k`, `ſ` (U+017F)
+  does not match `s`.
+- **FLT-OPR-006** The in-memory executors MUST match the subset with the semantics of FLT-OPR-005 in time linear in
+  the length of the text for a given pattern (TS `compileRegex`, Python `compile_matcher`), never with a backtracking
+  engine. The database executors MUST translate the subset into the native dialect (PostgreSQL ARE with `~*`, Python
+  `re` with `IGNORECASE` for SQLite), never pass a pattern through unchanged, and write every negation as a negated
+  class (never as an explicit complement, which case-insensitive matching widens); case-insensitivity follows the
+  engine. TS `translateRegex` gives the same translation for `RegExp` with flags `iu`.
 
 ### 7.10 `FLT-PKG-` — packaging
 
@@ -700,7 +746,7 @@ executors as FLT-PLG-013 states.
   | vue-grid fields | `./vue-grid` | — | — | `@dynamicforms/vue-grid`, `@dynamicforms/vuetify-inputs` (optional peers) |
   | adorm | — | `dynamicforms_filtering.adorm` | `adorm` | `adorm` |
   | Django ORM | — | `dynamicforms_filtering.django` | `django` | `Django` |
-  | fastapi-viewsets | `./fastapi-viewsets` | `dynamicforms_filtering.fastapi_viewsets` | `fastapi-viewsets` | `dynamicforms-fastapi-viewsets`, `pydantic` / `@dynamicforms/fastapi-viewsets` (optional peer) |
+  | fastapi-viewsets | `./fastapi-viewsets` | `dynamicforms_filtering.fastapi_viewsets` | `fastapi-viewsets` | Python: `dynamicforms-fastapi-viewsets`, `pydantic`; npm: — |
   | translator | — | `dynamicforms_filtering.i18n` | `i18n` | `vue-i18n-python` |
   | locale collation | — | (used by `memory`) | `icu` | `PyICU` |
   | vector runner | `./vectors` | `dynamicforms_filtering.vectors` | — | — |
@@ -709,8 +755,8 @@ executors as FLT-PLG-013 states.
   by both packages (npm `./locales/<language>.json`, `./locale-conventions.json`; Python package data).
 - **FLT-PKG-004** Both packages MUST carry the same version; every release publishes both.
 - **FLT-PKG-005** The core MUST work without `Intl` support beyond ECMAScript 2022 `String.prototype.normalize`
-  and, for zones, `Intl.DateTimeFormat` with `timeZone`; Python ≥ 3.11 with `zoneinfo` (and `tzdata` where the
-  system has no zone database).
+  and, for zones, `Intl.DateTimeFormat` with `timeZone`; Python ≥ 3.11 with `zoneinfo`. Where the system has no
+  zone database, the Python extra `tzdata` (the `tzdata` package) supplies every IANA zone.
 
 ### 7.11 `FLT-PLG-` — plugins that execute a record
 
@@ -739,10 +785,15 @@ executors as FLT-PLG-013 states.
   never as several conditions on one related row. Case-insensitivity and text order follow the database
   (`icontains`, the column's collation), not FLT-MCH-005 to -008; vectors marked `memoryOnly` (FLT-VEC-006) state
   where the result differs.
-- **FLT-PLG-014** The adorm executor: `async def filter_q(record, fields, bindings=None, *, filtering=None) ->
-  adorm.Q`. The Django executor: `def filter_q(record, fields, bindings=None, *, filtering=None) ->
-  django.db.models.Q`. Both share one translation core. A database error caused by a regex is re-raised as
-  `FilteringError` `invalid_regex` by the context manager `regex_errors()` that each module exports.
+- **FLT-PLG-014** The adorm executor: `async def filter_q(record, fields, bindings=None, *, model, filtering=None,
+  registry=None) -> adorm.Q`. The Django executor: `def filter_q(record, fields, bindings=None, *, model,
+  filtering=None, registry=None) -> django.db.models.Q`. Both share one translation core. `model` is the queried
+  model (`queryset.model`) and is required, so FLT-PLG-013 holds for every call; `None` raises `TypeError`. A database
+  error caused by a regex is re-raised as `FilteringError` `invalid_regex` by the context manager `regex_errors()`
+  that each module exports. `regex` conditions run on PostgreSQL (both executors) and SQLite (Django executor); the
+  Django executor raises `NotSupportedError` for a `regex` condition on any other database. SQLite evaluates the
+  pattern with Python's backtracking `re`, so FLT-OPR-006's linear-time guarantee holds on PostgreSQL only; SQLite
+  serves tests and single-user applications.
 - **FLT-PLG-020** The fastapi-viewsets plugin (Python) MUST provide `filtering_params(fields, *, text=False)`: a
   pydantic model for a viewset's filter model with the query parameter `filter` (a record as JSON) and, with
   `text=True`, `q` (filter text), `locale` and `zone`. Validation errors MUST surface as `PydanticCustomError` of type
@@ -782,8 +833,8 @@ executors as FLT-PLG-013 states.
 - **FLT-TXT-011** An alternative starting with unquoted `>=`, `<=`, `>`, `<` (longest first) MUST be a comparison with
   the rest as the operand; no rest gives `missing_operand` at the operator. An operator later in the alternative
   is text (`a>5`).
-- **FLT-TXT-012** An alternative that is exactly an unquoted `=` followed by an empty quoted run (`=""`) MUST be
-  `empty`.
+- **FLT-TXT-012** An alternative that is exactly an unquoted `=` followed by an empty quoted run of any quote pair
+  of §4.1 (`=""`, `=“”`) MUST be `empty`.
 - **FLT-TXT-013** An alternative starting with unquoted `=` MUST be an equality with the rest as the operand; no rest
   gives `missing_operand` at the `=`.
 - **FLT-TXT-014** An alternative with an unquoted `..` (the first such pair) MUST be a range; with neither end it

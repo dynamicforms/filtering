@@ -18,6 +18,12 @@ export default [
     languageOptions: { parserOptions: { project: './docs/.vitepress/tsconfig.json' } },
   },
   {
+    files: ['docs/examples/**/*.ts'],
+    languageOptions: { parserOptions: { project: './docs/examples/tsconfig.json' } },
+    // The examples import the package by name; the paths of their tsconfig resolve it to the sources.
+    settings: { 'import-x/resolver': { typescript: { project: './docs/examples/tsconfig.json' } } },
+  },
+  {
     ignores: [
       '.venv/*',
       'dist/*',

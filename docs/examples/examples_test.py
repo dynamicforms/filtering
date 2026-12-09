@@ -21,11 +21,29 @@ def test_extension_kind_and_operator(text, ids):
 
 
 def test_extension_kind_in_django():
-    pytest.importorskip("django")
-    from daypart_django import departure_q
-    from django.db.models import Q
+    django = pytest.importorskip("django")
+    from django.conf import settings
 
-    assert departure_q("departure:morning") == Q(first_leg__departs__gte=dt.time(6), first_leg__departs__lt=dt.time(12))
+    if not settings.configured:
+        settings.configure()
+        django.setup()
+    from daypart_django import departure_q
+    from django.db import models
+
+    class Leg(models.Model):
+        departs = models.TimeField()
+
+        class Meta:
+            app_label = "examples"
+
+    class Journey(models.Model):
+        first_leg = models.ForeignKey(Leg, on_delete=models.CASCADE)
+
+        class Meta:
+            app_label = "examples"
+
+    expected = models.Q(first_leg__departs__gte=dt.time(6), first_leg__departs__lt=dt.time(12))
+    assert departure_q("departure:morning", Journey) == expected
 
 
 def test_fastapi_viewsets():

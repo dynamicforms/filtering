@@ -50,7 +50,8 @@ export interface FormatOptions {
   field?: FieldDefinition;
 }
 
-const RESERVED_SYMBOL_START = new Set(['>', '<', '=', '/', '!']);
+/** Code points of the built-in syntax (§4): an extension operator symbol contains none of them (FLT-EXT-010). */
+const SYNTAX_CODE_POINTS = new Set([...'!:;/><=.,-', ...QUOTES.keys(), ...QUOTES.values()]);
 
 function checkOperator(operator: OperatorDefinition, names: Set<string>, symbols: Set<string>) {
   const { name, symbol } = operator;
@@ -59,9 +60,7 @@ function checkOperator(operator: OperatorDefinition, names: Set<string>, symbols
   }
   const cps = typeof symbol === 'string' ? codePoints(symbol) : [];
   const invalid =
-    !cps.length ||
-    RESERVED_SYMBOL_START.has(cps[0]) ||
-    cps.some((ch) => isWhitespace(ch) || QUOTES.has(ch) || ch === ';' || /[\p{L}\p{Nd}]/u.test(ch));
+    !cps.length || cps.some((ch) => isWhitespace(ch) || SYNTAX_CODE_POINTS.has(ch) || /[\p{L}\p{Nd}]/u.test(ch));
   if (invalid || symbols.has(symbol)) {
     throw new Error(`Operator symbol ${JSON.stringify(symbol)} of ${name} is invalid or already defined`);
   }

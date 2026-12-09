@@ -6,8 +6,8 @@ rows = [row async for row in Message.objects.filter(q)]
 ```
 
 Bindings, translators and the semantics are those of `dynamicforms_filtering.database`; a binding's `prepare()` may
-be a coroutine function, so a binding can resolve values with its own queries. With `model`, a condition on a path
-that crosses a multi-valued relation is an `Exists` subquery of its own (FLT-PLG-013).
+be a coroutine function, so a binding can resolve values with its own queries. `model` is the queried model: a
+condition on a path that crosses one of its multi-valued relations is an `Exists` subquery of its own (FLT-PLG-013).
 
 Regular expressions and the time of day of a date-time column (`PathBinding(source="datetime")`) use PostgreSQL SQL.
 """
@@ -19,9 +19,16 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
-from adorm import DataError, Exists, F, Func, ManyToMany, OuterRef, Q, ReverseForeignKey, Value
-from adorm.models import get_relations, registry as model_registry
-from adorm.query import Exact, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual, Query
+try:
+    from adorm import DataError, Exists, F, Func, ManyToMany, OuterRef, Q, ReverseForeignKey, Value
+    from adorm.models import get_relations, registry as model_registry
+    from adorm.query import Exact, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual, Query
+except ModuleNotFoundError as missing:
+    if missing.name is None or missing.name.split(".")[0] != "adorm":
+        raise
+    raise ImportError(
+        'dynamicforms_filtering.adorm needs the extra "adorm": pip install "dynamicforms-filtering[adorm]"'
+    ) from missing
 
 from .database import (
     Backend,
@@ -105,17 +112,17 @@ async def filter_q(
     fields: Fields,
     bindings: Bindings | None = None,
     *,
+    model: Any,
     filtering: Filtering | None = None,
-    model: Any = None,
     registry: Registry | None = None,
 ) -> Q:
     """The `Q` of the rows `record` selects; `Q()` for a `None` record or `where: null`.
 
     `bindings` maps field names to a path, a `PathBinding` or an object with `condition()` (and optionally a
     `prepare()`, awaited when it returns an awaitable); a field without a binding is read from the path of its name.
-    `model` is the queried adorm model class or its label. Raises `FilteringError` for a record that does not validate
-    against `fields` and `unsupported_operator` for a condition without a translator; `ValueError` for a binding of a
-    field not in `fields`."""
+    `model` is the queried adorm model class (`queryset.model`) or its label. Raises `FilteringError` for a record that
+    does not validate against `fields` and `unsupported_operator` for a condition without a translator; `ValueError`
+    for a binding of a field not in `fields`; `TypeError` for a `None` model."""
     plan = Plan(
         record, fields, bindings, filtering=filtering, backend=BACKEND, registry=registry or REGISTRY, model=model
     )

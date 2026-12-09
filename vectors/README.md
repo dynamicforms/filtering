@@ -27,7 +27,8 @@ Common keys:
 - `fields`: the name of a list in `fields.json`, or a field list inline.
 - `locale`: a BCP 47 tag; `zone`: an IANA zone name.
 - `error`: an error object of FLT-ERR-001 (`code` with the `filtering.` namespace, `params`, and `position` for
-  errors in filter text or `path` for errors in a record). Errors compare structurally; `params` is `{}` for an
+  errors in filter text or `path` for errors in a record; `unknown_zone` of parse has neither, the zone being an
+  option of parse). Errors compare structurally; `params` is `{}` for an
   error without parameters.
 - `record`: a record of SPEC §2, compared structurally (FLT-FMT-008), `term` annotations included.
 

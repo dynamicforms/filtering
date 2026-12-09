@@ -36,7 +36,9 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
-      - run: uv sync --locked
+      # PyICU (the `locale` collation vectors) builds against the system ICU
+      - run: sudo apt-get update && sudo apt-get install -y libicu-dev pkg-config
+      - run: uv sync --locked --group icu
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       # the adorm models of the test app are generated from its Django models
@@ -64,6 +66,8 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      # The packed declarations, type-checked by a consumer under bundler, node16 and nodenext.
+      - run: npm run types:check
       - run: npm run docs:build
       - uses: actions/upload-artifact@v7
         with:

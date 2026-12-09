@@ -135,6 +135,46 @@ describe('validate: fields, kinds, operators and values', () => {
       params: { limit: 2 },
     });
   });
+
+  it('gives too_complex for a record of any depth', () => {
+    let where: unknown = name('eq', 'a');
+    for (let level = 0; level < 200_000; level++) where = level % 2 ? { not: where } : { all: [where] };
+    expect(validate(record(where))).toEqual({
+      code: 'filtering.too_complex',
+      path: `/where${'/not/all/0'.repeat(8)}`,
+      params: { limit: 16 },
+    });
+  });
+
+  it('checks the structure of a record of any depth', () => {
+    let where: unknown = { field: 'name', kind: 'text' };
+    for (let level = 0; level < 200_000; level++) where = { not: where };
+    expect(validate(record(where))).toEqual({
+      code: 'filtering.invalid_record',
+      path: `/where${'/not'.repeat(200_000)}`,
+      params: {},
+    });
+  });
+
+  it('checks a value of any depth', () => {
+    let value: unknown = Number.NaN;
+    for (let level = 0; level < 200_000; level++) value = level % 2 ? [value] : { v: value };
+    expect(validate(record(name('eq', value)))).toEqual({
+      code: 'filtering.invalid_record',
+      path: '/where',
+      params: {},
+    });
+  });
+
+  it('reports a JSON value of any depth as invalid_value', () => {
+    let value: unknown = { v: null };
+    for (let level = 0; level < 200_000; level++) value = [value];
+    expect(validate(record(name('eq', value)))).toEqual({
+      code: 'filtering.invalid_value',
+      path: '/where/value',
+      params: { value: `${'['.repeat(200_000)}{"v":null}${']'.repeat(200_000)}`, field: 'Name' },
+    });
+  });
 });
 
 describe('record helpers', () => {

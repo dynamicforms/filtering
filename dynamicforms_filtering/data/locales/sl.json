@@ -28,6 +28,9 @@
       "condition": "{field} {condition}",
       "group": "({content})",
       "not": "ne {content}",
+      "noMatch": "»{text}« ne ustreza ničemur",
+      "everyRow": "vsaka vrstica",
+      "noRow": "nobena vrstica",
       "op": {
         "contains": "vsebuje »{value}«",
         "eq": "je {value}",

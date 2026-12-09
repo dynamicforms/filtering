@@ -1,9 +1,11 @@
 """Date and time periods (§5.3, §5.4), instants in a zone (FLT-MCH-012) and the row values that carry them."""
 
 import datetime as dt
+import json
 import re
 
-from functools import lru_cache
+from functools import cache, lru_cache
+from importlib.resources import files
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .conventions import LocaleConventions
@@ -199,13 +201,29 @@ def format_time(value: str, conventions: LocaleConventions) -> str:
 # Zones and instants
 
 
+@cache
+def _zone_table() -> tuple[frozenset[str], dict[str, str]]:
+    data = json.loads((files(__package__) / "data" / "zones.json").read_text(encoding="utf-8"))
+    return frozenset(data["zones"]), data["links"]
+
+
+def canonical_zone(name: object) -> str | None:
+    """The zone a name of the shipped IANA table (FLT-FMT-009) resolves to: the name itself or a link's target."""
+    if not isinstance(name, str):
+        return None
+    zones, links = _zone_table()
+    return name if name in zones else links.get(name)
+
+
 @lru_cache(maxsize=256)
 def zone_info(name: str) -> ZoneInfo | None:
-    """The zone of an IANA name, or None when the platform does not know it."""
-    if not isinstance(name, str) or not name[:1].isascii() or not name[:1].isalpha() or ".." in name:
+    """The zone of a name of the shipped IANA table, or None when the name is not in it or the platform lacks its
+    zone."""
+    canonical = canonical_zone(name)
+    if canonical is None:
         return None
     try:
-        return ZoneInfo(name)
+        return ZoneInfo(canonical)
     except (ZoneInfoNotFoundError, ValueError, OSError):
         return None
 
@@ -218,37 +236,53 @@ def _day_ms(value: dt.datetime | dt.time) -> int:
     return ((value.hour * 60 + value.minute) * 60 + value.second) * 1000 + value.microsecond // 1000
 
 
-def _offset(zone: ZoneInfo, naive_utc: dt.datetime) -> dt.timedelta:
-    return zone.fromutc(naive_utc.replace(tzinfo=zone)).utcoffset()  # type: ignore[return-value]
+_EPOCH = dt.datetime(1970, 1, 1)
+# Instants whose UTC date-time and wall-clock time in every zone `datetime` represents.
+_OFFSET_RANGE = (_utc_ms(dt.datetime(1, 1, 2)), _utc_ms(dt.datetime(9999, 12, 30)))
 
 
-def wall_to_instant(wall: dt.datetime, zone: ZoneInfo) -> int:
-    """Epoch milliseconds of the naive wall-clock time `wall` in `zone`: a time in a gap is the first instant after
-    the gap, a time in an overlap its first occurrence."""
-    wall = wall.replace(tzinfo=None, fold=0)
-    before = zone.utcoffset(wall)
-    after = zone.utcoffset(wall.replace(fold=1))
-    utc = wall - before  # type: ignore[operator]
-    if before >= after:  # type: ignore[operator]
-        return _utc_ms(utc)
-    low, high = wall - after, utc  # type: ignore[operator]
-    while high - low > dt.timedelta(seconds=1):
-        middle = low + (high - low) / 2
-        middle = middle.replace(microsecond=0)
-        if _offset(zone, middle) == before:
+def zone_offset(ms: int, zone: ZoneInfo) -> int:
+    """Offset of `zone` from UTC at the instant `ms`, in milliseconds; an instant in the first day of year 1 or the
+    last two days of 9999 (UTC) or outside them has the offset of the nearest instant inside."""
+    seconds = min(max(ms, _OFFSET_RANGE[0]), _OFFSET_RANGE[1]) // 1000
+    utc = (_EPOCH + dt.timedelta(seconds=seconds)).replace(tzinfo=zone)
+    return zone.fromutc(utc).utcoffset() // dt.timedelta(milliseconds=1)  # type: ignore[operator]
+
+
+def wall_ms_to_instant(wall: int, zone: ZoneInfo) -> int:
+    """The instant of the wall-clock milliseconds `wall` (days since 1970-01-01 × day + time of day) in `zone`: a time
+    in a gap is the first instant after the gap, a time in an overlap its first occurrence."""
+    before = zone_offset(wall - DAY_MS, zone)
+    after = zone_offset(wall + DAY_MS, zone)
+    candidates = sorted(
+        instant for instant in {wall - before, wall - after} if instant + zone_offset(instant, zone) == wall
+    )
+    if candidates:
+        return candidates[0]
+    low, high = sorted((wall - before, wall - after))
+    low_offset = zone_offset(low, zone)
+    while high - low > 1:
+        middle = (low + high) // 2
+        if zone_offset(middle, zone) == low_offset:
             low = middle
         else:
             high = middle
-    return _utc_ms(high)
+    return high
+
+
+def wall_to_instant(wall: dt.datetime, zone: ZoneInfo) -> int:
+    """Epoch milliseconds of the naive wall-clock time `wall` in `zone` (see `wall_ms_to_instant`)."""
+    return wall_ms_to_instant(_utc_ms(wall.replace(tzinfo=None)), zone)
 
 
 def day_start(day: int, zone: ZoneInfo) -> float:
-    """Epoch milliseconds of 00:00 wall-clock time of the day ordinal `day` in `zone`; infinite outside 0002–9999."""
+    """Epoch milliseconds of 00:00 wall-clock time of the day ordinal `day` in `zone`; −∞ for 0001-01-01 and earlier,
+    +∞ after 9999-12-31."""
     if day <= 1:
         return NEG_INF
-    if day >= MAX_ORDINAL:
+    if day > MAX_ORDINAL:
         return POS_INF
-    return wall_to_instant(dt.datetime.fromordinal(day), zone)
+    return wall_ms_to_instant((day - EPOCH_ORDINAL) * DAY_MS, zone)
 
 
 _DATE = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})")
@@ -271,7 +305,8 @@ def row_date(value: object) -> int | None:
     return None
 
 
-def _wall(match: re.Match[str]) -> tuple[dt.datetime, int] | None:
+def _wall(match: re.Match[str]) -> int | None:
+    """Wall-clock milliseconds of a date-time text, or None when it is not a valid date-time."""
     year, month, day = int(match[1]), int(match[2]), int(match[3])
     if not _valid_day(year, month, day):
         return None
@@ -279,7 +314,7 @@ def _wall(match: re.Match[str]) -> tuple[dt.datetime, int] | None:
     if hour > 23 or minute > 59 or second > 59:
         return None
     millis = int((match[7] or "")[:3].ljust(3, "0"))
-    return dt.datetime(year, month, day, hour, minute, second), millis
+    return (ordinal(year, month, day) - EPOCH_ORDINAL) * DAY_MS + ((hour * 60 + minute) * 60 + second) * 1000 + millis
 
 
 def _offset_ms(text: str) -> int | None:
@@ -294,26 +329,22 @@ def _offset_ms(text: str) -> int | None:
 
 def row_instant(value: object, zone: ZoneInfo) -> int | None:
     """Epoch milliseconds of a `datetime` row value; a value without an offset is wall-clock time in `zone`."""
-    try:
-        if isinstance(value, dt.datetime):
-            wall = value.replace(tzinfo=None)
-            if value.utcoffset() is None:
-                return wall_to_instant(wall.replace(microsecond=0), zone) + value.microsecond // 1000
-            offset = value.utcoffset() // dt.timedelta(milliseconds=1)  # type: ignore[operator]
-            return _utc_ms(wall) - offset
-        if isinstance(value, dt.date):
-            return wall_to_instant(dt.datetime(value.year, value.month, value.day), zone)
-        if isinstance(value, str) and (match := _DATETIME.fullmatch(value)):
-            parsed = _wall(match)
-            if parsed is None:
-                return None
-            wall, millis = parsed
-            if match[8] is None:
-                return wall_to_instant(wall, zone) + millis
-            offset = _offset_ms(match[8])
-            return None if offset is None else _utc_ms(wall) + millis - offset
-    except (OverflowError, ValueError):
-        return None
+    if isinstance(value, dt.datetime):
+        offset = value.utcoffset()
+        wall = _utc_ms(value.replace(tzinfo=None))
+        if offset is None:
+            return wall_ms_to_instant(wall, zone)
+        return wall - offset // dt.timedelta(milliseconds=1)
+    if isinstance(value, dt.date):
+        return wall_ms_to_instant((value.toordinal() - EPOCH_ORDINAL) * DAY_MS, zone)
+    if isinstance(value, str) and (match := _DATETIME.fullmatch(value)):
+        wall = _wall(match)
+        if wall is None:
+            return None
+        if match[8] is None:
+            return wall_ms_to_instant(wall, zone)
+        offset = _offset_ms(match[8])
+        return None if offset is None else wall - offset
     return None
 
 
@@ -332,14 +363,7 @@ def row_time_of_day(value: object, zone: ZoneInfo) -> int | None:
     if isinstance(value, dt.date) and not isinstance(value, dt.datetime):
         return 0
     if isinstance(value, str) and (match := _DATETIME.fullmatch(value)) and match[8] is None:
-        parsed = _wall(match)
-        return None if parsed is None else _day_ms(parsed[0]) + parsed[1]
+        wall = _wall(match)
+        return None if wall is None else wall % DAY_MS
     instant = row_instant(value, zone)
-    if instant is None:
-        return None
-    try:
-        utc = dt.datetime(1970, 1, 1) + dt.timedelta(milliseconds=instant)
-        local = utc.replace(tzinfo=dt.UTC).astimezone(zone)
-    except (OverflowError, ValueError):
-        return None
-    return _day_ms(local)
+    return None if instant is None else (instant + zone_offset(instant, zone)) % DAY_MS

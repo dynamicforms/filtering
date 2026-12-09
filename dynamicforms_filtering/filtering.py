@@ -11,13 +11,14 @@ from .conventions import is_well_formed, LocaleConventions, lookup, merged_table
 from .describe import describe_record, error_text, help_html, help_sections, HelpSection, Translate
 from .errors import ErrorObject
 from .fields import check_fields, field_list, FieldDefinition
+from .fold import WHITESPACE
 from .kinds import Alternative, BUILT_IN_KINDS, KindContext, OperandKind
 from .parse import parse_text, ParseResult, QUOTES
 from .record import validate_record
 
 BUILT_IN_SYNTAX = ("plain", "eq", "gt", "gte", "lt", "lte", "range", "regex", "empty")
-_RESERVED_START = frozenset("><=/!")
-_QUOTE_CHARS = frozenset(QUOTES) | frozenset(QUOTES.values())
+# Code points of the built-in syntax (§4): an extension operator symbol contains none of them (FLT-EXT-010).
+_SYNTAX_CODE_POINTS = frozenset("!:;/><=.,-") | frozenset(QUOTES) | frozenset(QUOTES.values())
 
 Fields = Iterable[FieldDefinition | Mapping[str, Any]]
 
@@ -65,11 +66,9 @@ def _check_symbol(operator: Operator) -> None:
     symbol = operator.symbol
     if not isinstance(symbol, str) or not symbol:
         raise ValueError(f"Operator {operator.name!r} has an empty symbol")
-    if symbol[0] in _RESERVED_START:
-        raise ValueError(f"Operator symbol {symbol!r} starts a built-in operator")
     for ch in symbol:
         category = unicodedata.category(ch)
-        if ch.isspace() or ch in _QUOTE_CHARS or ch == ";" or category.startswith("L") or category == "Nd":
+        if ch in WHITESPACE or ch in _SYNTAX_CODE_POINTS or category.startswith("L") or category == "Nd":
             raise ValueError(f"Operator symbol {symbol!r} contains {ch!r}")
 
 

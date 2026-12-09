@@ -110,7 +110,7 @@ each returns `null` for a value it does not read. `ownProperty(row, field)` is t
 | `foldCollation(locale)`, `localeCollation(locale)` | The `fold` and `locale` collations. |
 | `isWellFormedTag(tag)`, `canonicalTag(tag)`, `CLDR_VERSION` | BCP 47 tags; the CLDR release of the conventions table. |
 | `isKnownZone(zone)`, `runtimeZone()`, `zoneOffset(ms, zone)`, `wallClock(ms, zone)`, `wallClockToInstant(wall, zone)` | Time zones. |
-| `isPortableRegex(pattern, maxLength)`, `translateRegex(pattern, maxLength?)`, `compileRegex(pattern)` | The portable regular expression subset and its translation to `RegExp` (flags `iu`). |
+| `isPortableRegex(pattern, maxLength)`, `translateRegex(pattern, maxLength?)`, `compileRegex(pattern)` | The portable regular expression subset, its translation to `RegExp` source (flags `iu`), and its matcher (`test(text)`, case-insensitive, linear in the length of the text) or `null` outside the subset. |
 | `canonicalRecord(record)`, `stringifyRecord(record)` | A record with the canonical key order, and its byte form. |
 | `countConditions(node)`, `nodeDepth(node)` | The measures the limits apply to. |
 | `VERSION` | The package version. |

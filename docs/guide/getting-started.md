@@ -42,6 +42,7 @@ extras:
 | `fastapi-viewsets` | `dynamicforms_filtering.fastapi_viewsets` | filter query parameters for fastapi-viewsets lists |
 | `i18n` | `dynamicforms_filtering.i18n` | a translator for descriptions on vue-i18n-python |
 | `icu` | used by `dynamicforms_filtering.memory` | the `locale` collation through PyICU |
+| `tzdata` | used by `zoneinfo` | the IANA zone database, for systems without one |
 
 ```sh
 pip install "dynamicforms-filtering[django,i18n]"

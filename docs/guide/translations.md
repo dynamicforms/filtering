@@ -62,15 +62,20 @@ record locale. A parsed record is described term by term, as the user wrote it:
 | `!status:late` | Not (Status is Late) |
 | `arrival:Q1.2026..Q2.2026` | Arrival is between Q1.2026 and Q2.2026 |
 | `line:=""` | Line is empty |
+| `xyz` (no field reads it) | “xyz” matches nothing |
 
-A record without `term` annotations (built by code) is described condition by condition, with nested groups in
-parentheses. `where: null` gives the empty string.
+A record without `term` annotations (built by code) is described condition by condition, with nested groups and the
+operand of a `not` in parentheses. An empty `all` is “every row”, an empty `any` “no row”; `where: null` gives the
+empty string. A field name the field list does not have is written as the name.
 
-The messages are under `filtering.describe`: `and`, `or`, `anyField`, `term`, `notTerm`, `condition`, `group`, `not`
-and `op.<op>` for every record operator plus `op.between`. An extension kind may supply its own phrase through
-`describe`; an extension record operator needs `filtering.describe.op.<op>` in the application's messages.
+The messages are under `filtering.describe`: `and`, `or`, `anyField`, `term`, `notTerm`, `condition`, `group`, `not`,
+`noMatch`, `everyRow`, `noRow` and `op.<op>` for every record operator plus `op.between`. An extension kind may
+supply its own phrase through `describe`; an extension record operator needs `filtering.describe.op.<op>` in the
+application's messages.
 
-`format(kind, value, locale)` writes one canonical value as text in a locale, in the form `parse` reads back:
+`format(kind, value, locale)` writes one canonical value as an operand in a locale, in the form the kind reads back.
+The operand is the text of one operand without quotes: in filter text, an operand with whitespace or syntax characters
+goes in quotes (`"a b"`), and a text value containing `"` cannot be written as filter text.
 
 ```ts
 format('date', '2026-10-21', 'en'); // '10/21/2026'
@@ -106,7 +111,7 @@ messages.
 | `unknown_field` | validate | `field` | A condition names a field not in the list. |
 | `unsupported_kind` | validate | `kind`, `field` | The kind is not one of the field's kinds, or not registered. |
 | `zone_required` | parse, validate | — | A condition's kind needs a zone and there is none. |
-| `unknown_zone` | parse, validate | `zone` | The zone is not known to the platform. |
+| `unknown_zone` | parse, validate | `zone` | The zone is not an IANA zone or link name, or the platform lacks its zone. |
 | `too_long` | parse | `limit` | The text is longer than the limit. |
 | `too_complex` | parse, validate | `limit` | Too many conditions or too deep nesting. |
 | `collation_unavailable` | Python in-memory executor | `collation` | The `locale` collation without PyICU. |

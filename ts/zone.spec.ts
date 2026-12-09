@@ -1,4 +1,4 @@
-import { isKnownZone, runtimeZone, wallClock, wallClockToInstant, zoneOffset } from './zone';
+import { canonicalZone, isKnownZone, runtimeZone, wallClock, wallClockToInstant, zoneOffset } from './zone';
 
 const wall = (iso: string) => Date.parse(`${iso}Z`);
 
@@ -9,6 +9,32 @@ describe('isKnownZone', () => {
 
   it.each(['Mars/Base', 'europe/ljubljana', '+01:00', '', 42, null])('does not know %j', (zone) => {
     expect(isKnownZone(zone)).toBe(false);
+  });
+
+  it.each(['localtime', 'posixrules', 'Factory', 'EST5EDT', 'posix/Europe/Ljubljana', 'right/UTC', 'utc'])(
+    'does not know %s, which is not a name of the IANA table',
+    (zone) => {
+      expect(isKnownZone(zone)).toBe(false);
+    },
+  );
+});
+
+describe('canonicalZone', () => {
+  it.each([
+    ['Europe/Ljubljana', 'Europe/Belgrade'],
+    ['America/Santiago', 'America/Santiago'],
+    ['Asia/Calcutta', 'Asia/Kolkata'],
+    ['Europe/Kiev', 'Europe/Kyiv'],
+    ['US/Pacific', 'America/Los_Angeles'],
+    ['EST', 'America/Panama'],
+    ['UTC', 'Etc/UTC'],
+  ])('resolves %s to %s', (zone, canonical) => {
+    expect(canonicalZone(zone)).toBe(canonical);
+    expect(isKnownZone(zone)).toBe(true);
+  });
+
+  it('evaluates a link with the offsets of its zone', () => {
+    expect(zoneOffset(wall('2026-01-15T12:00:00'), 'Asia/Calcutta')).toBe(19_800_000);
   });
 });
 

@@ -79,7 +79,9 @@ def record(where: Any, zone: str | None = "Europe/Ljubljana") -> dict:
     return result
 
 
-def plan(where: Any, bindings: Any = None, *, model: Any = None, registry: Registry | None = None, **kwargs) -> Plan:
+def plan(
+    where: Any, bindings: Any = None, *, model: Any = "app.Row", registry: Registry | None = None, **kwargs
+) -> Plan:
     return Plan(
         record(where, **kwargs),
         FIELDS,
@@ -130,7 +132,10 @@ class TestRegistry:
 
 class TestGroups:
     def test_no_record_and_where_null_select_every_row(self):
-        assert Plan(None, FIELDS, None, filtering=None, backend=FakeBackend(), registry=Registry()).q() == EMPTY
+        assert (
+            Plan(None, FIELDS, None, filtering=None, backend=FakeBackend(), registry=Registry(), model="app.Row").q()
+            == EMPTY
+        )
         assert build(None) == EMPTY
 
     def test_empty_all_and_any(self):
@@ -219,9 +224,9 @@ class TestBindings:
         each_b = Q("each", ("app.Row", lookup("items__name__icontains", "b")))
         assert q == each_a & each_b
 
-    def test_without_a_model_no_subquery(self):
-        q = build(condition("name", "text", "contains", "a"), {"name": "items__name"})
-        assert q == lookup("items__name__icontains", "a")
+    def test_a_plan_needs_the_model(self):
+        with pytest.raises(TypeError, match="queried model"):
+            build(condition("name", "text", "contains", "a"), {"name": "items__name"}, model=None)
 
     def test_bindings_of_unknown_fields_are_refused(self):
         with pytest.raises(ValueError, match="not in the field list"):

@@ -145,6 +145,11 @@ class Describer {
   }
 
   private term(term: TermAnnotation, nodes: readonly FilterNode[], key: 'term' | 'notTerm'): string {
+    if (nodes.length === 0) {
+      const text = term.negated && term.text.startsWith('!') ? term.text.slice(1) : term.text;
+      const noMatch = this.t(`${KEY}.noMatch`, { text });
+      return key === 'term' ? noMatch : this.t(`${KEY}.not`, { content: this.t(`${KEY}.group`, { content: noMatch }) });
+    }
     const field =
       term.fields === null
         ? this.t(`${KEY}.anyField`)
@@ -156,10 +161,10 @@ class Describer {
   }
 
   /**
-   * A node (FLT-DSC-003, FLT-DSC-005). `amongSiblings`: the node is a child of a group with more than one child; a
-   * group with more than one child is then wrapped.
+   * A node (FLT-DSC-003, FLT-DSC-005). `wrap`: the node is the operand of a `not` or a child of a group with more than
+   * one child; a group described in more than one part is then wrapped.
    */
-  private node(node: FilterNode, amongSiblings: boolean): string {
+  private node(node: FilterNode, wrap: boolean): string {
     if (isCondition(node)) {
       return this.t(`${KEY}.condition`, { field: this.label(node.field), condition: this.phrase(node) });
     }
@@ -168,13 +173,16 @@ class Describer {
       if (!isCondition(child) && !('not' in child) && child.term?.negated) {
         return this.term(child.term, 'all' in child ? child.all : child.any, 'notTerm');
       }
-      return this.t(`${KEY}.not`, { content: this.node(child, false) });
+      return this.t(`${KEY}.not`, { content: this.node(child, true) });
     }
     if (node.term) return this.term(node.term, 'all' in node ? node.all : node.any, 'term');
+    if ('all' in node ? node.all.length === 0 : node.any.length === 0) {
+      return this.t(`${KEY}.${'all' in node ? 'everyRow' : 'noRow'}`);
+    }
     const parts =
       'all' in node ? this.allParts(node.all) : node.any.map((child) => this.node(child, node.any.length > 1));
     const content = this.join(parts, 'all' in node ? 'and' : 'or');
-    return amongSiblings && parts.length > 1 ? this.t(`${KEY}.group`, { content }) : content;
+    return wrap && parts.length > 1 ? this.t(`${KEY}.group`, { content }) : content;
   }
 }
 

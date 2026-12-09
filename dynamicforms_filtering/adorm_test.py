@@ -19,6 +19,12 @@ FIELDS = [
 ]
 
 
+class Model:
+    """A model without relations."""
+
+    __adorm_relations__ = {}
+
+
 def record(where, zone=None):
     result = {"version": 1, "locale": "en", "where": where}
     if zone:
@@ -31,18 +37,20 @@ def condition(field, kind, op, value):
 
 
 def test_text_conditions_are_adorm_lookups():
-    q = asyncio.run(filter_q(record(condition("name", "text", "contains", "nov")), FIELDS, {"name": "person__name"}))
+    q = asyncio.run(
+        filter_q(record(condition("name", "text", "contains", "nov")), FIELDS, {"name": "person__name"}, model=Model)
+    )
     assert q == Q(person__name__icontains="nov")
 
 
 def test_a_regex_is_translated_to_postgresql():
-    q = asyncio.run(filter_q(record(condition("name", "text", "regex", r"^a\d")), FIELDS))
+    q = asyncio.run(filter_q(record(condition("name", "text", "regex", r"^a\d")), FIELDS, model=Model))
     assert q == Q(name__iregex=translate(r"^a\d", "postgres"))
 
 
 def test_the_time_of_a_datetime_column_is_its_wall_clock_time():
     where = record(condition("at", "time", "lt", "09:00"), zone="Europe/Ljubljana")
-    q = asyncio.run(filter_q(where, FIELDS, {"at": PathBinding("at", source="datetime")}))
+    q = asyncio.run(filter_q(where, FIELDS, {"at": PathBinding("at", source="datetime")}, model=Model))
     wall = FilteringWallTime(F("at"), Value("Europe/Ljubljana"))
     assert q == Q(at__isnull=False) & Q(LessThan(wall, dt.time(9)))
 
@@ -62,7 +70,7 @@ def test_an_async_prepare_is_awaited_once_with_every_condition_of_its_field():
 
     binding = Recipients()
     where = {"any": [condition("name", "text", "contains", "ana"), condition("name", "text", "contains", "bor")]}
-    q = asyncio.run(filter_q(record(where), FIELDS, {"name": binding}))
+    q = asyncio.run(filter_q(record(where), FIELDS, {"name": binding}, model=Model))
     assert binding.calls == [["ana", "bor"]]
     assert q == Q(pk__in=[1, 2]) | Q(pk__in=[3])
 
@@ -76,3 +84,14 @@ def test_regex_errors_converts_an_invalid_regular_expression():
 def test_regex_errors_passes_other_data_errors():
     with pytest.raises(DataError), regex_errors():
         raise DataError("out of range", sqlstate="22003")
+
+
+def test_a_missing_extra_names_it(monkeypatch):
+    import importlib
+    import sys
+
+    monkeypatch.delitem(sys.modules, "dynamicforms_filtering.adorm")
+    for name in [name for name in sys.modules if name.split(".")[0] == "adorm"]:
+        monkeypatch.setitem(sys.modules, name, None)
+    with pytest.raises(ImportError, match=r'pip install "dynamicforms-filtering\[adorm\]"'):
+        importlib.import_module("dynamicforms_filtering.adorm")

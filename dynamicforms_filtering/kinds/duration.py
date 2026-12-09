@@ -26,7 +26,13 @@ def _whole(seconds: Fraction) -> int | None:
 
 
 def read_duration(text: str, decimal: str, unit: str | None = None) -> int | None:
-    """Seconds of the duration `text` (§5.5); `unit` is the unit of a bare number. None when it is not a duration."""
+    """Seconds of the duration `text` (§5.5); `unit` is the unit of a bare number. None when it is not a duration or
+    its seconds exceed `MAX_SAFE_INTEGER`."""
+    seconds = _read_duration(text, decimal, unit)
+    return seconds if seconds is None or seconds <= MAX_SAFE_INTEGER else None
+
+
+def _read_duration(text: str, decimal: str, unit: str | None) -> int | None:
     if match := _SEQUENCE.fullmatch(text):
         parts = [
             (int(part), carry, seconds)

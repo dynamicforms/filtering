@@ -343,17 +343,23 @@ i18n = [
 icu = [
     { name = "pyicu" },
 ]
+tzdata = [
+    { name = "tzdata" },
+]
 
 [package.dev-dependencies]
 dev = [
     { name = "asyncpg" },
     { name = "coverage" },
-    { name = "dynamicforms-filtering", extra = ["adorm", "django", "fastapi-viewsets", "i18n"] },
+    { name = "dynamicforms-filtering", extra = ["adorm", "django", "fastapi-viewsets", "i18n", "tzdata"] },
     { name = "httpx" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
+]
+icu = [
+    { name = "dynamicforms-filtering", extra = ["icu"] },
 ]
 
 [package.metadata]
@@ -362,21 +368,23 @@ requires-dist = [
     { name = "django", marker = "extra == 'django'", specifier = ">=5.2" },
     { name = "dynamicforms-fastapi-viewsets", marker = "extra == 'fastapi-viewsets'", specifier = ">=0.16" },
     { name = "pyicu", marker = "extra == 'icu'", specifier = ">=2.11" },
+    { name = "tzdata", marker = "extra == 'tzdata'" },
     { name = "vue-i18n-python", marker = "extra == 'i18n'", specifier = ">=0.2" },
 ]
-provides-extras = ["adorm", "django", "fastapi-viewsets", "i18n", "icu"]
+provides-extras = ["adorm", "django", "fastapi-viewsets", "i18n", "icu", "tzdata"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "asyncpg", specifier = ">=0.30" },
     { name = "coverage" },
-    { name = "dynamicforms-filtering", extras = ["adorm", "django", "fastapi-viewsets", "i18n"] },
+    { name = "dynamicforms-filtering", extras = ["adorm", "django", "fastapi-viewsets", "i18n", "tzdata"] },
     { name = "httpx" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
 ]
+icu = [{ name = "dynamicforms-filtering", extras = ["icu"] }]
 
 [[package]]
 name = "fastapi"

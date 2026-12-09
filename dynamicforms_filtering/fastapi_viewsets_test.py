@@ -222,3 +222,14 @@ def test_the_model_is_a_filtering_params_subclass():
     assert issubclass(Params, FilteringParams)
     assert Params.filtering_text
     assert [definition.name for definition in Params.filtering_fields] == ["title", "year", "genre", "released"]
+
+
+def test_a_missing_extra_names_it(monkeypatch):
+    import importlib
+    import sys
+
+    monkeypatch.delitem(sys.modules, "dynamicforms_filtering.fastapi_viewsets")
+    for name in [name for name in sys.modules if name.split(".")[0] == "fastapi_viewsets"]:
+        monkeypatch.setitem(sys.modules, name, None)
+    with pytest.raises(ImportError, match=r'pip install "dynamicforms-filtering\[fastapi-viewsets\]"'):
+        importlib.import_module("dynamicforms_filtering.fastapi_viewsets")

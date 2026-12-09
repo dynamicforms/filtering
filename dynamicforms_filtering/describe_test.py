@@ -111,11 +111,11 @@ def test_generic_records():
     }
     record = {"version": 1, "locale": "en", "where": where}
     assert FILTERING.describe(record, FIELDS, simple_translator("en")) == (
-        "Age is between 1 and 5 or not Name is a or Status is Open or x or Name is empty"
+        "Age is between 1 and 5 or not (Name is a or Status is Open or x) or Name is empty"
     )
     record["where"] = {"all": [where["any"][1], where["any"][0]]}
     assert FILTERING.describe(record, FIELDS, simple_translator("en")) == (
-        "Not Name is a or Status is Open or x and Age is between 1 and 5"
+        "Not (Name is a or Status is Open or x) and Age is between 1 and 5"
     )
 
 

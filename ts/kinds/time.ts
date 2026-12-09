@@ -1,5 +1,6 @@
 import { DAY_MS } from '../calendar';
 import { readTimeOfDay } from '../row-values';
+import type { OperandKind } from '../types';
 
 import { periodKind } from './scalar-kind';
 
@@ -50,7 +51,7 @@ export function timeBounds(value: string): readonly [number, number] {
 }
 
 /** Time of day (§5.4, FLT-MCH-014). */
-export const timeKind = periodKind<string, number>({
+export const timeKind: OperandKind<string> = periodKind<string, number>({
   name: 'time',
   needsZone: true,
   help: ['clock', 'ampm', 'period'],

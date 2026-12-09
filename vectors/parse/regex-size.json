@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "name": "a regex of size 1000",
+      "text": "/a{1000}/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "regex", "value": "a{1000}"}],
+              "term": {"text": "/a{1000}/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "invalid regex: size above 1000",
+      "text": "/a{1000}b/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "invalid regex: size above 1000 through a quantified group",
+      "text": "/(a{100}){11}/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "an alternation under an unbounded quantifier",
+      "text": "/(a|a)*b/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "regex", "value": "(a|a)*b"}],
+              "term": {"text": "/(a|a)*b/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

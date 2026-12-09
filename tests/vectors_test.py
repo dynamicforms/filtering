@@ -36,13 +36,16 @@ FIELD_LISTS: dict[str, Any] = load(VECTORS / "fields.json")
 
 def fractions(value: Any, path: str = "") -> list[str]:
     """JSON pointers of the numbers with a fraction or an exponent outside `rows`."""
-    if isinstance(value, Fraction):
-        return [path]
-    if isinstance(value, dict):
-        return [found for key, item in value.items() if key != "rows" for found in fractions(item, f"{path}/{key}")]
-    if isinstance(value, list):
-        return [found for index, item in enumerate(value) for found in fractions(item, f"{path}/{index}")]
-    return []
+    found, stack = [], [(value, path)]
+    while stack:
+        item, pointer = stack.pop()
+        if isinstance(item, Fraction):
+            found.append(pointer)
+        elif isinstance(item, dict):
+            stack.extend((child, f"{pointer}/{key}") for key, child in item.items() if key != "rows")
+        elif isinstance(item, list):
+            stack.extend((child, f"{pointer}/{index}") for index, child in enumerate(item))
+    return sorted(found)
 
 
 def is_int(value: Any) -> bool:
@@ -173,7 +176,8 @@ def check_parse(case: dict, where: str) -> None:
     if one_of(case, ("record", "error"), where) == "record":
         check_record(case["record"], where)
     else:
-        check_error(case["error"], where, position=True)
+        # The zone is an option of parse, not text: its error has no position.
+        check_error(case["error"], where, position=case["error"].get("code") != "filtering.unknown_zone")
         assert "path" not in case["error"], where
 
 

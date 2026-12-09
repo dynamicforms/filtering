@@ -63,7 +63,7 @@ it was parsed from agree.
 ### The contract
 
 A kind written without the helpers implements the contract of
-[FLT-EXT-002](https://github.com/dynamicforms/filtering/blob/main/SPEC.md#73-flt-ext--extension):
+[FLT-EXT-002](https://github.com/dynamicforms/filtering/blob/main/SPEC.md#73-flt-ext---extension):
 
 ```ts
 interface OperandKind<V = unknown> {
@@ -93,8 +93,9 @@ The Python protocol `OperandKind` has the same members in snake_case; `describe`
 ## An operator
 
 An extension operator is a symbol the user types before an operand. It is declared as `{name, symbol}`, and a kind
-accepts it by listing the name in `syntax`. The symbol has no whitespace, quote, digit or letter, and does not start
-with `>`, `<`, `=`, `/` or `!`; the longest matching symbol wins.
+accepts it by listing the name in `syntax`. The symbol contains no whitespace, quote character (`"`, `„`, `“`, `”`,
+`»`, `«`), letter or digit, and none of the code points the built-in syntax and operands use: `!`, `:`, `;`, `/`, `>`,
+`<`, `=`, `.`, `,`, `-`. The longest matching symbol wins.
 
 The example adds `~` (`about`) for durations: `walk:~30min` finds walking times within 10 % of 30 minutes. The kind
 `app.about` resolves the operator into a range of built-in `duration` conditions, so records stay readable by every

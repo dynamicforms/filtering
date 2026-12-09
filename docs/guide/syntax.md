@@ -74,7 +74,8 @@ alternatives unless it is in double quotes: `/"a;b"/`.
 
 The supported features are those common to JavaScript, Python and PostgreSQL: literals, `.`, `^`, `$`, `|`, groups
 `(…)` and `(?:…)`, classes `[…]` and `[^…]`, `\d`, `\w`, `\s`, `\b` and their negations, and the quantifiers `*`, `+`,
-`?`, `{m}`, `{m,}`, `{m,n}` (each optionally followed by `?`). Nested repetition such as `(a+)+` is refused.
+`?`, `{m}`, `{m,}`, `{m,n}` (each optionally followed by `?`). Nested repetition such as `(a+)+` is refused, and so
+is a pattern whose repetitions add up to more than 1000 characters (`a{1000}b`, `(a{100}){11}`).
 
 ## Values
 
@@ -110,6 +111,10 @@ midnight, `12pm` noon). A time is its minute, or its second when it has seconds:
 | one unit with a decimal fraction | `1.5h` (`1,5h` in Slovenian) |
 | clock | `1:30`, `0:45:30` |
 | a number without a unit | `30`, in the column's own unit where it has one |
+
+Minutes are `min`: `m` is not a unit, so `30m` is not a duration. A duration has no spaces: `1h 30min` is two words,
+`1h` and `30min`, each searched on its own; write `1h30min`. The decimal fraction uses the decimal separator of the
+language, as numbers do: `1.5h` in English is not a duration in Slovenian.
 
 **Choices**: columns with a fixed set of values are searched by the names the user sees. `status:late` finds every
 row whose status name contains “late”, `status:=Late` only the status named *Late*. Comparisons, ranges and regular

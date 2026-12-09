@@ -1,0 +1,93 @@
+{
+  "cases": [
+    {"name": "a term no field reads", "fields": "score", "locale": "en", "text": "x", "expect": "“x” matches nothing"},
+    {
+      "name": "a negated term no field reads",
+      "fields": "score",
+      "locale": "en",
+      "text": "!x 5",
+      "expect": "Not (“x” matches nothing) and any field is 5"
+    },
+    {"name": "sl a term no field reads", "fields": "score", "locale": "sl", "text": "x", "expect": "»x« ne ustreza ničemur"},
+    {
+      "name": "sl a negated term no field reads",
+      "fields": "score",
+      "locale": "sl",
+      "text": "!x",
+      "expect": "Ne (»x« ne ustreza ničemur)"
+    },
+    {
+      "name": "the operand of a root not in more than one part is wrapped",
+      "fields": "people",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "not": {
+            "any": [
+              {"field": "name", "kind": "text", "op": "eq", "value": "a"},
+              {
+                "all": [
+                  {"field": "age", "kind": "number", "op": "gte", "value": "1"},
+                  {"field": "age", "kind": "number", "op": "lte", "value": "2"}
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expect": "not (Name is a or Age is between 1 and 2)"
+    },
+    {
+      "name": "the operand of a not in one part is not wrapped",
+      "fields": "people",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "not": {
+                "all": [
+                  {"field": "age", "kind": "number", "op": "gte", "value": "1"},
+                  {"field": "age", "kind": "number", "op": "lte", "value": "2"}
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": "Not Age is between 1 and 2"
+    },
+    {
+      "name": "empty groups",
+      "fields": "people",
+      "locale": "en",
+      "record": {"version": 1, "locale": "en", "where": {"any": [{"all": []}, {"any": []}]}},
+      "expect": "every row or no row"
+    },
+    {
+      "name": "sl empty groups",
+      "fields": "people",
+      "locale": "sl",
+      "record": {"version": 1, "locale": "sl", "where": {"all": [{"not": {"any": []}}, {"all": []}]}},
+      "expect": "Ne nobena vrstica in vsaka vrstica"
+    },
+    {
+      "name": "a field name not in the field list is described by the name",
+      "fields": "people",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "any": [{"field": "nope", "kind": "text", "op": "contains", "value": "a"}],
+          "term": {"text": "nope:a", "position": 0, "fields": ["nope"]}
+        }
+      },
+      "expect": "nope contains “a”"
+    }
+  ]
+}

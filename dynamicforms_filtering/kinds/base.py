@@ -136,7 +136,40 @@ def display_value(value: Any) -> str:
         return value
     if value is ABSENT:
         return "undefined"
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), default=str)
+    try:
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"), default=str)
+    except RecursionError:
+        return _deep_json(value)
+
+
+def _deep_json(value: Any) -> str:
+    """Compact JSON of `value` built without recursion, for values nested deeper than the recursion limit."""
+    parts: list[str] = []
+    pending: list[tuple[bool, Any]] = [(False, value)]
+    while pending:
+        literal, item = pending.pop()
+        if literal:
+            parts.append(item)
+        elif isinstance(item, (list, tuple)):
+            pending.append((True, "]"))
+            for index in reversed(range(len(item))):
+                pending.append((False, item[index]))
+                if index:
+                    pending.append((True, ","))
+            pending.append((True, "["))
+        elif isinstance(item, dict):
+            pending.append((True, "}"))
+            entries = list(item.items())
+            for index in reversed(range(len(entries))):
+                key, child = entries[index]
+                pending.append((False, child))
+                pending.append((True, json.dumps(str(key), ensure_ascii=False) + ":"))
+                if index:
+                    pending.append((True, ","))
+            pending.append((True, "{"))
+        else:
+            parts.append(json.dumps(item, ensure_ascii=False, default=str))
+    return "".join(parts)
 
 
 def invalid_value(value: Any, field: FieldDefinition) -> ErrorObject:

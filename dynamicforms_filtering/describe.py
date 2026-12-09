@@ -150,15 +150,23 @@ class _Describer:
         return list(dict.fromkeys(phrases))
 
     def term(self, term: dict[str, Any], nodes: list[Node], key: str) -> str:
+        if not nodes:
+            text = term["text"]
+            if term.get("negated") and text.startswith("!"):
+                text = text[1:]
+            no_match = _t(self.t, f"{KEY}.noMatch", {"text": text})
+            if key == "term":
+                return no_match
+            return _t(self.t, f"{KEY}.not", {"content": _t(self.t, f"{KEY}.group", {"content": no_match})})
         names = term.get("fields")
         field = _t(self.t, f"{KEY}.anyField") if names is None else self.join([self.label(n) for n in names], "or")
         return _t(self.t, f"{KEY}.{key}", {"field": field, "condition": self.join(self.term_phrases(nodes), "or")})
 
-    def node(self, node: Node, among_siblings: bool) -> str:
+    def node(self, node: Node, wrap: bool) -> str:
         """A node (FLT-DSC-003, FLT-DSC-005).
 
-        `among_siblings`: the node is a child of a group with more than one child; a group with more than one child is
-        then wrapped in `group`.
+        `wrap`: the node is the operand of a `not` or a child of a group with more than one child; a group described
+        in more than one part is then wrapped in `group`.
         """
         if "field" in node:
             return _t(self.t, f"{KEY}.condition", {"field": self.label(node["field"]), "condition": self.phrase(node)})
@@ -167,15 +175,17 @@ class _Describer:
             term = child.get("term") if "field" not in child and "not" not in child else None
             if isinstance(term, dict) and term.get("negated"):
                 return self.term(term, child.get("all", child.get("any", [])), "notTerm")
-            return _t(self.t, f"{KEY}.not", {"content": self.node(child, False)})
+            return _t(self.t, f"{KEY}.not", {"content": self.node(child, True)})
         children = node.get("all", node.get("any", []))
         if node.get("term"):
             return self.term(node["term"], children, "term")
+        if not children:
+            return _t(self.t, f"{KEY}.everyRow" if "all" in node else f"{KEY}.noRow")
         parts = (
             self.all_parts(children) if "all" in node else [self.node(child, len(children) > 1) for child in children]
         )
         content = self.join(parts, "and" if "all" in node else "or")
-        return _t(self.t, f"{KEY}.group", {"content": content}) if among_siblings and len(parts) > 1 else content
+        return _t(self.t, f"{KEY}.group", {"content": content}) if wrap and len(parts) > 1 else content
 
 
 def _upper_first(text: str) -> str:

@@ -1,0 +1,109 @@
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "dynamicforms-filtering"
+version = "0.0.1"
+description = "Filter records: platform-agnostic format, text-to-filter parser and executors for Python and TypeScript."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Jure Erznožnik", email = "jure.erznoznik@velis.si" },
+]
+requires-python = ">=3.11"
+keywords = ["filter", "query", "parser", "django", "fastapi", "dynamicforms"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+adorm = ["adorm>=0.1"]
+django = ["django>=5.2"]
+fastapi-viewsets = ["dynamicforms-fastapi-viewsets>=0.16"]
+i18n = ["vue-i18n-python>=0.2"]
+
+[dependency-groups]
+dev = [
+    "dynamicforms-filtering[adorm,django,fastapi-viewsets,i18n]",
+    "coverage",
+    "pytest",
+    "pytest-cov",
+    "ruff",
+]
+
+[project.urls]
+Homepage = "https://github.com/dynamicforms/filtering"
+Repository = "https://github.com/dynamicforms/filtering"
+Issues = "https://github.com/dynamicforms/filtering/issues"
+Documentation = "https://docs.velis.si/dynamicforms/filtering/"
+
+# `ts/version.ts` holds the npm package's version constant; the release tool updates it with the manifests.
+[tool.publish]
+additional_files = ["ts/version.ts"]
+
+[tool.uv.build-backend]
+module-name = "dynamicforms_filtering"
+module-root = ""
+source-include = ["LICENSE", "vectors/**"]
+source-exclude = ["**/*_test.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["dynamicforms_filtering", "tests"]
+python_files = ["*_test.py"]
+
+[tool.ruff]
+# `*.md` is excluded because ruff formats fenced Python inside Markdown.
+exclude = ['ts', '*.md', 'dist', 'build', 'packages', 'node_modules', '.git', '.idea', '.vscode',
+    '.pytest_cache', '.ruff_cache', '.venv']
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # Pyflakes
+    "I",    # isort
+    "Q",    # flake8-quotes
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade
+    "N",    # pep8-naming
+    "PT",   # flake8-pytest-style
+    "S",    # flake8-bandit
+    "C4",   # flake8-comprehensions
+    "ARG",  # flake8-unused-arguments
+]
+ignore = ["E731", "E722", "C408"]
+
+fixable = ["ALL"]
+unfixable = []
+
+dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+[tool.ruff.lint.per-file-ignores]
+"*_test.py" = ["S101"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[tool.ruff.lint.isort]
+case-sensitive = false
+lines-between-types = 1
+combine-as-imports = true
+order-by-type = false
+
+[tool.coverage.run]
+omit = ["*_test.py", "tests/*"]

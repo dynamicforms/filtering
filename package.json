@@ -1,0 +1,65 @@
+{
+  "name": "@dynamicforms/filtering",
+  "private": false,
+  "version": "0.0.1",
+  "type": "module",
+  "sideEffects": false,
+  "description": "Filter records: platform-agnostic format, text-to-filter parser and executors",
+  "author": "Jure Erznožnik <jure.erznoznik@velis.si>",
+  "files": [
+    "dist/*"
+  ],
+  "main": "dist/index.cjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "workspaces": [
+    "docs"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run --coverage",
+    "lint": "node scripts/lint.mjs",
+    "docs:dev": "npm run docs:dev -w docs",
+    "docs:build": "npm run docs:build -w docs",
+    "docs:preview": "npm run docs:preview -w docs"
+  },
+  "keywords": [
+    "filter",
+    "query",
+    "parser",
+    "dynamicforms"
+  ],
+  "license": "MIT",
+  "homepage": "https://docs.velis.si/dynamicforms/filtering/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dynamicforms/filtering.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dynamicforms/filtering/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint-config-velis": "^3.0.2",
+    "markdownlint-cli2": "^0.24.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2",
+    "vite-plugin-dts": "^5.1.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@dynamicforms/filtering-docs",
+  "version": "1.0.0",
+  "description": "Documentation for @dynamicforms/filtering",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "docs:dev": "vitepress dev",
+    "docs:build": "vitepress build",
+    "docs:preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "vitepress": "^2.0.0-alpha.21",
+    "vitepress-plugin-crosslinks": "^1.0.0"
+  }
+}

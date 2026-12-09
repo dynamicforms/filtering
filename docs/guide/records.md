@@ -1,0 +1,98 @@
+# Records
+
+A record is a filter as JSON. It is independent of the text it was parsed from and of the platform that executes it,
+so a client parses a text and sends the record, and a server validates and executes it. The normative definition,
+with a JSON Schema, is in [SPEC.md §2](https://github.com/dynamicforms/filtering/blob/main/SPEC.md#2-the-record).
+
+## Shape
+
+```json
+{
+  "version": 1,
+  "locale": "en-GB",
+  "zone": "Europe/Ljubljana",
+  "where": {
+    "all": [
+      { "field": "walk", "kind": "duration", "op": "lt", "value": 1800 },
+      { "not": { "field": "status", "kind": "choice", "op": "in", "value": ["cancelled"] } },
+      { "any": [
+        { "field": "arrival", "kind": "time", "op": "lt", "value": "09:00" },
+        { "field": "line", "kind": "text", "op": "empty" }
+      ] }
+    ]
+  }
+}
+```
+
+| Key | Required | Meaning |
+| --- | --- | --- |
+| `version` | yes | `1`, the version of the format. |
+| `locale` | yes | BCP 47 tag. Selects the case folding and the locale collation of text conditions and the number and date forms of descriptions. |
+| `zone` | when a condition's kind needs one (`datetime`, `time`) | IANA time zone. Periods and date-times without an offset are wall-clock times in this zone. |
+| `where` | yes | A node, or `null` for every row. |
+
+A node is one of:
+
+| Node | Holds when |
+| --- | --- |
+| `{"field", "kind", "op", "value"}` | the condition holds for the field's value; `value` is absent for `op: "empty"` |
+| `{"all": [node, …]}` | every node holds; an empty list holds for every row |
+| `{"any": [node, …]}` | at least one node holds; an empty list holds for no row |
+| `{"not": node}` | the node does not hold |
+
+`all` and `any` nodes may carry a `term`: the annotation the parser writes for each term of the text (`text` as
+typed, `position` of its first character, `fields` the prefix matched or `null`, `negated: true` for a term with
+`!`). Executors ignore it; [descriptions](./translations.md#descriptions) use it to describe the term as the user
+wrote it.
+
+## Values
+
+Every kind has exactly one canonical JSON value for a value. No canonical value is a JSON float, so a record has one
+serialisation in every language.
+
+| Kind | `value` | Examples |
+| --- | --- | --- |
+| `text` | string | `"novak"`, `"^nov"` (the source of a regular expression) |
+| `number` | decimal number as a string: no leading zeros, no trailing fraction zeros, `.` as separator | `"12.5"`, `"-3"`, `"0"` |
+| `date`, `datetime` | date period | `"2026"`, `"2026-Q1"`, `"2026-W32"`, `"2026-08"`, `"2026-10-21"` |
+| `time` | time-of-day period, `HH:MM` or `HH:MM:SS` | `"09:00"`, `"09:00:30"` |
+| `duration` | whole seconds, ≥ 0 | `1800` |
+| `choice` | codes, with `op: "in"` | `["late", "cancelled"]` |
+
+Operators: `contains` (text), `eq`, `gt`, `gte`, `lt`, `lte`, `regex` (text), `in` (choice) and `empty`. A period
+`[start, end)` compares as a whole: `eq` holds inside it, `lt` before its start, `lte` before its end, `gt` from its
+end, `gte` from its start.
+
+## Validation
+
+`validate(record, fields)` returns the first error in document order, or `null` / `None`. It checks the structure, the
+version, that every condition names a field of the list with one of the field's kinds and an operator of that kind,
+that every value is canonical, that a zone is present where a kind needs one and known to the platform, and the
+limits on the number of conditions (500) and nesting depth (16).
+
+```ts
+import { validate } from '@dynamicforms/filtering';
+
+validate({ version: 1, locale: 'en', where: { field: 'x', kind: 'text', op: 'eq', value: 'a' } }, fields);
+// { code: 'filtering.unknown_field', path: '/where/field', params: { field: 'x' } }
+```
+
+An error in a record has a `path`, a JSON Pointer to the offending member. Every executor validates the record first
+and throws (raises) `FilteringError`, whose `error` is the error object. The error codes are listed in
+[Descriptions and translations](./translations.md#error-texts).
+
+## Serialisation
+
+Records are plain JSON values: objects in TypeScript, `dict`, `list`, `str` and `int` in Python. The TypeScript types
+(`FilterRecord`, `FilterNode`, `Condition`, `TermAnnotation`) and the Python `TypedDict`s (`FilterRecord`,
+`ConditionNode`, `TermAnnotation`) describe them without wrapping.
+
+Records compare structurally. For tests and caching, `stringifyRecord(record)` (TypeScript) and `dumps(record)`
+(Python) write the same bytes for the same record: keys in the order `version`, `locale`, `zone`, `where`; `field`,
+`kind`, `op`, `value`; the group key, then `term`; no whitespace; no `zone` when it is `null`.
+
+## Version
+
+`version` changes only when the meaning of an existing record changes. A new kind, operator or optional key does not
+change it; a reader refuses every version other than `1` with `filtering.unsupported_version`. The versions of the
+npm and PyPI packages are independent of the record version.

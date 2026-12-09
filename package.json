@@ -7,7 +7,9 @@
   "description": "Filter records: platform-agnostic format, text-to-filter parser and executors",
   "author": "Jure Erznožnik <jure.erznoznik@velis.si>",
   "files": [
-    "dist/*"
+    "dist/*",
+    "dynamicforms_filtering/data/locale-conventions.json",
+    "dynamicforms_filtering/data/locales/*.json"
   ],
   "main": "dist/index.cjs",
   "types": "./dist/index.d.ts",
@@ -21,7 +23,49 @@
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
       }
-    }
+    },
+    "./memory": {
+      "import": {
+        "types": "./dist/plugins/memory/index.d.ts",
+        "default": "./dist/memory.js"
+      },
+      "require": {
+        "types": "./dist/plugins/memory/index.d.cts",
+        "default": "./dist/memory.cjs"
+      }
+    },
+    "./vue-grid": {
+      "import": {
+        "types": "./dist/plugins/vue-grid/index.d.ts",
+        "default": "./dist/vue-grid.js"
+      },
+      "require": {
+        "types": "./dist/plugins/vue-grid/index.d.cts",
+        "default": "./dist/vue-grid.cjs"
+      }
+    },
+    "./fastapi-viewsets": {
+      "import": {
+        "types": "./dist/plugins/fastapi-viewsets/index.d.ts",
+        "default": "./dist/fastapi-viewsets.js"
+      },
+      "require": {
+        "types": "./dist/plugins/fastapi-viewsets/index.d.cts",
+        "default": "./dist/fastapi-viewsets.cjs"
+      }
+    },
+    "./vectors": {
+      "import": {
+        "types": "./dist/vectors/index.d.ts",
+        "default": "./dist/vectors.js"
+      },
+      "require": {
+        "types": "./dist/vectors/index.d.cts",
+        "default": "./dist/vectors.cjs"
+      }
+    },
+    "./locales/*.json": "./dynamicforms_filtering/data/locales/*.json",
+    "./locale-conventions.json": "./dynamicforms_filtering/data/locale-conventions.json"
   },
   "workspaces": [
     "docs"
@@ -30,6 +74,7 @@
     "build": "vite build",
     "test": "vitest run --coverage",
     "lint": "node scripts/lint.mjs",
+    "generate:locale-conventions": "node scripts/generate-locale-conventions.mjs",
     "docs:dev": "npm run docs:dev -w docs",
     "docs:build": "npm run docs:build -w docs",
     "docs:preview": "npm run docs:preview -w docs"
@@ -52,7 +97,21 @@
   "publishConfig": {
     "access": "public"
   },
+  "peerDependencies": {
+    "@dynamicforms/vue-grid": "^0.10.3",
+    "@dynamicforms/vuetify-inputs": "^0.17.0"
+  },
+  "peerDependenciesMeta": {
+    "@dynamicforms/vue-grid": {
+      "optional": true
+    },
+    "@dynamicforms/vuetify-inputs": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@dynamicforms/vue-grid": "^0.10.3",
+    "@dynamicforms/vuetify-inputs": "^0.17.6",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint-config-velis": "^3.0.2",

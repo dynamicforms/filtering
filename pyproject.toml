@@ -32,11 +32,15 @@ adorm = ["adorm>=0.1"]
 django = ["django>=5.2"]
 fastapi-viewsets = ["dynamicforms-fastapi-viewsets>=0.16"]
 i18n = ["vue-i18n-python>=0.2"]
+icu = ["PyICU>=2.11"]
 
 [dependency-groups]
 dev = [
     "dynamicforms-filtering[adorm,django,fastapi-viewsets,i18n]",
     "coverage",
+    "httpx",
+    "psycopg[binary]>=3.2",
+    "asyncpg>=0.30",
     "pytest",
     "pytest-cov",
     "ruff",

@@ -1,0 +1,78 @@
+{
+  "cases": [
+    {
+      "name": "the journey example",
+      "fields": "journeys-sl",
+      "text": "walk:<30min transfers:<=1 arrival:<9:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"walk": 25, "transfers": 0, "arrival": "08:45"},
+        {"walk": 30, "transfers": 1, "arrival": "08:30"},
+        {"walk": 10, "transfers": 2, "arrival": "08:00"},
+        {"walk": 10, "transfers": 1, "arrival": "09:00"},
+        {"walk": 29, "transfers": 1, "arrival": "08:59:59"},
+        {"walk": null, "transfers": 0, "arrival": "08:00"},
+        {"walk": 5, "transfers": 0}
+      ],
+      "expect": [0, 4]
+    },
+    {
+      "name": "the journey example in English with a bare number and am",
+      "fields": "journeys-en",
+      "text": "walk:<30 transfers:<=1 arrival:<9am",
+      "locale": "en",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"walk": 25, "transfers": 0, "arrival": "08:45"},
+        {"walk": 30, "transfers": 1, "arrival": "08:30"},
+        {"walk": 10, "transfers": 2, "arrival": "08:00"},
+        {"walk": 10, "transfers": 1, "arrival": "09:00"},
+        {"walk": 29, "transfers": 1, "arrival": "08:59:59"},
+        {"walk": null, "transfers": 0, "arrival": "08:00"},
+        {"walk": 5, "transfers": 0}
+      ],
+      "expect": [0, 4]
+    },
+    {
+      "name": "arrival up to and including the minute 9:00",
+      "fields": "journeys-sl",
+      "text": "walk:<=30min arrival:<=9:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"walk": 25, "transfers": 0, "arrival": "08:45"},
+        {"walk": 30, "transfers": 1, "arrival": "08:30"},
+        {"walk": 10, "transfers": 2, "arrival": "08:00"},
+        {"walk": 10, "transfers": 1, "arrival": "09:00"},
+        {"walk": 29, "transfers": 1, "arrival": "08:59:59"},
+        {"walk": null, "transfers": 0, "arrival": "08:00"},
+        {"walk": 5, "transfers": 0}
+      ],
+      "expect": [0, 1, 2, 3, 4]
+    },
+    {
+      "name": "ISO durations in a walk",
+      "fields": "journeys-sl",
+      "text": "walk:<30min transfers:<=1 arrival:<9:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [{"walk": "PT20M", "transfers": 0, "arrival": "08:00"}, {"walk": "PT31M", "transfers": 0, "arrival": "08:00"}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "arrival as a date-time",
+      "fields": "journeys-sl",
+      "text": "walk:<30min transfers:<=1 arrival:<9:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"walk": 5, "transfers": 0, "arrival": "2026-10-21T06:45:00Z"},
+        {"walk": 5, "transfers": 0, "arrival": "2026-10-21T07:15:00Z"}
+      ],
+      "expect": [0],
+      "memoryOnly": true
+    }
+  ]
+}

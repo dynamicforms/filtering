@@ -1,0 +1,46 @@
+{
+  "cases": [
+    {"name": "sl '2026' (year)", "kind": "datetime", "locale": "sl", "text": "2026", "value": "2026"},
+    {"name": "sl 'Q1.2026' (quarter)", "kind": "datetime", "locale": "sl", "text": "Q1.2026", "value": "2026-Q1"},
+    {"name": "sl 'W53.2026' (week 53)", "kind": "datetime", "locale": "sl", "text": "W53.2026", "value": "2026-W53"},
+    {"name": "sl '2026-08' (ISO month)", "kind": "datetime", "locale": "sl", "text": "2026-08", "value": "2026-08"},
+    {
+      "name": "sl '2026-10-21' (ISO day)",
+      "kind": "datetime",
+      "locale": "sl",
+      "text": "2026-10-21",
+      "value": "2026-10-21"
+    },
+    {
+      "name": "sl '21.10.2026' (full date)",
+      "kind": "datetime",
+      "locale": "sl",
+      "text": "21.10.2026",
+      "value": "2026-10-21"
+    },
+    {"name": "sl '8.2026' (month and year)", "kind": "datetime", "locale": "sl", "text": "8.2026", "value": "2026-08"},
+    {
+      "name": "sl '31.02.2026' (day that does not exist)",
+      "kind": "datetime",
+      "locale": "sl",
+      "text": "31.02.2026",
+      "value": null
+    },
+    {
+      "name": "sl '2026-10-21T10:00' (date and time)",
+      "kind": "datetime",
+      "locale": "sl",
+      "text": "2026-10-21T10:00",
+      "value": null
+    },
+    {"name": "sl '9:00' (time of day)", "kind": "datetime", "locale": "sl", "text": "9:00", "value": null},
+    {
+      "name": "en '10/21/2026' (month first)",
+      "kind": "datetime",
+      "locale": "en",
+      "text": "10/21/2026",
+      "value": "2026-10-21"
+    },
+    {"name": "ja '2026/8' (year and month)", "kind": "datetime", "locale": "ja", "text": "2026/8", "value": "2026-08"}
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "cases": [
+    {
+      "name": "equality in seconds",
+      "fields": "length",
+      "text": "length:30min",
+      "locale": "sl",
+      "rows": [{"length": 1799}, {"length": 1800}, {"length": 1801}, {"length": 1800.5}],
+      "expect": [1]
+    },
+    {
+      "name": "less",
+      "fields": "length",
+      "text": "length:<30min",
+      "locale": "sl",
+      "rows": [{"length": 1799}, {"length": 1800}, {"length": 1801}],
+      "expect": [0]
+    },
+    {
+      "name": "less or equal is a point, not a period",
+      "fields": "length",
+      "text": "length:<=30min",
+      "locale": "sl",
+      "rows": [{"length": 1800}, {"length": 1800.5}, {"length": 1859}],
+      "expect": [0]
+    },
+    {
+      "name": "ISO 8601 durations",
+      "fields": "length",
+      "text": "length:30min",
+      "locale": "sl",
+      "rows": [
+        {"length": "PT30M"},
+        {"length": "PT29M59S"},
+        {"length": "PT1H30M"},
+        {"length": "P1D"},
+        {"length": "PT1800S"},
+        {"length": "PT0.5S"},
+        {"length": "P1DT2H"}
+      ],
+      "expect": [0, 4],
+      "memoryOnly": true
+    },
+    {
+      "name": "ISO 8601 durations compared",
+      "fields": "length",
+      "text": "length:<30min",
+      "locale": "sl",
+      "rows": [{"length": "PT30M"}, {"length": "PT29M59S"}, {"length": "PT1H30M"}, {"length": "P1D"}, {"length": "PT1799.5S"}],
+      "expect": [1, 4],
+      "memoryOnly": true
+    },
+    {
+      "name": "ISO 8601 days",
+      "fields": "length",
+      "text": "length:>=1d",
+      "locale": "sl",
+      "rows": [{"length": "P1D"}, {"length": "PT23H59M59S"}, {"length": "P1DT2H"}],
+      "expect": [0, 2],
+      "memoryOnly": true
+    },
+    {
+      "name": "strings that are not ISO 8601 durations never match",
+      "fields": "length",
+      "text": "length:30min",
+      "locale": "sl",
+      "rows": [
+        {"length": "30min"},
+        {"length": "P1M"},
+        {"length": "P"},
+        {"length": "PT"},
+        {"length": "1800"},
+        {"length": "P1Y"},
+        {"length": "-PT30M"},
+        {"length": true},
+        {"length": "PT30M"}
+      ],
+      "expect": [8],
+      "memoryOnly": true
+    },
+    {
+      "name": "hours and minutes",
+      "fields": "length",
+      "text": "length:1h30",
+      "locale": "sl",
+      "rows": [{"length": 5400}, {"length": 5401}],
+      "expect": [0]
+    },
+    {
+      "name": "a clock form",
+      "fields": "length",
+      "text": "length:0:45:30",
+      "locale": "sl",
+      "rows": [{"length": 2730}, {"length": 2700}],
+      "expect": [0]
+    },
+    {
+      "name": "a decimal duration",
+      "fields": "length",
+      "text": "length:1,5h",
+      "locale": "sl",
+      "rows": [{"length": 5400}, {"length": 5340}],
+      "expect": [0]
+    },
+    {
+      "name": "a bare number in the unit of the field",
+      "fields": "length-min",
+      "text": "walk:30",
+      "locale": "sl",
+      "rows": [{"walk": 1799}, {"walk": 1800}, {"walk": 1801}],
+      "expect": [1]
+    },
+    {
+      "name": "numeric row values in valueUnit",
+      "fields": "length-hours",
+      "text": "hours:30min",
+      "locale": "sl",
+      "rows": [{"hours": 0.5}, {"hours": 1}, {"hours": 0.25}],
+      "expect": [0]
+    },
+    {
+      "name": "a range",
+      "fields": "length",
+      "text": "length:1h..1h30min",
+      "locale": "sl",
+      "rows": [{"length": 3599}, {"length": 3600}, {"length": 5400}, {"length": 5401}],
+      "expect": [1, 2]
+    },
+    {
+      "name": "empty holds for null and missing, not for zero",
+      "fields": "length",
+      "text": "length:=\"\"",
+      "locale": "sl",
+      "rows": [{"length": null}, {}, {"length": 0}],
+      "expect": [0, 1]
+    },
+    {
+      "name": "zero",
+      "fields": "length",
+      "text": "length:0s",
+      "locale": "sl",
+      "rows": [{"length": 0}, {"length": 1}],
+      "expect": [0]
+    }
+  ]
+}

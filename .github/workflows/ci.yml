@@ -16,6 +16,21 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ['3.11', '3.12', '3.13', '3.14']
+    services:
+      # the database executors' tests and the match vectors (FLT-VEC-006) run against this server
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      FILTERING_TEST_POSTGRES_URL: postgres://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
@@ -24,6 +39,10 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
+      # the adorm models of the test app are generated from its Django models
+      - run: >-
+          uv run adorm generate --check --settings django_app.settings --pythonpath tests --line-length 120
+          -o tests/django_app/adorm_models django_app
       - run: uv run pytest --cov=dynamicforms_filtering --cov-report=json
       - run: uv build
       # The incremental coverage check reads one Python coverage report.

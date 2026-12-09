@@ -1,0 +1,158 @@
+import json
+
+from importlib.resources import files
+from pathlib import Path
+
+import pytest
+
+from .catalogue import simple_translator
+from .describe import escape_html
+from .filtering import Filtering
+from .vectors import VectorRunner
+
+FIELDS = [
+    {"name": "name", "label": "Name", "kind": "text"},
+    {"name": "surname", "label": "Surname", "kind": "text"},
+    {"name": "age", "label": "Age", "kind": "number"},
+    {"name": "walk", "label": "Walk", "kind": "duration", "options": {"unit": "min"}},
+    {"name": "arrival", "label": "Arrival", "kind": ["datetime", "time"]},
+    {
+        "name": "status",
+        "label": "Status",
+        "kind": "choice",
+        "options": {"choices": [{"value": "o", "label": "Open"}, {"value": "d", "label": "Draft"}]},
+    },
+]
+FILTERING = Filtering()
+
+
+def echo(key, params=None):
+    """A translator that shows the key and the parameters."""
+    return key.rsplit(".", 1)[-1] + (json.dumps(params, sort_keys=True, ensure_ascii=False) if params else "")
+
+
+def described(text, locale="en", t=None):
+    result = FILTERING.parse(text, FIELDS, locale=locale, zone="Europe/Ljubljana")
+    return FILTERING.describe(result.record, FIELDS, t or simple_translator(locale))
+
+
+@pytest.mark.parametrize(
+    ("text", "locale", "expected"),
+    [
+        ("", "en", ""),
+        ("name:novak", "en", "Name or Surname contains “novak”"),
+        ("12", "en", "Any field contains “12” or is 12 or 12min"),
+        ("!name:novak;>=m", "en", "Not (Name or Surname contains “novak” or ≥ m)"),
+        ("age:1..3 age:>1,5", "sl", "Age je med 1 in 3 in Age > 1,5"),
+        ("walk:<90min arrival:<9:00", "en", "Walk < 1h30min and Arrival < 9:00am"),
+        ("arrival:08.2026", "sl", "Arrival je 8.2026"),
+        ("status:o", "en", "Status is Open"),
+        ("status:o;d", "en", "Status is Open or Draft"),
+        ('status:=""', "sl", "Status nima vrednosti"),
+        ("name:/^a/", "en", "Name or Surname matches /^a/"),
+    ],
+)
+def test_descriptions_of_parsed_records(text, locale, expected):
+    assert described(text, locale) == expected
+
+
+def test_distinct_phrases_in_order_of_first_appearance():
+    assert described("name:a;a") == "Name or Surname contains “a”"
+
+
+def test_same_operator_phrases_merge_in_a_term():
+    assert described("arrival:9:00;2026;>1:00;10:00") == "Arrival is 2026 or 9:00am or 10:00am or > 1:00am"
+    assert described("name:a;b;=c") == "Name or Surname contains “a” or contains “b” or is c"
+    assert described("age:1;1..3;1") == "Age is 1 or is between 1 and 3"
+
+
+def test_a_gte_lte_pair_in_an_all_is_a_range():
+    age = [
+        {"field": "age", "kind": "number", "op": "gte", "value": "1"},
+        {"field": "age", "kind": "number", "op": "lte", "value": "2"},
+    ]
+    name = {"field": "name", "kind": "text", "op": "eq", "value": "a"}
+    t = simple_translator("en")
+    assert FILTERING.describe({"version": 1, "locale": "en", "where": {"all": age}}, FIELDS, t) == (
+        "Age is between 1 and 2"
+    )
+    where = {"any": [name, {"all": [name, *age]}, {"all": [age[1], age[0]]}]}
+    assert FILTERING.describe({"version": 1, "locale": "en", "where": where}, FIELDS, t) == (
+        "Name is a or (Name is a and Age is between 1 and 2) or (Age ≤ 2 and Age ≥ 1)"
+    )
+
+
+def test_describe_vectors():
+    runner = VectorRunner(Path(__file__).parent.parent / "vectors")
+    results = [runner.run(case) for case in runner.cases() if case.group == "describe"]
+    assert results
+    assert [(result.case.id, result.message) for result in results if result.status != "passed"] == []
+
+
+def test_generic_records():
+    where = {
+        "any": [
+            {
+                "all": [
+                    {"field": "age", "kind": "number", "op": "gte", "value": "1"},
+                    {"field": "age", "kind": "number", "op": "lte", "value": "5"},
+                ]
+            },
+            {
+                "not": {
+                    "any": [
+                        {"field": "name", "kind": "text", "op": "eq", "value": "a"},
+                        {"field": "status", "kind": "choice", "op": "in", "value": ["o", "x"]},
+                    ]
+                }
+            },
+            {"all": [{"field": "name", "kind": "text", "op": "empty"}]},
+        ]
+    }
+    record = {"version": 1, "locale": "en", "where": where}
+    assert FILTERING.describe(record, FIELDS, simple_translator("en")) == (
+        "Age is between 1 and 5 or not Name is a or Status is Open or x or Name is empty"
+    )
+    record["where"] = {"all": [where["any"][1], where["any"][0]]}
+    assert FILTERING.describe(record, FIELDS, simple_translator("en")) == (
+        "Not Name is a or Status is Open or x and Age is between 1 and 5"
+    )
+
+
+def test_descriptions_use_only_catalogue_keys():
+    assert described("age:1", t=echo) == 'Term{"condition": "eq{\\"value\\": \\"1\\"}", "field": "Age"}'
+
+
+def test_error_text_adds_the_column():
+    error = {"code": "filtering.missing_operand", "position": 4, "params": {}}
+    assert FILTERING.error_text(error, simple_translator("en")) == "The comparison at character 5 has no value."
+    assert FILTERING.error_text({"code": "app.too_far", "params": {"km": 3}}, echo) == 'too_far{"km": 3}'
+
+
+def test_help_sections_follow_the_kinds_in_use():
+    sections = FILTERING.help(FIELDS[:1] + FIELDS[4:5], echo)
+    assert [section["heading"] for section in sections] == ["heading"] * 4
+    t = simple_translator("en")
+    headings = [section["heading"] for section in FILTERING.help(FIELDS, t)]
+    assert headings == ["How to search", "Text", "Numbers", "Dates", "Times of day", "Durations", "Choices"]
+    assert len(FILTERING.help(FIELDS, t)[0]["items"]) == 10
+
+
+def test_help_html_escapes_every_text():
+    html = FILTERING.help_html(FIELDS[:1], lambda key, _params=None: f"<{key}> & \"'")
+    assert html.startswith("<p><strong>&#60;filtering.help.syntax.heading&#62; &#38; &#34;&#39;</strong></p><ul><li>")
+    assert escape_html("a&b") == "a&#38;b"
+
+
+def test_catalogues_have_the_same_keys():
+    def keys(tree, prefix=""):
+        for key, value in tree.items():
+            if isinstance(value, dict):
+                yield from keys(value, f"{prefix}{key}.")
+            else:
+                yield f"{prefix}{key}"
+
+    def load(name):
+        return json.loads((files("dynamicforms_filtering") / "data" / "locales" / f"{name}.json").read_text("utf-8"))
+
+    assert sorted(keys(load("en"))) == sorted(keys(load("sl")))

@@ -1,0 +1,52 @@
+{
+  "cases": [
+    {"name": "sl '9:00' (one-digit hour)", "kind": "time", "locale": "sl", "text": "9:00", "value": "09:00"},
+    {"name": "sl '09:00' (two-digit hour)", "kind": "time", "locale": "sl", "text": "09:00", "value": "09:00"},
+    {"name": "sl '0:00' (midnight)", "kind": "time", "locale": "sl", "text": "0:00", "value": "00:00"},
+    {"name": "sl '23:59' (last minute)", "kind": "time", "locale": "sl", "text": "23:59", "value": "23:59"},
+    {"name": "sl '23:59:59' (last second)", "kind": "time", "locale": "sl", "text": "23:59:59", "value": "23:59:59"},
+    {"name": "sl '9:00:30' (seconds)", "kind": "time", "locale": "sl", "text": "9:00:30", "value": "09:00:30"},
+    {"name": "sl '14:30' (afternoon)", "kind": "time", "locale": "sl", "text": "14:30", "value": "14:30"},
+    {"name": "sl '24:00' (hour 24)", "kind": "time", "locale": "sl", "text": "24:00", "value": null},
+    {"name": "sl '9:60' (minute 60)", "kind": "time", "locale": "sl", "text": "9:60", "value": null},
+    {"name": "sl '9:00:60' (second 60)", "kind": "time", "locale": "sl", "text": "9:00:60", "value": null},
+    {"name": "sl '9:5' (one-digit minutes)", "kind": "time", "locale": "sl", "text": "9:5", "value": null},
+    {"name": "sl '9:00:5' (one-digit seconds)", "kind": "time", "locale": "sl", "text": "9:00:5", "value": null},
+    {"name": "sl '009:00' (three-digit hour)", "kind": "time", "locale": "sl", "text": "009:00", "value": null},
+    {"name": "sl '9' (a bare hour)", "kind": "time", "locale": "sl", "text": "9", "value": null},
+    {"name": "sl '9:' (no minutes)", "kind": "time", "locale": "sl", "text": "9:", "value": null},
+    {"name": "sl '9.00' (dot separator)", "kind": "time", "locale": "sl", "text": "9.00", "value": null},
+    {"name": "sl '9am' (am without minutes)", "kind": "time", "locale": "sl", "text": "9am", "value": "09:00"},
+    {"name": "sl '9AM' (upper-case AM)", "kind": "time", "locale": "sl", "text": "9AM", "value": "09:00"},
+    {"name": "sl '9Am' (mixed-case am)", "kind": "time", "locale": "sl", "text": "9Am", "value": "09:00"},
+    {"name": "sl '9:30pm' (pm with minutes)", "kind": "time", "locale": "sl", "text": "9:30pm", "value": "21:30"},
+    {
+      "name": "sl '9:30:15pm' (pm with seconds)",
+      "kind": "time",
+      "locale": "sl",
+      "text": "9:30:15pm",
+      "value": "21:30:15"
+    },
+    {"name": "sl '12am' (12am is midnight)", "kind": "time", "locale": "sl", "text": "12am", "value": "00:00"},
+    {"name": "sl '12:30am' (half past midnight)", "kind": "time", "locale": "sl", "text": "12:30am", "value": "00:30"},
+    {"name": "sl '12pm' (12pm is noon)", "kind": "time", "locale": "sl", "text": "12pm", "value": "12:00"},
+    {"name": "sl '12:30pm' (half past noon)", "kind": "time", "locale": "sl", "text": "12:30pm", "value": "12:30"},
+    {"name": "sl '1pm' (1pm)", "kind": "time", "locale": "sl", "text": "1pm", "value": "13:00"},
+    {"name": "sl '0am' (hour 0 with am)", "kind": "time", "locale": "sl", "text": "0am", "value": null},
+    {"name": "sl '13pm' (hour 13 with pm)", "kind": "time", "locale": "sl", "text": "13pm", "value": null},
+    {"name": "sl '13:00pm' (24-hour clock with pm)", "kind": "time", "locale": "sl", "text": "13:00pm", "value": null},
+    {"name": "sl '9 am' (space before am)", "kind": "time", "locale": "sl", "text": "9 am", "value": null},
+    {"name": "sl '9a' (a without m)", "kind": "time", "locale": "sl", "text": "9a", "value": null},
+    {"name": "sl '9:00 ' (trailing space)", "kind": "time", "locale": "sl", "text": "9:00 ", "value": null},
+    {"name": "sl '٩:٠٠' (Arabic-Indic digits)", "kind": "time", "locale": "sl", "text": "٩:٠٠", "value": null},
+    {
+      "name": "en '9:00' (24-hour clock in a 12-hour locale)",
+      "kind": "time",
+      "locale": "en",
+      "text": "9:00",
+      "value": "09:00"
+    },
+    {"name": "en '9pm' (pm)", "kind": "time", "locale": "en", "text": "9pm", "value": "21:00"},
+    {"name": "ja '21:00' (24-hour clock)", "kind": "time", "locale": "ja", "text": "21:00", "value": "21:00"}
+  ]
+}

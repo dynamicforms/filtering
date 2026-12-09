@@ -1,0 +1,288 @@
+{
+  "cases": [
+    {
+      "name": "less than a minute is before it",
+      "fields": "clock",
+      "text": "clock:<9:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"clock": "08:59"},
+        {"clock": "08:59:59.999"},
+        {"clock": "09:00"},
+        {"clock": "09:00:59"},
+        {"clock": "09:01"},
+        {"clock": "23:59:59.999"},
+        {"clock": "00:00"}
+      ],
+      "expect": [0, 1, 6]
+    },
+    {
+      "name": "less or equal includes the whole minute",
+      "fields": "clock",
+      "text": "clock:<=9:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"clock": "08:59"},
+        {"clock": "08:59:59.999"},
+        {"clock": "09:00"},
+        {"clock": "09:00:59"},
+        {"clock": "09:01"},
+        {"clock": "23:59:59.999"},
+        {"clock": "00:00"}
+      ],
+      "expect": [0, 1, 2, 3, 6]
+    },
+    {
+      "name": "a minute",
+      "fields": "clock",
+      "text": "clock:9:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"clock": "08:59"},
+        {"clock": "08:59:59.999"},
+        {"clock": "09:00"},
+        {"clock": "09:00:59"},
+        {"clock": "09:01"},
+        {"clock": "23:59:59.999"},
+        {"clock": "00:00"}
+      ],
+      "expect": [2, 3]
+    },
+    {
+      "name": "greater than a minute is after it",
+      "fields": "clock",
+      "text": "clock:>9:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"clock": "08:59"},
+        {"clock": "08:59:59.999"},
+        {"clock": "09:00"},
+        {"clock": "09:00:59"},
+        {"clock": "09:01"},
+        {"clock": "23:59:59.999"},
+        {"clock": "00:00"}
+      ],
+      "expect": [4, 5]
+    },
+    {
+      "name": "greater or equal includes the minute",
+      "fields": "clock",
+      "text": "clock:>=9:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"clock": "08:59"},
+        {"clock": "08:59:59.999"},
+        {"clock": "09:00"},
+        {"clock": "09:00:59"},
+        {"clock": "09:01"},
+        {"clock": "23:59:59.999"},
+        {"clock": "00:00"}
+      ],
+      "expect": [2, 3, 4, 5]
+    },
+    {
+      "name": "a second",
+      "fields": "clock",
+      "text": "clock:9:00:59",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"clock": "08:59"},
+        {"clock": "08:59:59.999"},
+        {"clock": "09:00"},
+        {"clock": "09:00:59"},
+        {"clock": "09:01"},
+        {"clock": "23:59:59.999"},
+        {"clock": "00:00"}
+      ],
+      "expect": [3]
+    },
+    {
+      "name": "a range of minutes",
+      "fields": "clock",
+      "text": "clock:8:00..9:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"clock": "08:59"},
+        {"clock": "08:59:59.999"},
+        {"clock": "09:00"},
+        {"clock": "09:00:59"},
+        {"clock": "09:01"},
+        {"clock": "23:59:59.999"},
+        {"clock": "00:00"}
+      ],
+      "expect": [0, 1, 2, 3]
+    },
+    {
+      "name": "the last minute of the day ends at 24:00",
+      "fields": "clock",
+      "text": "clock:23:59",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"clock": "08:59"},
+        {"clock": "08:59:59.999"},
+        {"clock": "09:00"},
+        {"clock": "09:00:59"},
+        {"clock": "09:01"},
+        {"clock": "23:59:59.999"},
+        {"clock": "00:00"}
+      ],
+      "expect": [5]
+    },
+    {
+      "name": "nothing is after the last minute",
+      "fields": "clock",
+      "text": "clock:>23:59",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"clock": "08:59"},
+        {"clock": "08:59:59.999"},
+        {"clock": "09:00"},
+        {"clock": "09:00:59"},
+        {"clock": "09:01"},
+        {"clock": "23:59:59.999"},
+        {"clock": "00:00"}
+      ],
+      "expect": []
+    },
+    {
+      "name": "everything is up to the last minute",
+      "fields": "clock",
+      "text": "clock:<=23:59",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"clock": "08:59"},
+        {"clock": "08:59:59.999"},
+        {"clock": "09:00"},
+        {"clock": "09:00:59"},
+        {"clock": "09:01"},
+        {"clock": "23:59:59.999"},
+        {"clock": "00:00"}
+      ],
+      "expect": [0, 1, 2, 3, 4, 5, 6]
+    },
+    {
+      "name": "nothing is before midnight",
+      "fields": "clock",
+      "text": "clock:<0:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"clock": "08:59"},
+        {"clock": "08:59:59.999"},
+        {"clock": "09:00"},
+        {"clock": "09:00:59"},
+        {"clock": "09:01"},
+        {"clock": "23:59:59.999"},
+        {"clock": "00:00"}
+      ],
+      "expect": []
+    },
+    {
+      "name": "12am is midnight",
+      "fields": "clock",
+      "text": "clock:12am",
+      "locale": "en",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"clock": "08:59"},
+        {"clock": "08:59:59.999"},
+        {"clock": "09:00"},
+        {"clock": "09:00:59"},
+        {"clock": "09:01"},
+        {"clock": "23:59:59.999"},
+        {"clock": "00:00"}
+      ],
+      "expect": [6]
+    },
+    {
+      "name": "9am",
+      "fields": "clock",
+      "text": "clock:9am",
+      "locale": "en",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"clock": "08:59"},
+        {"clock": "08:59:59.999"},
+        {"clock": "09:00"},
+        {"clock": "09:00:59"},
+        {"clock": "09:01"},
+        {"clock": "23:59:59.999"},
+        {"clock": "00:00"}
+      ],
+      "expect": [2, 3]
+    },
+    {
+      "name": "comparisons never cross midnight",
+      "fields": "clock",
+      "text": "clock:>22:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [{"clock": "23:30"}, {"clock": "00:30"}],
+      "expect": [0]
+    },
+    {
+      "name": "date-time row values are read as wall-clock time in the zone",
+      "fields": "clock",
+      "text": "clock:<9:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"clock": "2026-10-21T07:30:00Z"},
+        {"clock": "2026-12-21T07:30:00Z"},
+        {"clock": "2026-10-21T08:30"},
+        {"clock": "2026-10-21"}
+      ],
+      "expect": [1, 2, 3],
+      "memoryOnly": true
+    },
+    {
+      "name": "the same date-time row values in UTC",
+      "fields": "clock",
+      "text": "clock:<9:00",
+      "locale": "sl",
+      "zone": "UTC",
+      "rows": [{"clock": "2026-10-21T07:30:00Z"}, {"clock": "2026-12-21T07:30:00Z"}, {"clock": "2026-10-21T08:30"}],
+      "expect": [0, 1, 2],
+      "memoryOnly": true
+    },
+    {
+      "name": "row values that are not times never match",
+      "fields": "clock",
+      "text": "clock:<9:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"clock": "9:00"},
+        {"clock": "24:00"},
+        {"clock": "09:60"},
+        {"clock": "09:00:60"},
+        {"clock": "0900"},
+        {"clock": 900},
+        {"clock": true},
+        {"clock": ""},
+        {"clock": "08:00"}
+      ],
+      "expect": [8],
+      "memoryOnly": true
+    },
+    {
+      "name": "empty",
+      "fields": "clock",
+      "text": "clock:=\"\"",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [{"clock": null}, {}, {"clock": "00:00"}],
+      "expect": [0, 1]
+    }
+  ]
+}

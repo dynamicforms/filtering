@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {"name": "sl 12.5", "kind": "number", "locale": "sl", "value": "12.5", "text": "12,5"},
+    {"name": "sl -0.5", "kind": "number", "locale": "sl", "value": "-0.5", "text": "-0,5"},
+    {"name": "sl 0", "kind": "number", "locale": "sl", "value": "0", "text": "0"},
+    {"name": "sl 1000000", "kind": "number", "locale": "sl", "value": "1000000", "text": "1000000"},
+    {"name": "en 12.5", "kind": "number", "locale": "en", "value": "12.5", "text": "12.5"},
+    {"name": "en -3", "kind": "number", "locale": "en", "value": "-3", "text": "-3"},
+    {"name": "en-GB 0.25", "kind": "number", "locale": "en-GB", "value": "0.25", "text": "0.25"},
+    {"name": "de -3.75", "kind": "number", "locale": "de", "value": "-3.75", "text": "-3,75"},
+    {"name": "ja 0.25", "kind": "number", "locale": "ja", "value": "0.25", "text": "0.25"},
+    {"name": "tr 1.5", "kind": "number", "locale": "tr", "value": "1.5", "text": "1,5"},
+    {"name": "xx 1.5", "kind": "number", "locale": "xx", "value": "1.5", "text": "1.5"},
+    {
+      "name": "en 12345678901234567890.5",
+      "kind": "number",
+      "locale": "en",
+      "value": "12345678901234567890.5",
+      "text": "12345678901234567890.5"
+    }
+  ]
+}

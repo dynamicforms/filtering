@@ -24,15 +24,40 @@ export default defineConfig({
     nav: [
       { text: 'Home', link: '/' },
       { text: 'Guide', link: '/guide/getting-started' },
+      { text: 'Executors', link: '/plugins/memory' },
+      { text: 'API', link: '/api/typescript' },
     ],
-    sidebar: {
-      '/guide/': [
-        {
-          text: 'Introduction',
-          items: [{ text: 'Getting Started', link: '/guide/getting-started' }],
-        },
-      ],
-    },
+    sidebar: [
+      {
+        text: 'Guide',
+        items: [
+          { text: 'Getting started', link: '/guide/getting-started' },
+          { text: 'Search syntax', link: '/guide/syntax' },
+          { text: 'Records', link: '/guide/records' },
+          { text: 'Fields and operand kinds', link: '/guide/fields' },
+          { text: 'Descriptions and translations', link: '/guide/translations' },
+          { text: 'Extending', link: '/guide/extending' },
+        ],
+      },
+      {
+        text: 'Executors and plugins',
+        items: [
+          { text: 'In memory', link: '/plugins/memory' },
+          { text: 'vue-grid', link: '/plugins/vue-grid' },
+          { text: 'Databases', link: '/plugins/database' },
+          { text: 'Django', link: '/plugins/django' },
+          { text: 'adorm', link: '/plugins/adorm' },
+          { text: 'fastapi-viewsets', link: '/plugins/fastapi-viewsets' },
+        ],
+      },
+      {
+        text: 'API reference',
+        items: [
+          { text: 'TypeScript', link: '/api/typescript' },
+          { text: 'Python', link: '/api/python' },
+        ],
+      },
+    ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/dynamicforms/filtering' }],
     footer: { message: 'Released under the MIT License.', copyright: 'Copyright © 2026 Jure Erznožnik' },
   },

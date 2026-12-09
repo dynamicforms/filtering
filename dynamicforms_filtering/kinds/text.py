@@ -1,0 +1,69 @@
+"""The `text` kind (§5.1, FLT-MCH-006, FLT-MCH-007)."""
+
+import unicodedata
+
+from typing import Any
+
+from ..errors import error, ErrorObject
+from ..fields import FieldDefinition
+from ..fold import fold, fold_marks, strip_marks
+from ..regex import check, compile_python
+from .base import Alternative, BaseKind, compare, Condition, condition, invalid_value, KindContext, MatchContext, Node
+
+
+def fold_text(text: str, locale: str, diacritics: bool) -> str:
+    """`fold`, and without combining marks when `diacritics` is True."""
+    return fold_marks(text, locale) if diacritics else fold(text, locale)
+
+
+def regex_subject(text: str, diacritics: bool) -> str:
+    """The text a regex searches: NFC, and without combining marks when `diacritics` is True."""
+    return strip_marks(text) if diacritics else unicodedata.normalize("NFC", text)
+
+
+def text_matches(op: str, operand: str, text: str, locale: str, diacritics: bool, collation: Any) -> bool:
+    """Whether `text` satisfies `op operand` with the semantics of the `text` kind."""
+    if op == "contains":
+        return fold_text(operand, locale, diacritics) in fold_text(text, locale, diacritics)
+    if op == "eq":
+        return fold_text(operand, locale, diacritics) == fold_text(text, locale, diacritics)
+    if op == "regex":
+        return compile_python(operand).search(regex_subject(text, diacritics)) is not None
+    return compare(collation.compare(text, operand), op)
+
+
+class TextKind(BaseKind):
+    name = "text"
+    syntax = ("plain", "eq", "gt", "gte", "lt", "lte", "range", "regex", "empty")
+    operators = ("contains", "eq", "gt", "gte", "lt", "lte", "regex", "empty")
+    help = ("contains", "order")
+    plain_op = "contains"
+
+    def read(self, text: str, _field: FieldDefinition, _context: KindContext) -> Any:
+        return text
+
+    def resolve(self, alternative: Alternative, field: FieldDefinition, context: KindContext) -> Node | None:
+        if alternative.operator == "regex":
+            return condition(field.name, self.name, "regex", alternative.operands[0])
+        return super().resolve(alternative, field, context)
+
+    def validate(self, condition: Condition, field: FieldDefinition, context: KindContext) -> ErrorObject | None:
+        if condition["op"] == "empty":
+            return None
+        value = condition["value"]
+        if not isinstance(value, str):
+            return invalid_value(value, field)
+        if condition["op"] == "regex" and not check(value, context.filtering.limits.regex_length):
+            return error("invalid_regex")
+        return None
+
+    def is_empty(self, value: Any) -> bool:
+        return value == ""
+
+    def match(self, condition: Condition, value: Any, context: MatchContext) -> bool:
+        if not isinstance(value, str):
+            return False
+        if condition["op"] == "empty":
+            return value == ""
+        diacritics = bool(context.field and context.field.options.get("foldDiacritics"))
+        return text_matches(condition["op"], condition["value"], value, context.locale, diacritics, context.collation)

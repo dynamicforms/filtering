@@ -1,0 +1,167 @@
+{
+  "cases": [
+    {
+      "name": "plain is equality",
+      "fields": "persons",
+      "text": "age:12",
+      "locale": "sl",
+      "rows": [{"age": -3}, {"age": 0}, {"age": 12}, {"age": 12.5}, {"age": 18}, {"age": 40}],
+      "expect": [2]
+    },
+    {
+      "name": "decimal comma in sl",
+      "fields": "persons",
+      "text": "age:12,5",
+      "locale": "sl",
+      "rows": [{"age": -3}, {"age": 0}, {"age": 12}, {"age": 12.5}, {"age": 18}, {"age": 40}],
+      "expect": [3]
+    },
+    {
+      "name": "decimal point in en",
+      "fields": "persons",
+      "text": "age:12.5",
+      "locale": "en",
+      "rows": [{"age": -3}, {"age": 0}, {"age": 12}, {"age": 12.5}, {"age": 18}, {"age": 40}],
+      "expect": [3]
+    },
+    {
+      "name": "negative",
+      "fields": "persons",
+      "text": "age:-3",
+      "locale": "sl",
+      "rows": [{"age": -3}, {"age": 0}, {"age": 12}, {"age": 12.5}, {"age": 18}, {"age": 40}],
+      "expect": [0]
+    },
+    {
+      "name": "equality",
+      "fields": "persons",
+      "text": "age:=12",
+      "locale": "sl",
+      "rows": [{"age": -3}, {"age": 0}, {"age": 12}, {"age": 12.5}, {"age": 18}, {"age": 40}],
+      "expect": [2]
+    },
+    {
+      "name": "greater",
+      "fields": "persons",
+      "text": "age:>12",
+      "locale": "sl",
+      "rows": [{"age": -3}, {"age": 0}, {"age": 12}, {"age": 12.5}, {"age": 18}, {"age": 40}],
+      "expect": [3, 4, 5]
+    },
+    {
+      "name": "greater or equal",
+      "fields": "persons",
+      "text": "age:>=12",
+      "locale": "sl",
+      "rows": [{"age": -3}, {"age": 0}, {"age": 12}, {"age": 12.5}, {"age": 18}, {"age": 40}],
+      "expect": [2, 3, 4, 5]
+    },
+    {
+      "name": "less",
+      "fields": "persons",
+      "text": "age:<0",
+      "locale": "sl",
+      "rows": [{"age": -3}, {"age": 0}, {"age": 12}, {"age": 12.5}, {"age": 18}, {"age": 40}],
+      "expect": [0]
+    },
+    {
+      "name": "less or equal",
+      "fields": "persons",
+      "text": "age:<=0",
+      "locale": "sl",
+      "rows": [{"age": -3}, {"age": 0}, {"age": 12}, {"age": 12.5}, {"age": 18}, {"age": 40}],
+      "expect": [0, 1]
+    },
+    {
+      "name": "range",
+      "fields": "persons",
+      "text": "age:12..18",
+      "locale": "sl",
+      "rows": [{"age": -3}, {"age": 0}, {"age": 12}, {"age": 12.5}, {"age": 18}, {"age": 40}],
+      "expect": [2, 3, 4]
+    },
+    {
+      "name": "range to",
+      "fields": "persons",
+      "text": "age:..0",
+      "locale": "sl",
+      "rows": [{"age": -3}, {"age": 0}, {"age": 12}, {"age": 12.5}, {"age": 18}, {"age": 40}],
+      "expect": [0, 1]
+    },
+    {
+      "name": "range from",
+      "fields": "persons",
+      "text": "age:18..",
+      "locale": "sl",
+      "rows": [{"age": -3}, {"age": 0}, {"age": 12}, {"age": 12.5}, {"age": 18}, {"age": 40}],
+      "expect": [4, 5]
+    },
+    {
+      "name": "alternatives",
+      "fields": "persons",
+      "text": "age:>20;<0",
+      "locale": "sl",
+      "rows": [{"age": -3}, {"age": 0}, {"age": 12}, {"age": 12.5}, {"age": 18}, {"age": 40}],
+      "expect": [0, 5]
+    },
+    {
+      "name": "a float row value equal to an integer",
+      "fields": "persons",
+      "text": "age:12",
+      "locale": "sl",
+      "rows": [{"age": 12.0}, {"age": 12.25}],
+      "expect": [0]
+    },
+    {
+      "name": "float row values compare as floats",
+      "fields": "persons",
+      "text": "age:0,3",
+      "locale": "sl",
+      "rows": [{"age": 0.30000000000000004}, {"age": 0.3}],
+      "expect": [1],
+      "memoryOnly": true
+    },
+    {
+      "name": "empty holds for null and missing, not for 0",
+      "fields": "persons",
+      "text": "age:=\"\"",
+      "locale": "sl",
+      "rows": [{"age": null}, {}, {"age": 0}],
+      "expect": [0, 1]
+    },
+    {
+      "name": "negated comparison holds for null and missing",
+      "fields": "persons",
+      "text": "!age:>12",
+      "locale": "sl",
+      "rows": [{"age": 12}, {"age": 13}, {"age": null}, {}],
+      "expect": [0, 2, 3]
+    },
+    {
+      "name": "strings and booleans are not numbers",
+      "fields": "persons",
+      "text": "age:12",
+      "locale": "sl",
+      "rows": [{"age": "12"}, {"age": true}, {"age": false}, {"age": {"v": 12}}, {"age": 12}],
+      "expect": [4],
+      "memoryOnly": true
+    },
+    {
+      "name": "a boolean is not 1",
+      "fields": "persons",
+      "text": "age:1",
+      "locale": "sl",
+      "rows": [{"age": true}, {"age": 1}],
+      "expect": [1],
+      "memoryOnly": true
+    },
+    {
+      "name": "a list matches when an element does",
+      "fields": "persons",
+      "text": "age:12",
+      "locale": "sl",
+      "rows": [{"age": [1, 12]}, {"age": [1, 2]}, {"age": []}],
+      "expect": [0]
+    }
+  ]
+}

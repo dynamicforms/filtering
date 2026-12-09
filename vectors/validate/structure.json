@@ -1,0 +1,378 @@
+{
+  "cases": [
+    {
+      "name": "the journey example is valid",
+      "fields": "journeys-sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "walk", "kind": "duration", "op": "lt", "value": 1800}],
+              "term": {"text": "walk:<30min", "position": 0, "fields": ["walk"]}
+            },
+            {
+              "any": [{"field": "transfers", "kind": "number", "op": "lte", "value": "1"}],
+              "term": {"text": "transfers:<=1", "position": 12, "fields": ["transfers"]}
+            },
+            {
+              "any": [{"field": "arrival", "kind": "time", "op": "lt", "value": "09:00"}],
+              "term": {"text": "arrival:<9:00", "position": 26, "fields": ["arrival"]}
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "where null is valid",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": null},
+      "error": null
+    },
+    {
+      "name": "an empty all is valid",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": {"all": []}},
+      "error": null
+    },
+    {
+      "name": "an empty any is valid",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": {"any": []}},
+      "error": null
+    },
+    {
+      "name": "a bare condition as where is valid",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": {"field": "name", "kind": "text", "op": "contains", "value": "a"}},
+      "error": null
+    },
+    {
+      "name": "not over a group is valid",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "not": {
+            "any": [
+              {"field": "name", "kind": "text", "op": "contains", "value": "a"},
+              {"field": "age", "kind": "number", "op": "gt", "value": "3"}
+            ]
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "term annotations are valid",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "not": {
+                "any": [{"field": "name", "kind": "text", "op": "contains", "value": "a"}],
+                "term": {"text": "!a", "position": 0, "fields": null, "negated": true}
+              }
+            },
+            {
+              "any": [{"field": "name", "kind": "text", "op": "contains", "value": "a"}],
+              "term": {"text": "name:a", "position": 3, "fields": ["name"]}
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "an upper-case region tag is valid",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en-gb",
+        "where": {"all": [{"field": "name", "kind": "text", "op": "contains", "value": "a"}]}
+      },
+      "error": null
+    },
+    {
+      "name": "an unknown but well-formed tag is valid",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "xx",
+        "where": {"all": [{"field": "name", "kind": "text", "op": "contains", "value": "a"}]}
+      },
+      "error": null
+    },
+    {
+      "name": "empty without a value is valid",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": {"all": [{"field": "age", "kind": "number", "op": "empty"}]}},
+      "error": null
+    },
+    {
+      "name": "a zone without conditions that need it is valid",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {"all": [{"field": "name", "kind": "text", "op": "contains", "value": "a"}]}
+      },
+      "error": null
+    },
+    {
+      "name": "a record that is an array",
+      "fields": "people",
+      "record": [],
+      "error": {"code": "filtering.invalid_record", "path": "", "params": {}}
+    },
+    {
+      "name": "a record that is a string",
+      "fields": "people",
+      "record": "x",
+      "error": {"code": "filtering.invalid_record", "path": "", "params": {}}
+    },
+    {
+      "name": "a record that is null",
+      "fields": "people",
+      "record": null,
+      "error": {"code": "filtering.invalid_record", "path": "", "params": {}}
+    },
+    {
+      "name": "a record without version",
+      "fields": "people",
+      "record": {"locale": "en", "where": null},
+      "error": {"code": "filtering.invalid_record", "path": "", "params": {}}
+    },
+    {
+      "name": "version 2",
+      "fields": "people",
+      "record": {"version": 2, "locale": "en", "where": null},
+      "error": {"code": "filtering.unsupported_version", "path": "/version", "params": {"version": 2}}
+    },
+    {
+      "name": "version 2 is reported before the structure it may change",
+      "fields": "people",
+      "record": {"version": 2, "locale": "en", "where": {"near": [1, 2]}},
+      "error": {"code": "filtering.unsupported_version", "path": "/version", "params": {"version": 2}}
+    },
+    {
+      "name": "an unknown root key",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": null, "extra": true},
+      "error": {"code": "filtering.invalid_record", "path": "", "params": {}}
+    },
+    {
+      "name": "a record without locale",
+      "fields": "people",
+      "record": {"version": 1, "where": null},
+      "error": {"code": "filtering.invalid_record", "path": "", "params": {}}
+    },
+    {
+      "name": "an empty locale",
+      "fields": "people",
+      "record": {"version": 1, "locale": "", "where": null},
+      "error": {"code": "filtering.invalid_record", "path": "/locale", "params": {}}
+    },
+    {
+      "name": "a locale that is a number",
+      "fields": "people",
+      "record": {"version": 1, "locale": 5, "where": null},
+      "error": {"code": "filtering.invalid_record", "path": "/locale", "params": {}}
+    },
+    {
+      "name": "a locale with an underscore",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en_GB", "where": null},
+      "error": {"code": "filtering.invalid_record", "path": "/locale", "params": {}}
+    },
+    {
+      "name": "a locale that is not a language tag",
+      "fields": "people",
+      "record": {"version": 1, "locale": "not a tag", "where": null},
+      "error": {"code": "filtering.invalid_record", "path": "/locale", "params": {}}
+    },
+    {
+      "name": "an empty zone",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "zone": "", "where": null},
+      "error": {"code": "filtering.invalid_record", "path": "/zone", "params": {}}
+    },
+    {
+      "name": "a null zone",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "zone": null, "where": null},
+      "error": {"code": "filtering.invalid_record", "path": "/zone", "params": {}}
+    },
+    {
+      "name": "a record without where",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en"},
+      "error": {"code": "filtering.invalid_record", "path": "", "params": {}}
+    },
+    {
+      "name": "where that is a number",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": 5},
+      "error": {"code": "filtering.invalid_record", "path": "/where", "params": {}}
+    },
+    {
+      "name": "where that is an array",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": []},
+      "error": {"code": "filtering.invalid_record", "path": "/where", "params": {}}
+    },
+    {
+      "name": "where that is an empty object",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": {}},
+      "error": {"code": "filtering.invalid_record", "path": "/where", "params": {}}
+    },
+    {
+      "name": "a condition with an unknown key",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "name", "kind": "text", "op": "contains", "value": "a", "extra": 1}]}
+      },
+      "error": {"code": "filtering.invalid_record", "path": "/where/all/0", "params": {}}
+    },
+    {
+      "name": "a condition without op",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": {"all": [{"field": "name", "kind": "text", "value": "a"}]}},
+      "error": {"code": "filtering.invalid_record", "path": "/where/all/0", "params": {}}
+    },
+    {
+      "name": "a condition with an empty field name",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "", "kind": "text", "op": "contains", "value": "a"}]}
+      },
+      "error": {"code": "filtering.invalid_record", "path": "/where/all/0", "params": {}}
+    },
+    {
+      "name": "a condition with a field that is not a string",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": {"all": [{"field": 5, "kind": "text", "op": "contains", "value": "a"}]}},
+      "error": {"code": "filtering.invalid_record", "path": "/where/all/0", "params": {}}
+    },
+    {
+      "name": "all that is not an array",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": {"all": {}}},
+      "error": {"code": "filtering.invalid_record", "path": "/where", "params": {}}
+    },
+    {
+      "name": "a number in all",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": {"all": [5]}},
+      "error": {"code": "filtering.invalid_record", "path": "/where/all/0", "params": {}}
+    },
+    {
+      "name": "not over an array",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": {"not": []}},
+      "error": {"code": "filtering.invalid_record", "path": "/where/not", "params": {}}
+    },
+    {
+      "name": "a node with two group keys",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": {"all": [], "any": []}},
+      "error": {"code": "filtering.invalid_record", "path": "/where", "params": {}}
+    },
+    {
+      "name": "a term without position",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "name", "kind": "text", "op": "contains", "value": "a"}],
+              "term": {"text": "a", "fields": null}
+            }
+          ]
+        }
+      },
+      "error": {"code": "filtering.invalid_record", "path": "/where/all/0", "params": {}}
+    },
+    {
+      "name": "a term with negated false",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "name", "kind": "text", "op": "contains", "value": "a"}],
+              "term": {"text": "a", "position": 0, "fields": null, "negated": false}
+            }
+          ]
+        }
+      },
+      "error": {"code": "filtering.invalid_record", "path": "/where/all/0", "params": {}}
+    },
+    {
+      "name": "a term with a negative position",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "name", "kind": "text", "op": "contains", "value": "a"}],
+              "term": {"text": "a", "position": -1, "fields": null}
+            }
+          ]
+        }
+      },
+      "error": {"code": "filtering.invalid_record", "path": "/where/all/0", "params": {}}
+    },
+    {
+      "name": "a term on not",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "not": {"field": "name", "kind": "text", "op": "contains", "value": "a"},
+              "term": {"text": "!a", "position": 0, "fields": null}
+            }
+          ]
+        }
+      },
+      "error": {"code": "filtering.invalid_record", "path": "/where/all/0", "params": {}}
+    },
+    {
+      "name": "a malformed node after a valid one",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {"field": "name", "kind": "text", "op": "contains", "value": "a"},
+            {"any": [{"field": "name", "kind": "text", "op": "contains", "value": "a"}, {"field": "name"}]}
+          ]
+        }
+      },
+      "error": {"code": "filtering.invalid_record", "path": "/where/all/1/any/1", "params": {}}
+    }
+  ]
+}

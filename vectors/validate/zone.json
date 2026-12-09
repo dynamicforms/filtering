@@ -1,0 +1,100 @@
+{
+  "cases": [
+    {
+      "name": "a date-time condition with a zone",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {"all": [{"field": "created", "kind": "datetime", "op": "eq", "value": "2026"}]}
+      },
+      "error": null
+    },
+    {
+      "name": "a date-time condition without a zone",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {"field": "subject", "kind": "text", "op": "contains", "value": "a"},
+            {"field": "created", "kind": "datetime", "op": "eq", "value": "2026"}
+          ]
+        }
+      },
+      "error": {"code": "filtering.zone_required", "path": "/where/all/1/kind", "params": {}}
+    },
+    {
+      "name": "a time condition without a zone",
+      "fields": "clock",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"any": [{"field": "clock", "kind": "time", "op": "lt", "value": "09:00"}]}]}
+      },
+      "error": {"code": "filtering.zone_required", "path": "/where/all/0/any/0/kind", "params": {}}
+    },
+    {
+      "name": "empty on a date-time without a zone",
+      "fields": "tickets",
+      "record": {"version": 1, "locale": "en", "where": {"all": [{"field": "created", "kind": "datetime", "op": "empty"}]}},
+      "error": {"code": "filtering.zone_required", "path": "/where/all/0/kind", "params": {}}
+    },
+    {
+      "name": "a date condition needs no zone",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "created", "kind": "date", "op": "eq", "value": "2026"}]}
+      },
+      "error": null
+    },
+    {
+      "name": "an unknown zone",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Mars/Olympus",
+        "where": {"all": [{"field": "created", "kind": "datetime", "op": "eq", "value": "2026"}]}
+      },
+      "error": {"code": "filtering.unknown_zone", "path": "/zone", "params": {"zone": "Mars/Olympus"}}
+    },
+    {
+      "name": "an unknown zone without conditions that need one",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Atlantis",
+        "where": {"all": [{"field": "name", "kind": "text", "op": "contains", "value": "a"}]}
+      },
+      "error": {"code": "filtering.unknown_zone", "path": "/zone", "params": {"zone": "Europe/Atlantis"}}
+    },
+    {
+      "name": "UTC is a zone",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {"all": [{"field": "created", "kind": "datetime", "op": "eq", "value": "2026"}]}
+      },
+      "error": null
+    },
+    {
+      "name": "America/Santiago is a zone",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "America/Santiago",
+        "where": {"all": [{"field": "created", "kind": "datetime", "op": "eq", "value": "2026"}]}
+      },
+      "error": null
+    }
+  ]
+}

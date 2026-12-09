@@ -1,0 +1,826 @@
+{
+  "cases": [
+    {
+      "name": "plain on text is contains",
+      "text": "novak",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "contains", "value": "novak"}],
+              "term": {"text": "novak", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "> on text",
+      "text": ">12.5",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "gt", "value": "12.5"}],
+              "term": {"text": ">12.5", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": ">= on text",
+      "text": ">=12.5",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "gte", "value": "12.5"}],
+              "term": {"text": ">=12.5", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "< on text",
+      "text": "<12.5",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "lt", "value": "12.5"}],
+              "term": {"text": "<12.5", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "<= on text",
+      "text": "<=12.5",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "lte", "value": "12.5"}],
+              "term": {"text": "<=12.5", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a quoted operator is text",
+      "text": "\">5\"",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "contains", "value": ">5"}],
+              "term": {"text": "\">5\"", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "an operator after the first code point is text",
+      "text": "a>5",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "contains", "value": "a>5"}],
+              "term": {"text": "a>5", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "the longest comparison operator wins",
+      "text": ">=<",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "gte", "value": "<"}],
+              "term": {"text": ">=<", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "equality",
+      "text": "=Ana",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "eq", "value": "Ana"}],
+              "term": {"text": "=Ana", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "equality with a quoted operand",
+      "text": "=\"a b\"",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "eq", "value": "a b"}],
+              "term": {"text": "=\"a b\"", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "equality with a space",
+      "text": "=\" \"",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "eq", "value": " "}],
+              "term": {"text": "=\" \"", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "equality with an empty run followed by text",
+      "text": "=\"\"x",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "eq", "value": "x"}],
+              "term": {"text": "=\"\"x", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "equality keeps a second =",
+      "text": "==x",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "eq", "value": "=x"}],
+              "term": {"text": "==x", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "empty",
+      "text": "=\"\"",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "empty"}],
+              "term": {"text": "=\"\"", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "empty beside another alternative",
+      "text": "x;=\"\"",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "note", "kind": "text", "op": "contains", "value": "x"},
+                {"field": "note", "kind": "text", "op": "empty"}
+              ],
+              "term": {"text": "x;=\"\"", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "comparison is recognised before range",
+      "text": ">a..b",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "gt", "value": "a..b"}],
+              "term": {"text": ">a..b", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "equality is recognised before range",
+      "text": "=a..b",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "eq", "value": "a..b"}],
+              "term": {"text": "=a..b", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "regex is recognised before range",
+      "text": "/a..b/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "regex", "value": "a..b"}],
+              "term": {"text": "/a..b/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "range on text",
+      "text": "a..m",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {
+                  "all": [
+                    {"field": "note", "kind": "text", "op": "gte", "value": "a"},
+                    {"field": "note", "kind": "text", "op": "lte", "value": "m"}
+                  ]
+                }
+              ],
+              "term": {"text": "a..m", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "range from",
+      "text": "a..",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "gte", "value": "a"}],
+              "term": {"text": "a..", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "range to",
+      "text": "..m",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "lte", "value": "m"}],
+              "term": {"text": "..m", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "range at the first unquoted pair of dots",
+      "text": "a..\"b..c\"",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {
+                  "all": [
+                    {"field": "note", "kind": "text", "op": "gte", "value": "a"},
+                    {"field": "note", "kind": "text", "op": "lte", "value": "b..c"}
+                  ]
+                }
+              ],
+              "term": {"text": "a..\"b..c\"", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "range at the first pair of dots, the rest is the end",
+      "text": "a..b..c",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {
+                  "all": [
+                    {"field": "note", "kind": "text", "op": "gte", "value": "a"},
+                    {"field": "note", "kind": "text", "op": "lte", "value": "b..c"}
+                  ]
+                }
+              ],
+              "term": {"text": "a..b..c", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "quoted dots are text",
+      "text": "\"..\"",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "contains", "value": ".."}],
+              "term": {"text": "\"..\"", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a single dot is text",
+      "text": "a.b",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "contains", "value": "a.b"}],
+              "term": {"text": "a.b", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "comparison on a number",
+      "text": "score:>=18",
+      "locale": "en",
+      "fields": "score",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "score", "kind": "number", "op": "gte", "value": "18"}],
+              "term": {"text": "score:>=18", "position": 0, "fields": ["score"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "comparison on a number with a decimal comma",
+      "text": "score:>-0,50",
+      "locale": "sl",
+      "fields": "score",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "score", "kind": "number", "op": "gt", "value": "-0.5"}],
+              "term": {"text": "score:>-0,50", "position": 0, "fields": ["score"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "equality on a number is canonical",
+      "text": "score:=007",
+      "locale": "en",
+      "fields": "score",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "score", "kind": "number", "op": "eq", "value": "7"}],
+              "term": {"text": "score:=007", "position": 0, "fields": ["score"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "plain on a number is eq",
+      "text": "score:12",
+      "locale": "en",
+      "fields": "score",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "score", "kind": "number", "op": "eq", "value": "12"}],
+              "term": {"text": "score:12", "position": 0, "fields": ["score"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "empty on a number",
+      "text": "score:=\"\"",
+      "locale": "en",
+      "fields": "score",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "score", "kind": "number", "op": "empty"}],
+              "term": {"text": "score:=\"\"", "position": 0, "fields": ["score"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "range on a number",
+      "text": "score:1..5",
+      "locale": "en",
+      "fields": "score",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {
+                  "all": [
+                    {"field": "score", "kind": "number", "op": "gte", "value": "1"},
+                    {"field": "score", "kind": "number", "op": "lte", "value": "5"}
+                  ]
+                }
+              ],
+              "term": {"text": "score:1..5", "position": 0, "fields": ["score"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "one-sided ranges on a number",
+      "text": "score:..5;1..",
+      "locale": "en",
+      "fields": "score",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "score", "kind": "number", "op": "lte", "value": "5"},
+                {"field": "score", "kind": "number", "op": "gte", "value": "1"}
+              ],
+              "term": {"text": "score:..5;1..", "position": 0, "fields": ["score"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "range of months with dots in sl",
+      "text": "day:1.2026..3.2026",
+      "locale": "sl",
+      "fields": "day",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {
+                  "all": [
+                    {"field": "day", "kind": "date", "op": "gte", "value": "2026-01"},
+                    {"field": "day", "kind": "date", "op": "lte", "value": "2026-03"}
+                  ]
+                }
+              ],
+              "term": {"text": "day:1.2026..3.2026", "position": 0, "fields": ["day"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "range of years",
+      "text": "day:2025..2026",
+      "locale": "sl",
+      "fields": "day",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {
+                  "all": [
+                    {"field": "day", "kind": "date", "op": "gte", "value": "2025"},
+                    {"field": "day", "kind": "date", "op": "lte", "value": "2026"}
+                  ]
+                }
+              ],
+              "term": {"text": "day:2025..2026", "position": 0, "fields": ["day"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "range with ends of different forms",
+      "text": "day:8.2026..21.10.2026",
+      "locale": "sl",
+      "fields": "day",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {
+                  "all": [
+                    {"field": "day", "kind": "date", "op": "gte", "value": "2026-08"},
+                    {"field": "day", "kind": "date", "op": "lte", "value": "2026-10-21"}
+                  ]
+                }
+              ],
+              "term": {"text": "day:8.2026..21.10.2026", "position": 0, "fields": ["day"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "range from a quarter",
+      "text": "day:Q4.2026..",
+      "locale": "sl",
+      "fields": "day",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "day", "kind": "date", "op": "gte", "value": "2026-Q4"}],
+              "term": {"text": "day:Q4.2026..", "position": 0, "fields": ["day"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "range to a week",
+      "text": "day:..W1.2027",
+      "locale": "sl",
+      "fields": "day",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "day", "kind": "date", "op": "lte", "value": "2027-W01"}],
+              "term": {"text": "day:..W1.2027", "position": 0, "fields": ["day"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "comparison on a date",
+      "text": "day:<=21.10.2026",
+      "locale": "sl",
+      "fields": "day",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "day", "kind": "date", "op": "lte", "value": "2026-10-21"}],
+              "term": {"text": "day:<=21.10.2026", "position": 0, "fields": ["day"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "comparison on a time",
+      "text": "clock:>=9:30pm",
+      "locale": "en",
+      "zone": "Europe/London",
+      "fields": "clock",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/London",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "clock", "kind": "time", "op": "gte", "value": "21:30"}],
+              "term": {"text": "clock:>=9:30pm", "position": 0, "fields": ["clock"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "range of times",
+      "text": "clock:8:00..9:00:30",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "fields": "clock",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {
+                  "all": [
+                    {"field": "clock", "kind": "time", "op": "gte", "value": "08:00"},
+                    {"field": "clock", "kind": "time", "op": "lte", "value": "09:00:30"}
+                  ]
+                }
+              ],
+              "term": {"text": "clock:8:00..9:00:30", "position": 0, "fields": ["clock"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "range of durations",
+      "text": "length:1h..1h30",
+      "locale": "en",
+      "fields": "length",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {
+                  "all": [
+                    {"field": "length", "kind": "duration", "op": "gte", "value": 3600},
+                    {"field": "length", "kind": "duration", "op": "lte", "value": 5400}
+                  ]
+                }
+              ],
+              "term": {"text": "length:1h..1h30", "position": 0, "fields": ["length"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a range with an end the kind does not read declines",
+      "text": "1..x",
+      "locale": "en",
+      "fields": "score",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"any": [], "term": {"text": "1..x", "position": 0, "fields": null}}]}
+      }
+    }
+  ]
+}

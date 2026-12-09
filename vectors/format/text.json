@@ -1,0 +1,7 @@
+{
+  "cases": [
+    {"name": "en novak", "kind": "text", "locale": "en", "value": "novak", "text": "novak"},
+    {"name": "sl Cesta svobode", "kind": "text", "locale": "sl", "value": "Cesta svobode", "text": "Cesta svobode"},
+    {"name": "en ^nov", "kind": "text", "locale": "en", "value": "^nov", "text": "^nov"}
+  ]
+}

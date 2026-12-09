@@ -1,0 +1,394 @@
+{
+  "cases": [
+    {
+      "name": "contains ignores letter case",
+      "fields": "persons",
+      "text": "name:nov",
+      "locale": "sl",
+      "rows": [{"name": "Novak"}, {"name": "KOVAČ"}, {"name": "Janovič"}, {"name": "Babnik"}],
+      "expect": [0, 2]
+    },
+    {
+      "name": "an upper-case operand",
+      "fields": "persons",
+      "text": "name:NOVAK",
+      "locale": "sl",
+      "rows": [{"name": "novak"}, {"name": "Kovač"}],
+      "expect": [0]
+    },
+    {
+      "name": "diacritics are significant",
+      "fields": "persons",
+      "text": "name:kovac",
+      "locale": "sl",
+      "rows": [{"name": "Kovač"}, {"name": "Kovacs"}],
+      "expect": [1]
+    },
+    {
+      "name": "letter case of letters with diacritics",
+      "fields": "persons",
+      "text": "name:kovač",
+      "locale": "sl",
+      "rows": [{"name": "KOVAČ"}, {"name": "kovac"}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "a decomposed row value matches a composed operand",
+      "fields": "persons",
+      "text": "name:kovač",
+      "locale": "sl",
+      "rows": [{"name": "Kovač"}, {"name": "Kovac"}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "a composed row value matches a decomposed operand",
+      "fields": "persons",
+      "text": "name:kovač",
+      "locale": "sl",
+      "rows": [{"name": "Kovač"}, {"name": "Kovac"}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "a phrase with a space",
+      "fields": "persons",
+      "text": "name:\"cesta svobode\"",
+      "locale": "sl",
+      "rows": [{"name": "Cesta svobode 12"}, {"name": "Cesta 4. julija"}],
+      "expect": [0]
+    },
+    {
+      "name": "digits in text are text",
+      "fields": "persons",
+      "text": "name:12",
+      "locale": "sl",
+      "rows": [{"name": "12"}, {"name": "112"}, {"name": "1,2"}],
+      "expect": [0, 1]
+    },
+    {
+      "name": "a date in text is text",
+      "fields": "persons",
+      "text": "name:2026",
+      "locale": "sl",
+      "rows": [{"name": "2026-10-21"}, {"name": "2025-01-01"}],
+      "expect": [0]
+    },
+    {
+      "name": "eq is whole-value equality ignoring case",
+      "fields": "persons",
+      "text": "name:=ana",
+      "locale": "sl",
+      "rows": [{"name": "Ana"}, {"name": "Ana Novak"}, {"name": "ANA"}],
+      "expect": [0, 2]
+    },
+    {
+      "name": "empty holds for null, missing and the empty string",
+      "fields": "persons",
+      "text": "name:=\"\"",
+      "locale": "sl",
+      "rows": [{"name": ""}, {"name": null}, {}, {"name": " "}, {"name": "x"}],
+      "expect": [0, 1, 2]
+    },
+    {
+      "name": "negated empty holds for values",
+      "fields": "persons",
+      "text": "!name:=\"\"",
+      "locale": "sl",
+      "rows": [{"name": ""}, {"name": null}, {}, {"name": " "}, {"name": "x"}],
+      "expect": [3, 4]
+    },
+    {
+      "name": "contains never holds for null or missing",
+      "fields": "persons",
+      "text": "name:a",
+      "locale": "sl",
+      "rows": [{"name": null}, {}, {"name": "a"}],
+      "expect": [2]
+    },
+    {
+      "name": "a value of another type never matches",
+      "fields": "persons",
+      "text": "name:novak",
+      "locale": "sl",
+      "rows": [{"name": 12}, {"name": true}, {"name": {"name": "novak"}}, {"name": "novak"}],
+      "expect": [3],
+      "memoryOnly": true
+    },
+    {
+      "name": "a number row value is not text",
+      "fields": "persons",
+      "text": "name:12",
+      "locale": "sl",
+      "rows": [{"name": 12}],
+      "expect": [],
+      "memoryOnly": true
+    },
+    {
+      "name": "tr: dotted capital I folds to i",
+      "fields": "persons",
+      "text": "name:istanbul",
+      "locale": "tr",
+      "rows": [{"name": "İSTANBUL"}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "en: dotted capital I does not fold to i alone",
+      "fields": "persons",
+      "text": "name:istanbul",
+      "locale": "en",
+      "rows": [{"name": "İSTANBUL"}],
+      "expect": [],
+      "memoryOnly": true
+    },
+    {
+      "name": "tr: capital I folds to dotless i",
+      "fields": "persons",
+      "text": "name:ı",
+      "locale": "tr",
+      "rows": [{"name": "I"}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "en: capital I folds to i",
+      "fields": "persons",
+      "text": "name:ı",
+      "locale": "en",
+      "rows": [{"name": "I"}],
+      "expect": [],
+      "memoryOnly": true
+    },
+    {
+      "name": "tr: an upper-case operand folds by the locale",
+      "fields": "persons",
+      "text": "name:I",
+      "locale": "tr",
+      "rows": [{"name": "ı"}, {"name": "i"}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "az folds like tr",
+      "fields": "persons",
+      "text": "name:=i",
+      "locale": "az",
+      "rows": [{"name": "İ"}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "tr: equality",
+      "fields": "persons",
+      "text": "name:=istanbul",
+      "locale": "tr",
+      "rows": [{"name": "İstanbul"}, {"name": "Istanbul"}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "tr with a region subtag",
+      "fields": "persons",
+      "text": "name:ı",
+      "locale": "tr-TR",
+      "rows": [{"name": "I"}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "foldDiacritics: contains ignores combining marks",
+      "fields": "note-folded",
+      "text": "note:kovac",
+      "locale": "sl",
+      "rows": [{"note": "Kovač"}, {"note": "Kovacs"}, {"note": "KOVAČ"}, {"note": "Novak"}],
+      "expect": [0, 1, 2],
+      "memoryOnly": true
+    },
+    {
+      "name": "foldDiacritics: the operand loses its marks too",
+      "fields": "note-folded",
+      "text": "note:kovač",
+      "locale": "sl",
+      "rows": [{"note": "Kovac"}, {"note": "Novak"}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "foldDiacritics: equality",
+      "fields": "note-folded",
+      "text": "note:=kovac",
+      "locale": "sl",
+      "rows": [{"note": "Kovač"}, {"note": "Kovač d.o.o."}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "foldDiacritics: a regex sees the row value without marks",
+      "fields": "note-folded",
+      "text": "note:/^kovac$/",
+      "locale": "sl",
+      "rows": [{"note": "Kovač"}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "foldDiacritics: the pattern keeps its marks",
+      "fields": "note-folded",
+      "text": "note:/č/",
+      "locale": "sl",
+      "rows": [{"note": "Kovač"}],
+      "expect": [],
+      "memoryOnly": true
+    },
+    {
+      "name": "without foldDiacritics a regex sees the marks",
+      "fields": "note",
+      "text": "note:/^kovac$/",
+      "locale": "sl",
+      "rows": [{"note": "Kovač"}],
+      "expect": []
+    },
+    {
+      "name": "fold collation: >c",
+      "fields": "persons",
+      "text": "name:>c",
+      "locale": "sl",
+      "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
+      "expect": [3, 4, 5],
+      "memoryOnly": true
+    },
+    {
+      "name": "fold collation: >=c",
+      "fields": "persons",
+      "text": "name:>=c",
+      "locale": "sl",
+      "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
+      "expect": [1, 2, 3, 4, 5],
+      "memoryOnly": true
+    },
+    {
+      "name": "fold collation: <c",
+      "fields": "persons",
+      "text": "name:<c",
+      "locale": "sl",
+      "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "fold collation: <=c",
+      "fields": "persons",
+      "text": "name:<=c",
+      "locale": "sl",
+      "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
+      "expect": [0, 1, 2],
+      "memoryOnly": true
+    },
+    {
+      "name": "fold collation: >č",
+      "fields": "persons",
+      "text": "name:>č",
+      "locale": "sl",
+      "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
+      "expect": [4],
+      "memoryOnly": true
+    },
+    {
+      "name": "fold collation: >car",
+      "fields": "persons",
+      "text": "name:>car",
+      "locale": "sl",
+      "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
+      "expect": [4, 5],
+      "memoryOnly": true
+    },
+    {
+      "name": "fold collation: b..c",
+      "fields": "persons",
+      "text": "name:b..c",
+      "locale": "sl",
+      "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
+      "expect": [0, 1, 2],
+      "memoryOnly": true
+    },
+    {
+      "name": "fold collation: c..",
+      "fields": "persons",
+      "text": "name:c..",
+      "locale": "sl",
+      "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
+      "expect": [1, 2, 3, 4, 5],
+      "memoryOnly": true
+    },
+    {
+      "name": "fold collation: ..car",
+      "fields": "persons",
+      "text": "name:..car",
+      "locale": "sl",
+      "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
+      "expect": [0, 1, 2, 3],
+      "memoryOnly": true
+    },
+    {
+      "name": "fold collation compares code points, not UTF-16 code units",
+      "fields": "persons",
+      "text": "name:>ﬁ",
+      "locale": "sl",
+      "rows": [{"name": "😀"}, {"name": "a"}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "locale collation: Č sorts after C in sl",
+      "fields": "persons",
+      "text": "name:>č",
+      "locale": "sl",
+      "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
+      "expect": [4, 5],
+      "collation": "locale",
+      "memoryOnly": true
+    },
+    {
+      "name": "locale collation: >car in sl",
+      "fields": "persons",
+      "text": "name:>car",
+      "locale": "sl",
+      "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
+      "expect": [4, 5],
+      "collation": "locale",
+      "memoryOnly": true
+    },
+    {
+      "name": "locale collation: base strength ignores case",
+      "fields": "persons",
+      "text": "name:>=c",
+      "locale": "sl",
+      "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
+      "expect": [1, 2, 3, 4, 5],
+      "collation": "locale",
+      "memoryOnly": true
+    },
+    {
+      "name": "locale collation: Č is a letter of its own in sl",
+      "fields": "persons",
+      "text": "name:>=č",
+      "locale": "sl",
+      "rows": [{"name": "Čeh"}, {"name": "Cvek"}],
+      "expect": [0],
+      "collation": "locale",
+      "memoryOnly": true
+    },
+    {
+      "name": "locale collation: Č is C with an accent in en",
+      "fields": "persons",
+      "text": "name:>=č",
+      "locale": "en",
+      "rows": [{"name": "Čeh"}, {"name": "Cvek"}],
+      "expect": [0, 1],
+      "collation": "locale",
+      "memoryOnly": true
+    }
+  ]
+}

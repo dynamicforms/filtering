@@ -1,0 +1,82 @@
+import { readDurationSeconds, UNIT_SECONDS } from '../row-values';
+import type { FieldDefinition } from '../types';
+
+import { scalarKind } from './scalar-kind';
+
+const UNIT_SEQUENCE = /^(?:(\d+)d)?(?:(\d+)h)?(?:(\d+)min)?(?:(\d+)s)?$/iu;
+const HOURS_MINUTES = /^(\d+)h([0-5]\d)$/iu;
+const CLOCK = /^(\d+):([0-5]\d)(?::([0-5]\d))?$/u;
+const CARRY = [Infinity, 24, 60, 60];
+
+const safe = (seconds: bigint) => (seconds <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(seconds) : null);
+
+/** Whole seconds of `integer[decimal fraction]` units of `unitSeconds`; null when not a whole number of seconds. */
+function decimalSeconds(text: string, decimal: string, unitSeconds: number): number | null {
+  const separator = text.indexOf(decimal);
+  const integer = separator < 0 ? text : text.slice(0, separator);
+  const fraction = separator < 0 ? '' : text.slice(separator + decimal.length);
+  if (!/^\d+$/u.test(integer) || (separator >= 0 && !/^\d+$/u.test(fraction))) return null;
+  const scale = 10n ** BigInt(fraction.length);
+  const total = (BigInt(integer) * scale + BigInt(fraction || '0')) * BigInt(unitSeconds);
+  return total % scale === 0n ? safe(total / scale) : null;
+}
+
+/** Seconds of a duration text form of §5.5; null for any other text. */
+export function parseDuration(text: string, decimal: string, unit?: string): number | null {
+  let match = UNIT_SEQUENCE.exec(text);
+  if (match && text) {
+    const parts = match.slice(1, 5);
+    const first = parts.findIndex((part) => part !== undefined);
+    let total = 0n;
+    for (let index = 0; index < 4; index++) {
+      const part = parts[index];
+      if (part === undefined) continue;
+      if (index > first && Number(part) >= CARRY[index]) return null;
+      total += BigInt(part) * BigInt([86_400, 3600, 60, 1][index]);
+    }
+    return safe(total);
+  }
+  match = HOURS_MINUTES.exec(text);
+  if (match) return safe(BigInt(match[1]) * 3600n + BigInt(match[2]) * 60n);
+  const unitMatch = /^(.+?)(d|h|min|s)$/iu.exec(text);
+  if (unitMatch && unitMatch[1].includes(decimal)) {
+    return decimalSeconds(unitMatch[1], decimal, UNIT_SECONDS[unitMatch[2].toLowerCase()]);
+  }
+  match = CLOCK.exec(text);
+  if (match) return safe(BigInt(match[1]) * 3600n + BigInt(match[2]) * 60n + BigInt(match[3] ?? 0));
+  if (unit !== undefined && Object.hasOwn(UNIT_SECONDS, unit)) return decimalSeconds(text, decimal, UNIT_SECONDS[unit]);
+  return null;
+}
+
+/** Seconds as the shortest unit sequence (`1h30min`, `0s`). */
+export function formatDuration(seconds: number): string {
+  let rest = seconds;
+  let text = '';
+  for (const [unit, size] of [
+    ['d', 86_400],
+    ['h', 3600],
+    ['min', 60],
+    ['s', 1],
+  ] as const) {
+    const count = Math.floor(rest / size);
+    rest -= count * size;
+    if (count) text += `${count}${unit}`;
+  }
+  return text || '0s';
+}
+
+const fieldUnit = (field: FieldDefinition | undefined, option: string) => {
+  const value = field?.options?.[option];
+  return typeof value === 'string' ? value : undefined;
+};
+
+/** Durations in whole seconds (§5.5, FLT-MCH-010). */
+export const durationKind = scalarKind<number, number>({
+  name: 'duration',
+  help: ['units', 'short', 'clock', 'bare'],
+  parse: (text, context, field) => parseDuration(text, context.conventions.decimal, fieldUnit(field, 'unit')),
+  isCanonical: (value) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0,
+  format: (value) => formatDuration(value),
+  point: (value) => value,
+  read: (value, context) => readDurationSeconds(value, fieldUnit(context.field, 'valueUnit') ?? 's'),
+});

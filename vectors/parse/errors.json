@@ -1,0 +1,231 @@
+{
+  "cases": [
+    {
+      "name": "> alone",
+      "text": ">",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.missing_operand", "position": 0, "params": {}}
+    },
+    {
+      "name": ">= alone",
+      "text": ">=",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.missing_operand", "position": 0, "params": {}}
+    },
+    {
+      "name": "< alone",
+      "text": "<",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.missing_operand", "position": 0, "params": {}}
+    },
+    {
+      "name": "<= alone",
+      "text": "<=",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.missing_operand", "position": 0, "params": {}}
+    },
+    {
+      "name": "= alone",
+      "text": "=",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.missing_operand", "position": 0, "params": {}}
+    },
+    {
+      "name": "comparison after a prefix",
+      "text": "note:<",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.missing_operand", "position": 5, "params": {}}
+    },
+    {
+      "name": "equality after a prefix",
+      "text": "note:=",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.missing_operand", "position": 5, "params": {}}
+    },
+    {
+      "name": "comparison as the second alternative",
+      "text": "a;>",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.missing_operand", "position": 2, "params": {}}
+    },
+    {
+      "name": "comparison with an empty quoted operand",
+      "text": ">\"\"",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.missing_operand", "position": 0, "params": {}}
+    },
+    {
+      "name": "comparison in the second term",
+      "text": "novak >",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.missing_operand", "position": 6, "params": {}}
+    },
+    {
+      "name": "bare range",
+      "text": "..",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.empty_range", "position": 0, "params": {}}
+    },
+    {
+      "name": "bare range after a prefix",
+      "text": "score:..",
+      "locale": "en",
+      "fields": "score",
+      "error": {"code": "filtering.empty_range", "position": 6, "params": {}}
+    },
+    {
+      "name": "bare range as the second alternative",
+      "text": "a;..",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.empty_range", "position": 2, "params": {}}
+    },
+    {
+      "name": "the first error in text order",
+      "text": "> ..",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.missing_operand", "position": 0, "params": {}}
+    },
+    {
+      "name": "a value error before a later syntax error",
+      "text": "age:abc >",
+      "locale": "en",
+      "fields": "people",
+      "error": {"code": "filtering.invalid_value", "position": 4, "params": {"value": "abc", "field": "Age"}}
+    },
+    {
+      "name": "regex on a number field",
+      "text": "score:/1/",
+      "locale": "en",
+      "fields": "score",
+      "error": {"code": "filtering.unsupported_operator", "position": 6, "params": {"operator": "regex", "field": "Score"}}
+    },
+    {
+      "name": "regex on a date field",
+      "text": "day:/2026/",
+      "locale": "en",
+      "fields": "day",
+      "error": {"code": "filtering.unsupported_operator", "position": 4, "params": {"operator": "regex", "field": "Day"}}
+    },
+    {
+      "name": "regex on a duration field as the second alternative",
+      "text": "length:1h;/1/",
+      "locale": "en",
+      "fields": "length",
+      "error": {"code": "filtering.unsupported_operator", "position": 10, "params": {"operator": "regex", "field": "Length"}}
+    },
+    {
+      "name": "a word on a number field",
+      "text": "score:abc",
+      "locale": "en",
+      "fields": "score",
+      "error": {"code": "filtering.invalid_value", "position": 6, "params": {"value": "abc", "field": "Score"}}
+    },
+    {
+      "name": "a decimal point on a number field in sl",
+      "text": "score:12.5",
+      "locale": "sl",
+      "fields": "score",
+      "error": {"code": "filtering.invalid_value", "position": 6, "params": {"value": "12.5", "field": "Score"}}
+    },
+    {
+      "name": "a comparison with a word on a number field",
+      "text": "score:>abc",
+      "locale": "en",
+      "fields": "score",
+      "error": {"code": "filtering.invalid_value", "position": 6, "params": {"value": "abc", "field": "Score"}}
+    },
+    {
+      "name": "a quoted word on a number field",
+      "text": "score:\"abc\"",
+      "locale": "en",
+      "fields": "score",
+      "error": {"code": "filtering.invalid_value", "position": 6, "params": {"value": "abc", "field": "Score"}}
+    },
+    {
+      "name": "the second alternative on a number field",
+      "text": "score:1;abc",
+      "locale": "en",
+      "fields": "score",
+      "error": {"code": "filtering.invalid_value", "position": 8, "params": {"value": "abc", "field": "Score"}}
+    },
+    {
+      "name": "a bare number on a duration field without a unit",
+      "text": "length:30",
+      "locale": "en",
+      "fields": "length",
+      "error": {"code": "filtering.invalid_value", "position": 7, "params": {"value": "30", "field": "Length"}}
+    },
+    {
+      "name": "hour 24 on a time field",
+      "text": "clock:24:00",
+      "locale": "en",
+      "zone": "UTC",
+      "fields": "clock",
+      "error": {"code": "filtering.invalid_value", "position": 6, "params": {"value": "24:00", "field": "Clock"}}
+    },
+    {
+      "name": "a label that no choice has",
+      "text": "status:gone",
+      "locale": "en",
+      "zone": "UTC",
+      "fields": "tickets",
+      "error": {"code": "filtering.invalid_value", "position": 7, "params": {"value": "gone", "field": "Status"}}
+    },
+    {
+      "name": "the label of the first matched field",
+      "text": "r:abc",
+      "locale": "en",
+      "zone": "UTC",
+      "fields": "journeys-en",
+      "error": {"code": "filtering.invalid_value", "position": 2, "params": {"value": "abc", "field": "Transfers"}}
+    },
+    {
+      "name": "a position after a code point outside the BMP",
+      "text": "😀 score:x",
+      "locale": "en",
+      "fields": "score",
+      "error": {"code": "filtering.invalid_value", "position": 8, "params": {"value": "x", "field": "Score"}}
+    },
+    {
+      "name": "a date-time condition without a zone",
+      "text": "at:2026",
+      "locale": "en",
+      "fields": "at",
+      "error": {"code": "filtering.zone_required", "position": 0, "params": {}}
+    },
+    {
+      "name": "a time condition without a zone",
+      "text": "x clock:9:00",
+      "locale": "en",
+      "fields": "clock",
+      "error": {"code": "filtering.zone_required", "position": 2, "params": {}}
+    },
+    {
+      "name": "empty on a date-time without a zone",
+      "text": "at:=\"\"",
+      "locale": "en",
+      "fields": "at",
+      "error": {"code": "filtering.zone_required", "position": 0, "params": {}}
+    },
+    {
+      "name": "a free-text date-time condition without a zone",
+      "text": "x 2026",
+      "locale": "en",
+      "fields": "tickets",
+      "error": {"code": "filtering.zone_required", "position": 2, "params": {}}
+    }
+  ]
+}

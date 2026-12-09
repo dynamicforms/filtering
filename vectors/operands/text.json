@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {"name": "a word", "kind": "text", "locale": "en", "text": "novak", "value": "novak"},
+    {"name": "letter case is kept", "kind": "text", "locale": "sl", "text": "Kovač", "value": "Kovač"},
+    {
+      "name": "a phrase with a space",
+      "kind": "text",
+      "locale": "sl",
+      "text": "Cesta svobode",
+      "value": "Cesta svobode"
+    },
+    {"name": "digits are text", "kind": "text", "locale": "en", "text": "12", "value": "12"},
+    {"name": "a date is text", "kind": "text", "locale": "sl", "text": "21.10.2026", "value": "21.10.2026"},
+    {"name": "code points outside the BMP", "kind": "text", "locale": "en", "text": "😀𝕏", "value": "😀𝕏"},
+    {"name": "syntax characters are text", "kind": "text", "locale": "en", "text": "a:b;c", "value": "a:b;c"}
+  ]
+}

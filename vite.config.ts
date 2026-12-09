@@ -50,15 +50,24 @@ export default defineConfig({
     sourcemap: true,
     lib: {
       // One entry per subpath export in `package.json`.
-      entry: { index: resolve(import.meta.dirname, 'ts/index.ts') },
+      entry: {
+        index: resolve(import.meta.dirname, 'ts/index.ts'),
+        memory: resolve(import.meta.dirname, 'ts/plugins/memory/index.ts'),
+        'vue-grid': resolve(import.meta.dirname, 'ts/plugins/vue-grid/index.ts'),
+        'fastapi-viewsets': resolve(import.meta.dirname, 'ts/plugins/fastapi-viewsets/index.ts'),
+        vectors: resolve(import.meta.dirname, 'ts/vectors/index.ts'),
+      },
       formats: ['es', 'cjs'],
       fileName: (format, name) => (format === 'cjs' ? `${name}.cjs` : `${name}.js`),
     },
-    rollupOptions: { external: [/^node:/] },
+    // Node built-ins and the optional peers stay imports of the consumer.
+    rollupOptions: { external: [/^node:/, /^@dynamicforms\//] },
   },
   test: {
     coverage: { provider: 'v8', include: ['ts/**/*'], exclude: ['**/index.ts'] },
     globals: true,
     environment: 'node',
+    // Vuetify, which `@dynamicforms/vuetify-inputs` imports, imports CSS: Vite processes it instead of Node.
+    server: { deps: { inline: [/vuetify/] } },
   },
 });

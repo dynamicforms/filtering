@@ -1,0 +1,87 @@
+{
+  "cases": [
+    {
+      "name": "a list matches when an element does",
+      "fields": "persons",
+      "text": "tags:red",
+      "locale": "en",
+      "rows": [{"tags": ["red", "blue"]}, {"tags": ["green"]}, {"tags": []}, {"tags": null}, {}, {"tags": ["Red"]}],
+      "expect": [0, 5]
+    },
+    {
+      "name": "empty holds for an empty list",
+      "fields": "persons",
+      "text": "tags:=\"\"",
+      "locale": "en",
+      "rows": [{"tags": ["red", "blue"]}, {"tags": ["green"]}, {"tags": []}, {"tags": null}, {}, {"tags": ["Red"]}],
+      "expect": [2, 3, 4]
+    },
+    {
+      "name": "negation of a list condition",
+      "fields": "persons",
+      "text": "!tags:red",
+      "locale": "en",
+      "rows": [{"tags": ["red", "blue"]}, {"tags": ["green"]}, {"tags": []}, {"tags": null}, {}, {"tags": ["Red"]}],
+      "expect": [1, 2, 3, 4]
+    },
+    {
+      "name": "each term tests the list on its own",
+      "fields": "persons",
+      "text": "tags:red tags:blue",
+      "locale": "en",
+      "rows": [{"tags": ["red", "blue"]}, {"tags": ["red"]}, {"tags": ["blue"]}],
+      "expect": [0]
+    },
+    {
+      "name": "each condition of a range tests the list on its own",
+      "fields": "persons",
+      "text": "tags:b..c",
+      "locale": "en",
+      "rows": [{"tags": ["a", "d"]}, {"tags": ["bb"]}, {"tags": ["a"]}, {"tags": ["d"]}],
+      "expect": [0, 1]
+    },
+    {
+      "name": "negation of a range on a list",
+      "fields": "persons",
+      "text": "!tags:b..c",
+      "locale": "en",
+      "rows": [{"tags": ["a", "d"]}, {"tags": ["bb"]}, {"tags": ["a"]}, {"tags": ["d"]}],
+      "expect": [2, 3]
+    },
+    {
+      "name": "elements that are lists never match",
+      "fields": "persons",
+      "text": "tags:red",
+      "locale": "en",
+      "rows": [{"tags": [["red"]]}, {"tags": ["x", ["red"], "red"]}],
+      "expect": [1],
+      "memoryOnly": true
+    },
+    {
+      "name": "a list holding only a list is not empty",
+      "fields": "persons",
+      "text": "tags:=\"\"",
+      "locale": "en",
+      "rows": [{"tags": [[]]}, {"tags": []}],
+      "expect": [1],
+      "memoryOnly": true
+    },
+    {
+      "name": "elements of another type never match",
+      "fields": "persons",
+      "text": "tags:red",
+      "locale": "en",
+      "rows": [{"tags": [1, true, null, "red"]}, {"tags": [1, null]}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "a list of numbers",
+      "fields": "persons",
+      "text": "age:<15",
+      "locale": "en",
+      "rows": [{"age": [10, 20]}, {"age": [30]}],
+      "expect": [0]
+    }
+  ]
+}

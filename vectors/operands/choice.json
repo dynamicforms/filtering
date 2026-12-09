@@ -1,0 +1,123 @@
+{
+  "cases": [
+    {
+      "name": "plain matches every label that contains the operand",
+      "kind": "choice",
+      "locale": "en",
+      "options": {
+        "choices": [
+          {"value": "open", "label": "Open"},
+          {"value": "closed", "label": "Closed"},
+          {"value": "draft", "label": "Draft"}
+        ]
+      },
+      "text": "o",
+      "value": ["open", "closed"]
+    },
+    {
+      "name": "labels are matched ignoring case",
+      "kind": "choice",
+      "locale": "en",
+      "options": {
+        "choices": [
+          {"value": "open", "label": "Open"},
+          {"value": "closed", "label": "Closed"},
+          {"value": "draft", "label": "Draft"}
+        ]
+      },
+      "text": "OPEN",
+      "value": ["open"]
+    },
+    {
+      "name": "codes are in choices order",
+      "kind": "choice",
+      "locale": "en",
+      "options": {
+        "choices": [
+          {"value": "open", "label": "Open"},
+          {"value": "closed", "label": "Closed"},
+          {"value": "draft", "label": "Draft"}
+        ]
+      },
+      "text": "d",
+      "value": ["closed", "draft"]
+    },
+    {
+      "name": "no label matches: the kind declines",
+      "kind": "choice",
+      "locale": "en",
+      "options": {
+        "choices": [
+          {"value": "open", "label": "Open"},
+          {"value": "closed", "label": "Closed"},
+          {"value": "draft", "label": "Draft"}
+        ]
+      },
+      "text": "gone",
+      "value": null
+    },
+    {
+      "name": "codes are not labels",
+      "kind": "choice",
+      "locale": "en",
+      "options": {
+        "choices": [
+          {"value": "open", "label": "Open"},
+          {"value": "closed", "label": "Closed"},
+          {"value": "draft", "label": "Draft"}
+        ]
+      },
+      "text": "clos",
+      "value": ["closed"]
+    },
+    {
+      "name": "a code that is not in any label declines",
+      "kind": "choice",
+      "locale": "en",
+      "options": {"choices": [{"value": "1", "label": "One"}, {"value": "2", "label": "Two"}]},
+      "text": "1",
+      "value": null
+    },
+    {
+      "name": "diacritics are significant",
+      "kind": "choice",
+      "locale": "sl",
+      "options": {"choices": [{"value": "paid", "label": "Plačano"}, {"value": "unpaid", "label": "Neplačano"}]},
+      "text": "plac",
+      "value": null
+    },
+    {
+      "name": "diacritics as typed",
+      "kind": "choice",
+      "locale": "sl",
+      "options": {"choices": [{"value": "paid", "label": "Plačano"}, {"value": "unpaid", "label": "Neplačano"}]},
+      "text": "plač",
+      "value": ["paid", "unpaid"]
+    },
+    {
+      "name": "foldDiacritics ignores diacritics",
+      "kind": "choice",
+      "locale": "sl",
+      "options": {
+        "choices": [{"value": "paid", "label": "Plačano"}, {"value": "unpaid", "label": "Neplačano"}],
+        "foldDiacritics": true
+      },
+      "text": "plac",
+      "value": ["paid", "unpaid"]
+    },
+    {
+      "name": "Slovenian labels",
+      "kind": "choice",
+      "locale": "sl",
+      "options": {
+        "choices": [
+          {"value": "open", "label": "Odprto"},
+          {"value": "closed", "label": "Zaprto"},
+          {"value": "draft", "label": "Osnutek"}
+        ]
+      },
+      "text": "odp",
+      "value": ["open"]
+    }
+  ]
+}

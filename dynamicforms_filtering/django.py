@@ -1,0 +1,174 @@
+"""The Django ORM executor (FLT-PLG-014, extra `django`): a record as a `django.db.models.Q`.
+
+```python
+q = filter_q(record, FIELDS, {"tags": "tags__name", "sent_at": PathBinding("sent_at", to_db=epoch)}, model=Message)
+Message.objects.filter(q)
+```
+
+Bindings, translators and the semantics are those of `dynamicforms_filtering.database`. With `model`, a condition on a
+path that crosses a multi-valued relation is an `Exists` subquery of its own (FLT-PLG-013); without it, Django joins
+the relation once for the whole `Q`.
+"""
+
+import copy
+import inspect
+
+from collections.abc import Iterator
+from contextlib import contextmanager
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from django.conf import settings
+from django.core.exceptions import FieldDoesNotExist
+from django.db import DataError
+from django.db.models import Exists, F, OuterRef, Q
+from django.db.models.functions import TruncTime
+from django.db.models.lookups import Exact, GreaterThan, GreaterThanOrEqual, IRegex, LessThan, LessThanOrEqual
+
+from .database import (
+    Backend,
+    Binding,
+    Bindings,
+    BUILT_IN_TRANSLATORS,
+    PathBinding,
+    Plan,
+    Registry,
+    TranslationContext,
+    Translator,
+)
+from .errors import error, FilteringError
+from .filtering import Fields, Filtering
+from .regex import translate
+
+INVALID_REGULAR_EXPRESSION = "2201B"
+
+REGISTRY = Registry(BUILT_IN_TRANSLATORS)
+"""The translators `filter_q` uses by default."""
+
+_LOOKUPS = {
+    "exact": Exact,
+    "gt": GreaterThan,
+    "gte": GreaterThanOrEqual,
+    "lt": LessThan,
+    "lte": LessThanOrEqual,
+}
+
+
+class PortableIRegex(IRegex):
+    """`iregex` with a pattern of the portable subset (FLT-OPR-005), translated for the database it runs on."""
+
+    def as_sql(self, compiler: Any, connection: Any) -> Any:
+        dialect = "postgres" if connection.vendor == "postgresql" else "python"
+        translated = copy.copy(self)
+        translated.rhs = translate(self.rhs, dialect)
+        return super(PortableIRegex, translated).as_sql(compiler, connection)
+
+
+class DjangoBackend(Backend):
+    """The ORM operations of the translation on Django."""
+
+    def q(self, *args: Any, **kwargs: Any) -> Q:
+        return Q(*args, **kwargs)
+
+    def regex(self, path: str, pattern: str) -> Q:
+        # A lookup expression is NULL for a NULL column; the explicit test keeps `not` true for it.
+        return Q(**{f"{path}__isnull": False}) & Q(PortableIRegex(F(path), pattern))
+
+    def compare(self, lhs: Any, name: str, value: Any) -> Q:
+        return Q(_LOOKUPS[name](lhs, value))
+
+    def wall_time(self, path: str, zone: str) -> Any:
+        return TruncTime(path, tzinfo=ZoneInfo(zone))
+
+    def instant(self, millis: int, zone: str) -> Any:
+        value = super().instant(millis, zone)
+        if settings.USE_TZ:
+            return value
+        return value.astimezone(ZoneInfo(zone)).replace(tzinfo=None)
+
+    def is_many(self, model: Any, path: str) -> bool:
+        current = model
+        for name in path.split("__"):
+            try:
+                field = current._meta.get_field(name)
+            except FieldDoesNotExist:
+                return False
+            if not field.is_relation:
+                return False
+            if field.many_to_many or field.one_to_many:
+                return True
+            current = field.related_model
+        return False
+
+    def each(self, model: Any, q: Any) -> Q:
+        return Q(Exists(model._base_manager.filter(pk=OuterRef("pk")).filter(q)))
+
+
+BACKEND = DjangoBackend()
+
+
+def filter_q(
+    record: dict[str, Any] | None,
+    fields: Fields,
+    bindings: Bindings | None = None,
+    *,
+    filtering: Filtering | None = None,
+    model: Any = None,
+    registry: Registry | None = None,
+) -> Q:
+    """The `Q` of the rows `record` selects; `Q()` for a `None` record or `where: null`.
+
+    `bindings` maps field names to a path, a `PathBinding` or an object with `condition()` (and optionally a
+    synchronous `prepare()`); a field without a binding is read from the path of its name. `model` is the queried
+    model class. Raises `FilteringError` for a record that does not validate against `fields` and `unsupported_operator`
+    for a condition without a translator; `ValueError` for a binding of a field not in `fields`; `TypeError` for an
+    asynchronous `prepare()`."""
+    plan = Plan(
+        record, fields, bindings, filtering=filtering, backend=BACKEND, registry=registry or REGISTRY, model=model
+    )
+    prepared = {}
+    for name, prepare, conditions, context in plan.preparations():
+        result = prepare(conditions, context)
+        if inspect.isawaitable(result):
+            if inspect.iscoroutine(result):
+                result.close()
+            raise TypeError(f"The binding of {name!r} has an asynchronous prepare(); the Django executor calls it sync")
+        prepared[name] = result
+    return plan.q(prepared)
+
+
+def register(kind: str, op: str, translator: Translator) -> None:
+    """Translates conditions of `kind` with `op` by `translator` in `filter_q`'s default registry."""
+    REGISTRY.register(kind, op, translator)
+
+
+def _sqlstate(exc: BaseException) -> str | None:
+    cause = exc.__cause__
+    return getattr(cause, "sqlstate", None) or getattr(cause, "pgcode", None)
+
+
+@contextmanager
+def regex_errors() -> Iterator[None]:
+    """Re-raises the database's rejection of a regular expression as `FilteringError` `invalid_regex`. On PostgreSQL
+    the failed statement aborts the transaction: run the query in a savepoint (`atomic()`) to continue it."""
+    try:
+        yield
+    except DataError as exc:
+        if _sqlstate(exc) != INVALID_REGULAR_EXPRESSION:
+            raise
+        raise FilteringError(error("invalid_regex")) from exc
+
+
+__all__ = [
+    "BACKEND",
+    "REGISTRY",
+    "Binding",
+    "DjangoBackend",
+    "PathBinding",
+    "PortableIRegex",
+    "Registry",
+    "TranslationContext",
+    "filter_q",
+    "register",
+    "regex_errors",
+]

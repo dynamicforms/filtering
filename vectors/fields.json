@@ -1,0 +1,152 @@
+{
+  "people": [
+    {"name": "name", "label": "Name", "kind": "text"},
+    {"name": "surname", "label": "Surname", "kind": "text"},
+    {"name": "age", "label": "Age", "kind": "number"},
+    {"name": "created", "label": "Date created", "kind": "date"}
+  ],
+  "people-sl": [
+    {"name": "naslov", "label": "Naslov", "kind": "text"},
+    {"name": "stevilka", "label": "Številka", "kind": "number"},
+    {"name": "clan", "label": "Član od", "kind": "date"}
+  ],
+  "persons": [
+    {"name": "name", "label": "Name", "kind": "text"},
+    {"name": "city", "label": "City", "kind": "text"},
+    {"name": "age", "label": "Age", "kind": "number"},
+    {"name": "tags", "label": "Tags", "kind": "text"},
+    {"name": "born", "label": "Born", "kind": "date"}
+  ],
+  "note": [{"name": "note", "label": "Note", "kind": "text"}],
+  "note-folded": [{"name": "note", "label": "Note", "kind": "text", "options": {"foldDiacritics": true}}],
+  "score": [{"name": "score", "label": "Score", "kind": "number"}],
+  "day": [{"name": "day", "label": "Day", "kind": "date"}],
+  "at": [{"name": "at", "label": "At", "kind": "datetime"}],
+  "clock": [{"name": "clock", "label": "Clock", "kind": "time"}],
+  "length": [{"name": "length", "label": "Length", "kind": "duration"}],
+  "length-min": [{"name": "walk", "label": "Walk", "kind": "duration", "options": {"unit": "min"}}],
+  "length-hours": [{"name": "hours", "label": "Hours", "kind": "duration", "options": {"valueUnit": "h"}}],
+  "status": [
+    {
+      "name": "status",
+      "label": "Status",
+      "kind": "choice",
+      "options": {
+        "choices": [
+          {"value": "open", "label": "Open"},
+          {"value": "closed", "label": "Closed"},
+          {"value": "draft", "label": "Draft"}
+        ]
+      }
+    }
+  ],
+  "status-sl": [
+    {
+      "name": "status",
+      "label": "Stanje",
+      "kind": "choice",
+      "options": {
+        "choices": [
+          {"value": "open", "label": "Odprto"},
+          {"value": "closed", "label": "Zaprto"},
+          {"value": "draft", "label": "Osnutek"}
+        ]
+      }
+    }
+  ],
+  "payment": [
+    {
+      "name": "payment",
+      "label": "Plačilo",
+      "kind": "choice",
+      "options": {
+        "choices": [{"value": "paid", "label": "Plačano"}, {"value": "unpaid", "label": "Neplačano"}],
+        "foldDiacritics": true
+      }
+    }
+  ],
+  "levels": [
+    {
+      "name": "level",
+      "label": "Level",
+      "kind": "choice",
+      "options": {"choices": [{"value": "1", "label": "One"}, {"value": "2", "label": "Two"}]}
+    }
+  ],
+  "journeys-sl": [
+    {
+      "name": "walk",
+      "label": "Hoja",
+      "kind": "duration",
+      "aliases": ["walk"],
+      "options": {"unit": "min", "valueUnit": "min"}
+    },
+    {"name": "transfers", "label": "Prestopi", "kind": "number", "aliases": ["transfers"]},
+    {"name": "arrival", "label": "Prihod", "kind": "time", "aliases": ["arrival"]}
+  ],
+  "journeys-en": [
+    {
+      "name": "walk",
+      "label": "Walking time",
+      "kind": "duration",
+      "aliases": ["walk"],
+      "options": {"unit": "min", "valueUnit": "min"}
+    },
+    {"name": "transfers", "label": "Transfers", "kind": "number"},
+    {"name": "arrival", "label": "Arrival", "kind": "time"}
+  ],
+  "trips": [
+    {"name": "name", "label": "Name", "kind": "text"},
+    {"name": "departure", "label": "Departure", "kind": ["datetime", "time"]}
+  ],
+  "tickets": [
+    {"name": "subject", "label": "Subject", "kind": "text"},
+    {
+      "name": "status",
+      "label": "Status",
+      "kind": "choice",
+      "options": {
+        "choices": [
+          {"value": "open", "label": "Open"},
+          {"value": "closed", "label": "Closed"},
+          {"value": "draft", "label": "Draft"}
+        ]
+      }
+    },
+    {"name": "created", "label": "Created", "kind": "datetime"},
+    {"name": "note", "label": "Note", "kind": "text", "search": false}
+  ],
+  "first-letters": [
+    {"name": "dz", "label": "ǆep", "kind": "text"},
+    {"name": "deseret", "label": "𐐨x", "kind": "text"},
+    {"name": "cas", "label": "čas", "kind": "text"}
+  ],
+  "wide": [
+    {"name": "f01", "label": "Field 01", "kind": "text"},
+    {"name": "f02", "label": "Field 02", "kind": "text"},
+    {"name": "f03", "label": "Field 03", "kind": "text"},
+    {"name": "f04", "label": "Field 04", "kind": "text"},
+    {"name": "f05", "label": "Field 05", "kind": "text"},
+    {"name": "f06", "label": "Field 06", "kind": "text"},
+    {"name": "f07", "label": "Field 07", "kind": "text"},
+    {"name": "f08", "label": "Field 08", "kind": "text"},
+    {"name": "f09", "label": "Field 09", "kind": "text"},
+    {"name": "f10", "label": "Field 10", "kind": "text"},
+    {"name": "f11", "label": "Field 11", "kind": "text"},
+    {"name": "f12", "label": "Field 12", "kind": "text"},
+    {"name": "f13", "label": "Field 13", "kind": "text"},
+    {"name": "f14", "label": "Field 14", "kind": "text"},
+    {"name": "f15", "label": "Field 15", "kind": "text"},
+    {"name": "f16", "label": "Field 16", "kind": "text"},
+    {"name": "f17", "label": "Field 17", "kind": "text"},
+    {"name": "f18", "label": "Field 18", "kind": "text"},
+    {"name": "f19", "label": "Field 19", "kind": "text"},
+    {"name": "f20", "label": "Field 20", "kind": "text"},
+    {"name": "f21", "label": "Field 21", "kind": "text"},
+    {"name": "f22", "label": "Field 22", "kind": "text"},
+    {"name": "f23", "label": "Field 23", "kind": "text"},
+    {"name": "f24", "label": "Field 24", "kind": "text"},
+    {"name": "f25", "label": "Field 25", "kind": "text"},
+    {"name": "f26", "label": "Field 26", "kind": "text"}
+  ]
+}

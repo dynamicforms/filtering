@@ -1,4 +1,4 @@
-// Runs the `match` vectors of `vectors/` through the in-memory executor (FLT-PLG-002).
+// Runs the `match` vectors of `tests/vectors/` through the in-memory executor (FLT-PLG-002).
 import { resolve } from 'node:path';
 
 import { Filtering } from '../../filtering';
@@ -7,7 +7,7 @@ import { loadVectors } from '../../vectors';
 import { createMatcher } from './index';
 
 const filtering = new Filtering();
-const cases = loadVectors(resolve(import.meta.dirname, '../../../vectors'), {
+const cases = loadVectors(resolve(import.meta.dirname, '../../../tests/vectors'), {
   filtering,
   match: (record, fields, rows, options) => {
     const matches = createMatcher(record, fields, { ...options, filtering });

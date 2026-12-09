@@ -1,4 +1,4 @@
-"""Checks the shared test vectors in `vectors/` against the file schema of `vectors/README.md`.
+"""Checks the shared test vectors in `tests/vectors/` against the file schema of `tests/vectors/README.md`.
 
 The TypeScript suite runs the same checks. Executing the cases against the implementation goes through the vector
 runner (FLT-VEC-008).
@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-VECTORS = Path(__file__).resolve().parent.parent / "vectors"
+VECTORS = Path(__file__).resolve().parent / "vectors"
 
 ERROR_CODE = re.compile(r"^filtering\.[a-z][a-z0-9_]*$")
 FIELD_KEYS = {"name", "label", "aliases", "kind", "search", "options"}

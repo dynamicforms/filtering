@@ -7,7 +7,7 @@ applications add operand kinds and operators and execute records in memory or in
 
 The library has two implementations that behave identically: `@dynamicforms/filtering` (npm, TypeScript) and
 `dynamicforms-filtering` (PyPI, Python, import name `dynamicforms_filtering`). This document and the test vectors
-in `vectors/` are sufficient to write a third implementation that produces the same records, errors, matches and
+in `tests/vectors/` are sufficient to write a third implementation that produces the same records, errors, matches and
 descriptions.
 
 Requirement levels are RFC 2119: **MUST**, **MUST NOT**, **SHOULD**, **MAY**. Every rule carries a stable id of the
@@ -437,7 +437,7 @@ The library ships the table for every CLDR locale (FLT-LOC-001); the columns abo
   `Y`, `Qn.Y`, `Wn.Y`, and day and month in `L.dateOrder` with `L.dateSeparator`; `time` as `H:MM[:SS]`, with
   `am`/`pm` when `L.hour12`; `duration` as the shortest unit sequence (`1h30min`); `text` as the value. The operand
   is not filter text: written into filter text it needs quotes when it contains whitespace or syntax (`"a b"`,
-  `";"`), and a text value containing `"` has no filter text form. Vectors: `vectors/format/`.
+  `";"`), and a text value containing `"` has no filter text form. Vectors: `tests/vectors/format/`.
 - **FLT-DSC-007** `errorText(error, t)` MUST return `t("filtering.errors.<code>", params)` where `<code>` is the error
   code without its namespace and `params` are the error's params plus `column`, the position counted from 1, for an
   error with a position.
@@ -854,22 +854,22 @@ executors as FLT-PLG-013 states.
 
 ### 7.13 `FLT-VEC-` — test vectors
 
-- **FLT-VEC-001** `vectors/` MUST contain only JSON (UTF-8, no comments) read verbatim by the TS suite and the Python
-  suite; nothing in it is generated at test time. `vectors/README.md` is the normative schema of the files.
-- **FLT-VEC-002** `vectors/fields.json` MUST hold named field lists (`{"<name>": [FieldDefinition…]}`); other files
+- **FLT-VEC-001** `tests/vectors/` MUST contain only JSON (UTF-8, no comments) read verbatim by the TS suite and the Python
+  suite; nothing in it is generated at test time. `tests/vectors/README.md` is the normative schema of the files.
+- **FLT-VEC-002** `tests/vectors/fields.json` MUST hold named field lists (`{"<name>": [FieldDefinition…]}`); other files
   refer to them by name or carry a field list inline.
-- **FLT-VEC-003** `vectors/operands/<kind>.json`: cases `{name, kind, locale, options?, text, value}` with `value`
-  `null` where the kind declines. `vectors/format/<kind>.json`: cases `{name, kind, locale, value, text}` asserting
+- **FLT-VEC-003** `tests/vectors/operands/<kind>.json`: cases `{name, kind, locale, options?, text, value}` with `value`
+  `null` where the kind declines. `tests/vectors/format/<kind>.json`: cases `{name, kind, locale, value, text}` asserting
   `format(value) == text` and `parse(text) == value`.
-- **FLT-VEC-004** `vectors/parse/*.json`: cases `{name, text, locale, zone?, fields, record}` or
+- **FLT-VEC-004** `tests/vectors/parse/*.json`: cases `{name, text, locale, zone?, fields, record}` or
   `{…, error: {code, position, params}}`; `record` compares structurally (FLT-FMT-008).
-- **FLT-VEC-005** `vectors/validate/*.json`: cases `{name, fields, record, error}` (`error` `null` for a valid
+- **FLT-VEC-005** `tests/vectors/validate/*.json`: cases `{name, fields, record, error}` (`error` `null` for a valid
   record).
-- **FLT-VEC-006** `vectors/match/*.json`: cases `{name, fields, record | (text, locale, zone?), rows, expect,
+- **FLT-VEC-006** `tests/vectors/match/*.json`: cases `{name, fields, record | (text, locale, zone?), rows, expect,
   collation?, memoryOnly?}`; `rows` are JSON values (dates as strings), `expect` the indices of the matching rows.
   The database plugin suites MUST run every case without `memoryOnly` against PostgreSQL.
-- **FLT-VEC-007** `vectors/describe/*.json`: cases `{name, fields, locale, record | text, expect}` with the shipped
-  catalogue; `vectors/errors/*.json`: cases `{name, locale, error, expect}` for `errorText`.
+- **FLT-VEC-007** `tests/vectors/describe/*.json`: cases `{name, fields, locale, record | text, expect}` with the shipped
+  catalogue; `tests/vectors/errors/*.json`: cases `{name, locale, error, expect}` for `errorText`.
 - **FLT-VEC-008** Both packages MUST export a runner (`./vectors`, `dynamicforms_filtering.vectors`) that runs a
   vectors directory against a `Filtering` instance, for an application's extension kinds.
 - **FLT-VEC-009** Each `name` MUST be unique within its file. A case MUST NOT contain a JSON float except in `rows`.

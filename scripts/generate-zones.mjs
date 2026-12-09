@@ -2,7 +2,7 @@
  * Writes `dynamicforms_filtering/data/zones.json` (FLT-FMT-009) from the IANA time zone database source of the pinned
  * release.
  *
- *   node scripts/generate-zones.mjs
+ *   npm run generate:zones
  *
  * The release is fetched into `node_modules/.cache/zones/`. `zones` are the `Zone` names of the main data files,
  * `links` map every `Link` name of the main data files and of `backward` to the zone it resolves to (the default build

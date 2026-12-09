@@ -161,9 +161,9 @@ Filtering(limits=Limits(text_length=200))
 
 ## Testing with the vectors
 
-The repository's `vectors/` directory holds the acceptance tests both packages pass: JSON files of operands, formats,
+The repository's `tests/vectors/` directory holds the acceptance tests both packages pass: JSON files of operands, formats,
 parses, validations, matches, descriptions and error texts, described in
-[vectors/README.md](https://github.com/dynamicforms/filtering/blob/main/vectors/README.md). An application with
+[tests/vectors/README.md](https://github.com/dynamicforms/filtering/blob/main/tests/vectors/README.md). An application with
 extension kinds writes vectors in the same format and runs them against its instance in both languages:
 
 ```ts

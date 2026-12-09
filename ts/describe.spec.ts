@@ -145,7 +145,7 @@ describe('describe generic records', () => {
 });
 
 describe('describe vectors', () => {
-  const cases = loadVectors(resolve(import.meta.dirname, '../vectors'), { filtering }).filter(
+  const cases = loadVectors(resolve(import.meta.dirname, '../tests/vectors'), { filtering }).filter(
     (vector) => vector.group === 'describe',
   );
 

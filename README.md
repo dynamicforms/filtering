@@ -89,7 +89,7 @@ record format, field definitions and operand kinds, descriptions and translation
 operators, and the executors for memory, vue-grid, Django, adorm and fastapi-viewsets.
 
 The normative specification is [SPEC.md](https://github.com/dynamicforms/filtering/blob/main/SPEC.md); the shared
-test vectors are in [vectors/](https://github.com/dynamicforms/filtering/tree/main/vectors).
+test vectors are in [tests/vectors/](https://github.com/dynamicforms/filtering/tree/main/tests/vectors).
 
 ## License
 

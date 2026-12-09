@@ -1,9 +1,10 @@
-// Checks the shared test vectors in `vectors/` against the file schema of `vectors/README.md`. The Python suite runs
-// the same checks; executing the cases against the implementation goes through the vector runner (FLT-VEC-008).
+// Checks the shared test vectors in `tests/vectors/` against the file schema of `tests/vectors/README.md`. The Python
+// suite runs the same checks; executing the cases against the implementation goes through the vector runner
+// (FLT-VEC-008).
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 
-const VECTORS = resolve(import.meta.dirname, '../vectors');
+const VECTORS = resolve(import.meta.dirname, 'vectors');
 
 const ERROR_CODE = /^filtering\.[a-z][a-z0-9_]*$/u;
 const FIELD_KEYS = new Set(['name', 'label', 'aliases', 'kind', 'search', 'options']);

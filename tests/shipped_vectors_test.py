@@ -1,4 +1,4 @@
-"""Runs every case of `vectors/` against the default instance; `match` cases go through the in-memory executor."""
+"""Runs every case of `tests/vectors/` against the default instance; `match` cases go through the in-memory executor."""
 
 from pathlib import Path
 
@@ -6,7 +6,7 @@ import pytest
 
 from dynamicforms_filtering.vectors import VectorRunner
 
-RUNNER = VectorRunner(Path(__file__).resolve().parent.parent / "vectors")
+RUNNER = VectorRunner(Path(__file__).resolve().parent / "vectors")
 RESULTS = RUNNER.run_all()
 
 

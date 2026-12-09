@@ -83,7 +83,7 @@ def test_a_gte_lte_pair_in_an_all_is_a_range():
 
 
 def test_describe_vectors():
-    runner = VectorRunner(Path(__file__).parent.parent / "vectors")
+    runner = VectorRunner(Path(__file__).parent.parent / "tests" / "vectors")
     results = [runner.run(case) for case in runner.cases() if case.group == "describe"]
     assert results
     assert [(result.case.id, result.message) for result in results if result.status != "passed"] == []

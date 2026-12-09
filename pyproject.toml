@@ -62,7 +62,7 @@ additional_files = ["ts/version.ts"]
 [tool.uv.build-backend]
 module-name = "dynamicforms_filtering"
 module-root = ""
-source-include = ["LICENSE", "vectors/**"]
+source-include = ["LICENSE", "tests/vectors/**"]
 source-exclude = ["**/*_test.py"]
 
 [tool.pytest.ini_options]

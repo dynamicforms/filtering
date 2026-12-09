@@ -28,7 +28,7 @@ pytest.importorskip("django")
 
 from django_app.models import LIST_ITEMS, Row  # noqa: E402
 
-VECTORS = Path(__file__).resolve().parent.parent / "vectors"
+VECTORS = Path(__file__).resolve().parent / "vectors"
 FIELD_LISTS = json.loads((VECTORS / "fields.json").read_text(encoding="utf-8"))
 CASES = [case for case in load_cases(VECTORS) if case.group == "match" and not case.data.get("memoryOnly")]
 EXECUTORS = ("django", "adorm-django", "adorm-asyncpg")

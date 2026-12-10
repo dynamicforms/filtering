@@ -12,7 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Descriptions write a duration with a space between each number and its unit (`Walk ≥ 5 min`, `1 h 30 min from
   now`) and zero in the field's `unit` (`Bus > 0 min`), without one in seconds (`0 s`). `format` keeps the filter text
-  form (`1h30min`). The help item `filtering.help.kinds.duration.items.units` mentions the spaced form.
+  form (`1h30min`).
+- After the column name of a `duration`, `date`, `datetime` or `time` field, spaces may separate a number from its
+  unit and a unit from the next number of a unit sequence, and the term spans them: `walk:<5 min` is one term
+  (`walk:<5min`) instead of `walk:<5` and the word `min`, and `walk:<5 min 70 s` is an error. The help items
+  `filtering.help.kinds.duration.items.units`, `filtering.help.kinds.date.items.relative` and
+  `filtering.help.kinds.time.fieldRelative.*` mention the spaced form.
 - `DfFilterInput`: the message row under the field is no longer a live region; it stays the input's accessible
   description, so a screen reader does not read the description after every pause in typing.
 
@@ -25,8 +30,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the applied record or the error text.
 - `DfFilterInput`: the search icon is a button, named by the new catalogue key `filtering.input.search`, that applies
   the text as Enter does; it sits before the help button, after the input in the tab order.
-- After the column name of a `duration`, `date`, `datetime` or `time` field, spaces may separate a number from its
-  unit and a unit from the next number: `walk:<5 min`, `walk:<1 h 30 min`, `arrival:>-10 min`.
 
 ## [0.0.1] - 2026-12-09
 

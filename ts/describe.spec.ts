@@ -283,7 +283,7 @@ describe('help', () => {
     ]);
     expect(filtering.help(fields.slice(1, 2), en)[2].items.slice(3)).toEqual([
       'Arrival: +30min, -1h: a moment counted from now, not a time of day: -10min..+1h finds the last 10 minutes ' +
-        'and the next hour.',
+        'and the next hour. After the column name, spaces may separate the numbers and units: >-1 h 30 min.',
     ]);
   });
 

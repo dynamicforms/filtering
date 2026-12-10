@@ -198,7 +198,7 @@ def test_help_states_per_time_field_what_a_relative_operand_means():
     ]
     assert FILTERING.help(fields[1:2], simple_translator("en"))[2]["items"][3:] == [
         "Arrival: +30min, -1h: a moment counted from now, not a time of day: -10min..+1h finds the last 10 minutes "
-        "and the next hour.",
+        "and the next hour. After the column name, spaces may separate the numbers and units: >-1 h 30 min.",
     ]
 
 

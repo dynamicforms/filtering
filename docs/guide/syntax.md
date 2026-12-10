@@ -8,9 +8,11 @@ the same rules in the user's language.
 ## Words
 
 Words separated by spaces must all be found in a row, each in any column. Every space character of Unicode separates
-words: tabs, line breaks, the no-break space and the other code points of the Unicode `White_Space` property. Upper and
-lower case letters are the same, and so are letters with and without diacritics (`kovac` finds *Kovač*), unless the
-field keeps diacritics significant ([`foldDiacritics: false`](./fields.md#options)).
+words: tabs, line breaks, the no-break space and the other code points of the Unicode `White_Space` property. The one
+exception is a duration or a relative offset after a column name, where spaces may separate a number and its unit and
+the term stays one word ([Values](#values)). Upper and lower case letters are the same, and so are letters with and
+without diacritics (`kovac` finds *Kovač*), unless the field keeps diacritics significant
+([`foldDiacritics: false`](./fields.md#options)).
 
 | Text | Finds |
 | --- | --- |
@@ -168,10 +170,11 @@ numbers do: `1.5h` in English is not a duration in Slovenian.
 
 After a column name of a duration, date, date-time or time column, spaces may separate a number from its unit and a unit
 from the next number of the sequence with a smaller unit: `walk:<5 min`, `walk:<1 h 30 min`, `walk:5 min..1 h 30 min`
-and `arrival:>-10 min` read as `walk:<5min`, `walk:<1h30min`, `walk:5min..1h30min` and `arrival:>-10min`. A unit is
-joined only when it is a whole word (`walk:<5 minutes` is `walk:<5` and the word `minutes`) and not in quotes; a number
-with a unit that is not smaller starts a new word (`walk:<5 min 1 h` is `walk:<5min` and the words `1` and `h`). Without
-a column name the spaces separate words: `5 min` is the words `5` and `min`, each searched on its own.
+and `arrival:>-10 min` read as `walk:<5min`, `walk:<1h30min`, `walk:5min..1h30min` and `arrival:>-10min`; each is one
+word, spaces included. A unit is joined only when it is a whole word (`walk:<5 minutes` is `walk:<5` and the word
+`minutes`) and not in quotes; a number with a unit that is not smaller starts a new word (`walk:<5 min 1 h` is
+`walk:<5min` and the words `1` and `h`). Without a column name the spaces separate words: `5 min` is the words `5` and
+`min`, each searched on its own.
 
 **Choices**: columns with a fixed set of values are searched by the names the user sees. `status:late` finds every
 row whose status name contains “late”, `status:=Late` only the status named *Late*. Comparisons, ranges and regular

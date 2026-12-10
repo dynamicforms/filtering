@@ -105,9 +105,56 @@ The messages are under `filtering.describe`: `and`, `or`, `anyField`, `term`, `n
 supply its own phrase through `describe`; an extension record operator needs `filtering.describe.op.<op>` in the
 application's messages.
 
+### How a record is described
+
+- A description is built only from catalogue keys, through `t`, with the parameters below.
+- A root `all` is its children's descriptions joined with `filtering.describe.and`; the first code point of the result
+  is upper-cased with the Unicode default mapping.
+- A group with a `term` annotation is `filtering.describe.term {field, condition}`. `field` is
+  `filtering.describe.anyField` for `fields: null`, else the labels of the named fields joined with
+  `filtering.describe.or`. `condition` is the distinct condition phrases of the group's nodes, in order of first
+  appearance, joined with `filtering.describe.or`.
+- In a term group, the conditions with the same `op` among `eq`, `in`, `gt`, `gte`, `lt` and `lte`, and without a
+  phrase of their kind, give one phrase `filtering.describe.op.<op> {value}` at the place of the first of them, with
+  `value` their distinct formatted values in order of first appearance joined with `filtering.describe.or`
+  (`Clock is 0:00 or 21:30`). The phrases of `contains` and `regex` are not merged: their messages enclose the value in
+  delimiters. A two-node `all` of the group that is a range has the `between` phrase.
+- A `not` whose child carries a `term` with `negated: true` is `filtering.describe.notTerm {field, condition}`.
+- A group with a `term` and without nodes (a term no field reads) is `filtering.describe.noMatch {text}`, with `text`
+  the term's text without the `!` of a negated term; under such a `not`, it is `filtering.describe.not {content}` over
+  `filtering.describe.group {content}` of that phrase (`Not (“x” matches nothing)`).
+- The phrase of a condition is `filtering.describe.op.<op> {value}` with `value` formatted by its kind (`format`
+  below); `in` formats the labels of its codes joined with `filtering.describe.or`; `empty` has no parameter. An
+  extension kind may supply its own phrase through `describe`.
+- In an `all`, the root included, a `gte a` condition directly followed by an `lte b` condition on the same field and
+  kind is one range with the phrase `filtering.describe.op.between {from, to}` (`Age is between 1 and 2`).
+- Nodes without a `term` annotation are described generically: a condition as
+  `filtering.describe.condition {field, condition}` (field label, phrase); `any` and `all` as their children's
+  descriptions (a range as one) joined with `or` / `and`, wrapped in `filtering.describe.group {content}` when there is
+  more than one and the group is the operand of a `not` or nested in another group with more than one child; `not` as
+  `filtering.describe.not {content}`. An `all` without children, other than the root, is
+  `filtering.describe.everyRow`, an `any` without children `filtering.describe.noRow`.
+- A relative value of a `date`, `datetime` or `time` condition is `filtering.describe.relative.future {offset}` for
+  `n` > 0, `filtering.describe.relative.past {offset}` for `n` < 0 and `filtering.describe.relative.now` for `n` = 0,
+  with `offset` the shortest unit sequence of |n| (`Departure < 30min from now`, `Day > 7d ago`).
+
+## Formatting values
+
 `format(kind, value, locale)` writes one canonical value as an operand in a locale, in the form the kind reads back.
 The operand is the text of one operand without quotes: in filter text, an operand with whitespace or syntax characters
-goes in quotes (`"a b"`), and a text value containing `"` cannot be written as filter text.
+goes in quotes (`"a b"`, `";"`), and a text value containing `"` cannot be written as filter text. The kind reads the
+operand back as a plain operand to the same canonical value in the same locale.
+
+| Kind | Format |
+| --- | --- |
+| `text` | the value |
+| `number` | with the locale's decimal separator |
+| `date`, `datetime` | year `Y`, quarter `Qn.Y`, week `Wn.Y`; day and month in the locale's date order with its date separator |
+| `time` | `H:MM[:SS]`, with `am` / `pm` when the locale uses a 12-hour clock |
+| `duration` | `-` for a negative value, then the shortest unit sequence of its magnitude (`1h30min`, `-2min`) |
+| relative value | `+` (for `n` ≥ 0) or `-`, then the shortest unit sequence of \|n\| (`+30min`, `-7d`, `+0s`) |
+
+The test vectors `tests/vectors/format/` check every kind in both languages.
 
 ```ts
 format('date', '2026-10-21', 'en'); // '10/21/2026'
@@ -152,21 +199,27 @@ messages.
 
 ## Help
 
-`help(fields, t)` returns the help for a field list as sections `{heading, items}`: how to search, then one section per
-kind the fields use (`text`, `number`, dates, `time`, `duration`, `choice`, then extension kinds in registration
-order). `helpHtml(fields, t)` / `help_html(fields, t)` renders the same sections as HTML: each heading in
-`<p><strong>…</strong></p>` followed by a `<ul>` of its items, every text escaped.
+`help(fields, t)` returns the help for a field list as sections `{heading, items}`: the section
+`filtering.help.syntax` (items `words`, `phrase`, `field`, `alternatives`, `comparison`, `equality`, `range`,
+`negation`, `empty`, `regex`), then one section `filtering.help.kinds.<kind>` per kind the fields use, in the order
+`text`, `number`, `date` (also for `datetime`), `time`, `duration`, `choice`, then extension kinds in registration
+order. A section's heading is `<section>.heading` and its items are `<section>.items.<key>` in the order the kind
+declares, followed by the kind's field items. `helpHtml(fields, t)` / `help_html(fields, t)` renders the same sections
+as HTML: each heading in `<p><strong>…</strong></p>` followed by a `<ul>` of `<li>` items, every text escaped (`&`,
+`<`, `>`, `"`, `'` as numeric references).
 
-Some fields add an item about themselves to their kind's section, in field list order, each with the param `field`:
+Some fields add an item about themselves to their kind's section, in field list order: the item `fieldHelp(field)` /
+`field_help(field)` of the kind returns, translated with its params. Each built-in field item has the param `field`
+(the field's label):
 
 - a `text` field with `foldDiacritics: false`: `Code: letters with diacritics are different letters: kovac does not
-  find Kovač.` (`filtering.help.kinds.text.fieldDiacritics`);
+  find Kovač.` (`filtering.help.kinds.text.fieldDiacritics`); other `text` fields have none;
 - every `time` field states what a relative operand such as `+30min` means on it
   (`filtering.help.kinds.time.fieldRelative.<meaning>`): `timeOfDay` (the time of day counted from now) for a field
   without a kind of dates, `moment` for a field whose first kind of dates is `datetime`, `day` (the whole day) when it
   is `date`;
-- a `duration` field with the `unit` option: `Walk: a number without a unit is minutes.`
-  (`filtering.help.kinds.duration.fieldUnit.<unit>`).
+- a `duration` field with the `unit` option `d`, `h`, `min` or `s`: `Walk: a number without a unit is minutes.`
+  (`filtering.help.kinds.duration.fieldUnit.<unit>`); other `duration` fields have none.
 
 The messages are `filtering.help.syntax.*` and `filtering.help.kinds.<kind>.*`, each with a `heading` and `items`. An
 extension kind lists its item keys in `help`; its section is `filtering.help.kinds.<name>` unless it names another

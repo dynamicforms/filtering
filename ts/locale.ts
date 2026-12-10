@@ -59,7 +59,7 @@ export function canonicalTag(tag: string): string {
     .join('-');
 }
 
-/** Tags tried for `tag` in order (FLT-LOC-002): the canonical tag, then without its last subtag, …, then `root`. */
+/** Tags tried for `tag` in order: the canonical tag, then without its last subtag, …, then `root`. */
 export function lookupChain(tag: string): string[] {
   const subtags = canonicalTag(tag).split('-');
   const chain: string[] = [];
@@ -68,7 +68,7 @@ export function lookupChain(tag: string): string[] {
   return chain;
 }
 
-/** The shipped conventions of `tag` (FLT-LOC-001, FLT-LOC-002). */
+/** The shipped conventions of `tag`, by the tags `lookupTags` gives. */
 export function builtInConventions(tag: string): LocaleConventions {
   for (const candidate of lookupChain(tag)) {
     const entry = tableEntry(candidate);

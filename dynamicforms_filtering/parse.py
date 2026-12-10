@@ -1,4 +1,4 @@
-"""The text-to-record parser (§4, FLT-TXT-*)."""
+"""The text-to-record parser of the search syntax (docs/guide/syntax.md)."""
 
 from dataclasses import dataclass
 from typing import Any, NamedTuple, TYPE_CHECKING
@@ -54,7 +54,7 @@ def _fail(code: str, position: int, **params: Any) -> _ParseError:
 
 
 def tokenize(text: str) -> tuple[list[_Token], int | None]:
-    """The tokens of `text` (§4.1) and the position of an unclosed quote; the token with that quote is left out."""
+    """The tokens of `text` and the position of an unclosed quote; the token with that quote is left out."""
     tokens: list[_Token] = []
     current: _Token | None = None
     closer: str | None = None
@@ -110,6 +110,7 @@ class _Parser:
         self.symbols = sorted(filtering.operators.items(), key=lambda item: -len(item[1]))
 
     def alternative(self, chars: list[_Char]) -> Alternative:
+        """One alternative, recognised in order: regex, comparison, `=""`, `=`, extension operator, range, plain."""
         content = _content(chars)
         position = chars[0].position
         source = self.text[position : chars[-1].position + 1]
@@ -194,6 +195,8 @@ class _Parser:
                 candidates.append((failure.error["position"], len(candidates), failure.error))
                 break
 
+        # Every field of the set (list order), every kind of the field (definition order), every alternative (text
+        # order) resolves to a node or declines; the term's `any` lists the nodes in that order.
         field_set = matched or [definition for definition in self.fields if definition.search]
         resolved: dict[tuple[int, int, int], Node] = {}
         unresolved: ErrorObject | None = None
@@ -208,6 +211,7 @@ class _Parser:
                     node = kind.resolve(alternative, definition, self.context)
                     if node is not None:
                         resolved[(f_index, k_index, index)] = node
+            # Only a prefixed term reports an alternative no field resolves, with the first matched field's label.
             if matched and unresolved is None and not any(key[2] == index for key in resolved):
                 label = matched[0].label
                 position = alternative.position
@@ -225,7 +229,7 @@ class _Parser:
         nodes = [resolved[key] for key in sorted(resolved)]
         if self.context.zone is None and any(self.needs_zone(node) for node in nodes):
             candidates.append((token.start, len(candidates), error("zone_required", position=token.start)))
-        if candidates:
+        if candidates:  # the first error in text order
             raise _ParseError(min(candidates, key=lambda candidate: candidate[:2])[2])
 
         annotation: dict[str, Any] = {
@@ -285,7 +289,8 @@ def depth(node: Node) -> int:
 def parse_text(
     filtering: "Filtering", text: str, fields: tuple[FieldDefinition, ...], locale: str, zone: str | None
 ) -> ParseResult:
-    """`text` as a record over `fields` (FLT-TXT-001); see `Filtering.parse`."""
+    """`text` as a record over `fields`; see `Filtering.parse`. Positions count code points. The record has `version`,
+    `locale`, `zone` when given and `where`: an `all` of the term nodes in text order, None for a text without terms."""
     limits = filtering.limits
     if zone is not None and zone_info(zone) is None:
         return ParseResult(None, error("unknown_zone", zone=zone))

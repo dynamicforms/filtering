@@ -1,4 +1,4 @@
-"""The operand kind contract (FLT-EXT-002) and the helpers that build kinds (FLT-EXT-006)."""
+"""The operand kind contract and the helpers that build kinds (docs/guide/extending.md)."""
 
 import json
 
@@ -352,7 +352,7 @@ def scalar_kind(
     needs_zone: bool = False,
     help: tuple[str, ...] = (),  # noqa: A002 - the contract's name
 ) -> ScalarKind:
-    """A kind of ordered point values: plain and `=` → `eq`, comparisons, range and `empty` (§5.2).
+    """A kind of ordered point values: plain and `=` → `eq`, comparisons, range and `empty`.
 
     `read(text, field, context)` returns the canonical value of an operand or None; `key(value, context)` orders
     canonical values; `row(value, context)` returns the key of a row value or None for a value the kind does not read;

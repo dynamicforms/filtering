@@ -11,7 +11,7 @@ function kindName(kind: string, filtering: Filtering, t: Translate): string {
 
 /**
  * The help section that lists `fields`: each field's label, its aliases and the names of its kinds, and whether plain
- * words search it (FLT-FLD-003).
+ * words search it.
  */
 export function fieldsHelpSection(fields: readonly FieldDefinition[], t: Translate, filtering: Filtering): HelpSection {
   filtering.checkFields(fields);

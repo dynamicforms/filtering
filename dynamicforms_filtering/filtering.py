@@ -1,4 +1,4 @@
-"""The `Filtering` instance that holds all configuration (FLT-EXT-001, FLT-EXT-010, FLT-EXT-020, §8)."""
+"""The `Filtering` instance that holds all configuration: kinds, extension operators, locale conventions, limits."""
 
 import inspect
 import unicodedata
@@ -17,7 +17,7 @@ from .parse import parse_text, ParseResult, QUOTES
 from .record import validate_record
 
 BUILT_IN_SYNTAX = ("plain", "eq", "gt", "gte", "lt", "lte", "range", "regex", "empty")
-# Code points of the built-in syntax (§4): an extension operator symbol contains none of them (FLT-EXT-010).
+# Code points of the built-in syntax and operands: an extension operator symbol contains none of them.
 _SYNTAX_CODE_POINTS = frozenset("!:;/><=.,-") | frozenset(QUOTES) | frozenset(QUOTES.values())
 
 Fields = Iterable[FieldDefinition | Mapping[str, Any]]
@@ -25,7 +25,7 @@ Fields = Iterable[FieldDefinition | Mapping[str, Any]]
 
 @dataclass(frozen=True)
 class Limits:
-    """Limits of the parser and the validator (§8)."""
+    """Limits of the parser and the validator (SPEC §6)."""
 
     text_length: int = 1000
     conditions: int = 500
@@ -137,7 +137,7 @@ class Filtering:
         return self._kinds[name]
 
     def conventions(self, locale: str) -> LocaleConventions:
-        """The conventions of `locale` (FLT-LOC-002) with this instance's `locales` merged in."""
+        """The conventions of `locale`  with this instance's `locales` merged in."""
         return lookup(locale, self._table)
 
     def context(self, locale: str, zone: str | None = None) -> KindContext:
@@ -145,13 +145,13 @@ class Filtering:
         return KindContext(locale, self.conventions(locale), zone, self)
 
     def fields(self, fields: Fields) -> tuple[FieldDefinition, ...]:
-        """`fields` as definitions; raises `ValueError` for an invalid field list (FLT-FLD-001)."""
+        """`fields` as definitions; raises `ValueError` for an invalid field list."""
         result = field_list(fields)
         check_fields(result, self._kinds)
         return result
 
     def parse(self, text: str, fields: Fields, *, locale: str, zone: str | None = None) -> ParseResult:
-        """The record of the filter text `text`, or its first error (FLT-TXT-001, FLT-ERR-002)."""
+        """The record of the filter text `text`, or its first error; never raises for any text."""
         if not is_well_formed(locale):
             raise ValueError(f"Not a well-formed BCP 47 tag: {locale!r}")
         return parse_text(self, text, self.fields(fields), locale, zone)
@@ -161,7 +161,7 @@ class Filtering:
         return validate_record(self, record, self.fields(fields))
 
     def describe(self, record: dict[str, Any], fields: Fields, t: Translate) -> str:
-        """The description of `record` in the language of `t` (FLT-DSC-001)."""
+        """The description of `record` in the language of `t`."""
         return describe_record(self, record, self.fields(fields), t)
 
     def error_text(self, error: ErrorObject, t: Translate) -> str:
@@ -169,17 +169,17 @@ class Filtering:
         return error_text(error, t)
 
     def help(self, fields: Fields, t: Translate) -> list[HelpSection]:
-        """The help sections for `fields` (FLT-DSC-009)."""
+        """The help sections for `fields`."""
         return help_sections(self, self.fields(fields), t)
 
     def help_html(self, fields: Fields, t: Translate) -> str:
-        """`help` as HTML (FLT-DSC-009)."""
+        """`help` as HTML."""
         return help_html(self.help(fields, t))
 
     def format(
         self, kind: str, value: Any, locale: str, *, zone: str | None = None, field: FieldDefinition | None = None
     ) -> str:
-        """The canonical value `value` of `kind` as text in `locale` (FLT-DSC-006); `choice` writes the labels of
+        """The canonical value `value` of `kind` as text in `locale`; `choice` writes the labels of
         `field`'s codes."""
         return self.format_value(kind, value, self.context(locale, zone), field)
 

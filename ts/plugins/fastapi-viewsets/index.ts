@@ -12,7 +12,7 @@ function isParseResult(value: FilterRecord | ParseResult): value is ParseResult 
 }
 
 /**
- * The `filter` query parameter of a parse result or record (FLT-PLG-022), to spread into the parameters of a
+ * The `filter` query parameter of a parse result or record, to spread into the parameters of a
  * fastapi-viewsets list call. A parse result with an error, a record with `where: null`, `null` and `undefined` give
  * `{}`: the list is not filtered.
  */

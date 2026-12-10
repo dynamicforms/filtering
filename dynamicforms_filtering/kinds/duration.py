@@ -1,4 +1,4 @@
-"""The `duration` kind (§5.5, FLT-OPD-006, FLT-MCH-010)."""
+"""The `duration` kind (§4.5, FLT-OPD-006, FLT-MCH-010)."""
 
 import datetime as dt
 import math
@@ -36,7 +36,7 @@ def whole_seconds(value: Any) -> int | None:
 
 
 def read_duration(text: str, decimal: str, unit: str | None = None) -> int | None:
-    """Signed seconds of the duration `text` (§5.5), with an optional leading `-`; `unit` is the unit of a bare
+    """Signed seconds of the duration `text`, with an optional leading `-`; `unit` is the unit of a bare
     number. None when it is not a duration or its seconds exceed `MAX_SAFE_INTEGER`."""
     if not text.startswith("-"):
         return read_magnitude(text, decimal, unit)
@@ -45,7 +45,7 @@ def read_duration(text: str, decimal: str, unit: str | None = None) -> int | Non
 
 
 def read_magnitude(text: str, decimal: str, unit: str | None = None) -> int | None:
-    """Seconds of the unsigned duration `text` (§5.5); None when it is not one or exceeds `MAX_SAFE_INTEGER`."""
+    """Seconds of the unsigned duration `text`; None when it is not one or exceeds `MAX_SAFE_INTEGER`."""
     seconds = _read_duration(text, decimal, unit)
     return seconds if seconds is None or seconds <= MAX_SAFE_INTEGER else None
 

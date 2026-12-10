@@ -55,7 +55,7 @@ export function matchCondition(
 }
 
 /**
- * A predicate for the rows `record` selects (§7.7). The record is validated first; an invalid record throws
+ * A predicate for the rows `record` selects (SPEC §5.4). The record is validated first; an invalid record throws
  * `FilteringError`.
  */
 export function createEvaluator(

@@ -584,7 +584,7 @@ function patternSource(branches: Piece[][]): string {
 }
 
 /**
- * The JavaScript source of a pattern of the portable subset (FLT-OPR-006), for `RegExp` with flags `iu`; null for a
+ * The JavaScript source of a pattern of the portable subset, for `RegExp` with flags `iu`; null for a
  * pattern outside the subset or longer than `maxLength` code points. `RegExp` folds case by Unicode simple case
  * folding and backtracks; `compileRegex` has the semantics of FLT-OPR-005 and linear matching.
  */

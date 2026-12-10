@@ -83,7 +83,7 @@ export function matchTextAlternative(
   }
 }
 
-/** Text (§5.1). */
+/** Text (§4.1). */
 export const textKind: OperandKind<string> = {
   name: 'text',
   syntax: TEXT_SYNTAX,

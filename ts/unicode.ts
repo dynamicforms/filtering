@@ -2,7 +2,7 @@ import unaccentTable from '../dynamicforms_filtering/data/unaccent.json';
 
 import type { Collation } from './types';
 
-/** Code points of the Unicode `White_Space` property (§4.1). */
+/** Code points of the Unicode `White_Space` property: the whitespace of filter text and of `\s`. */
 export const WHITESPACE_RANGES: readonly (readonly [number, number])[] = [
   [0x09, 0x0d],
   [0x20, 0x20],

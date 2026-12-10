@@ -18,9 +18,11 @@ pip install dynamicforms-filtering
 The core has no runtime dependencies. The TypeScript plugins are entry points of the npm package:
 `@dynamicforms/filtering/memory` (in-memory executor), `@dynamicforms/filtering/vue-grid` (field lists from vue-grid
 columns, with the optional peers `@dynamicforms/vue-grid` and `@dynamicforms/vuetify-inputs`),
-`@dynamicforms/filtering/vuetify` (the search input `DfFilterInput`, with the optional peers `vue`, `vuetify` and the
-`@dynamicforms` Vuetify packages) and `@dynamicforms/filtering/vectors` (test vector runner). The Python in-memory
-executor is part of the core; the other Python plugins are extras:
+`@dynamicforms/filtering/vuetify` (the search input `DfFilterInput`, with the optional peers `vue`, `vuetify`, the
+`@dynamicforms` Vuetify packages and `vue-cached-icon`), `@dynamicforms/filtering/translatable` (the catalogue through
+`@dynamicforms/translatable`, an optional peer), `@dynamicforms/filtering/fastapi-viewsets` (the `filter` parameter of a
+fastapi-viewsets list, without dependencies) and `@dynamicforms/filtering/vectors` (test vector runner). The Python
+in-memory executor is part of the core; the other Python plugins are extras:
 
 | Extra | Adds |
 | --- | --- |
@@ -34,6 +36,11 @@ executor is part of the core; the other Python plugins are extras:
 ```sh
 pip install "dynamicforms-filtering[django,i18n]"
 ```
+
+The message catalogue (`locales/<language>.json`) and the locale conventions table (`locale-conventions.json`) exist
+once in the repository, and both packages ship them. The TypeScript core needs nothing beyond ECMAScript 2022
+`String.prototype.normalize` and, for zones, `Intl.DateTimeFormat` with `timeZone`; the Python core needs Python 3.11
+or later with `zoneinfo`.
 
 ## Example
 

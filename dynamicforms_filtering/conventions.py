@@ -1,4 +1,4 @@
-"""Locale conventions from the shipped CLDR table (FLT-LOC-001, FLT-LOC-002, FLT-EXT-020)."""
+"""Locale conventions from the shipped CLDR table, with the lookup that drops subtags down to `root`."""
 
 import json
 import re
@@ -131,5 +131,5 @@ def _check(conventions: LocaleConventions, tag: str) -> None:
 
 
 def conventions(locale: str) -> LocaleConventions:
-    """The built-in conventions of `locale` (FLT-LOC-002)."""
+    """The built-in conventions of `locale`: the case-canonical tag, then without its last subtag, …, then `root`."""
     return lookup(locale)

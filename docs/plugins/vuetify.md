@@ -96,7 +96,8 @@ Each section is a heading (`<h3>`, or the level of `helpHeadingLevel`) followed 
 
 - The input is labelled by `label` and described by the message row (`aria-describedby`); it has
   `aria-invalid="true"` while the text has an error.
-- The help button is a button in the tab order, named `filtering.input.help`; Enter and Space on it open the help.
+- The help button is a button in the tab order, named `filtering.input.help`; Enter and Space on it open the help
+  and do not apply the text.
 - Enter in the input applies the text; Enter while an input method composes text does not.
 - The help sections are headings, so a screen reader navigates the help dialog by them.
 

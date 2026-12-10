@@ -1,4 +1,4 @@
-"""The `choice` kind (§5.6, FLT-MCH-015, FLT-OPD-007)."""
+"""The `choice` kind (§4.6, FLT-MCH-015, FLT-OPD-007)."""
 
 from typing import Any
 
@@ -27,6 +27,8 @@ def choice_list(field: FieldDefinition | None) -> list[dict[str, Any]]:
 
 
 class ChoiceKind(BaseKind):
+    """Codes chosen by label: `in` with the codes whose label matches with `text` semantics, in `choices` order."""
+
     name = "choice"
     syntax = ("plain", "eq", "gt", "gte", "lt", "lte", "range", "regex", "empty")
     operators = ("in", "empty")

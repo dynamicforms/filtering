@@ -39,7 +39,7 @@ describe('fieldsHelpSection', () => {
     expect(fieldsHelpSection(fields, catalogueTranslator('en'), extended).items).toEqual(['Code: code']);
   });
 
-  it('throws for a field list that FLT-FLD-001 refuses', () => {
+  it('throws for an invalid field list', () => {
     expect(() =>
       fieldsHelpSection([{ name: 'x', label: '', kind: 'text' }], catalogueTranslator('en'), filtering),
     ).toThrow();

@@ -1,4 +1,4 @@
-"""Character classes of the text syntax (§4.1), the case fold (FLT-MCH-005) and the diacritic fold (FLT-MCH-006)."""
+"""Character classes of the text syntax, the case fold (FLT-MCH-005) and the diacritic fold (FLT-MCH-006)."""
 
 import json
 import unicodedata

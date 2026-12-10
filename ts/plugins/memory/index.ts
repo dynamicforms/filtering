@@ -11,7 +11,7 @@ export interface MatcherOptions extends EvaluatorOptions {
 }
 
 /**
- * A predicate for the rows `record` selects (§7.7, FLT-PLG-002). The record is validated against `fields` first; an
+ * A predicate for the rows `record` selects (SPEC §5.4). The record is validated against `fields` first; an
  * invalid record throws `FilteringError`. A `null` record selects every row.
  */
 export function createMatcher(
@@ -23,7 +23,7 @@ export function createMatcher(
   return filtering.createEvaluator(record, fields, evaluatorOptions);
 }
 
-/** The rows `record` selects, in their order (FLT-PLG-002). A `null` record returns every row. */
+/** The rows `record` selects, in their order. A `null` record returns every row. */
 export function filterRows<R>(
   record: FilterRecord | null,
   fields: readonly FieldDefinition[],

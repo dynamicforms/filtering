@@ -1,4 +1,4 @@
-"""Checks the shape of the shipped data files: locale conventions (FLT-LOC-001) and catalogues (FLT-DSC-008)."""
+"""Checks the shape of the shipped data files: locale conventions and catalogues (FLT-DSC-008)."""
 
 import json
 import re
@@ -84,7 +84,7 @@ HELP_SYNTAX = (
     "regex",
 )
 HELP_KINDS = ("text", "number", "date", "time", "duration", "choice")
-# Strings of the TS search input `DfFilterInput` (FLT-FLD-006).
+# Strings of the TS search input `DfFilterInput`.
 INPUT_PARAMS = {
     "label": set(),
     "hint": set(),

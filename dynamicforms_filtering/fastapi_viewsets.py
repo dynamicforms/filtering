@@ -1,4 +1,4 @@
-"""The fastapi-viewsets plugin (FLT-PLG-020, FLT-PLG-021): filter query parameters and their application to a list.
+"""The fastapi-viewsets plugin: filter query parameters and their application to a list.
 
 Extra `fastapi-viewsets`. `filtering_params(fields)` is the filter model of a `ListMixin` viewset, `apply_filtering`
 the body of its `apply_filter` override:
@@ -239,8 +239,8 @@ def _zone_description(fields: tuple[FieldDefinition, ...], filtering: Filtering)
 def filtering_params(
     fields: Fields, *, text: bool = False, filtering: Filtering | None = None, name: str = "FilteringParams"
 ) -> type[FilteringParams]:
-    """The filter model of a viewset (FLT-PLG-020): the query parameter `filter` (a record as JSON) and, with `text`,
-    `q` (filter text), `locale` and `zone`. Raises `ValueError` for an invalid field list (FLT-FLD-001).
+    """The filter model of a viewset: the query parameter `filter` (a record as JSON) and, with `text`,
+    `q` (filter text), `locale` and `zone`. Raises `ValueError` for an invalid field list.
 
     A record or text in error is a `ValidationError` of type `filtering.<code>` with the error's params at its
     parameter; `q` without `locale` is pydantic's `missing` at `locale`."""
@@ -314,7 +314,7 @@ async def apply_filtering(
     collation: Any = "locale",
     now: dt.datetime | None = None,
 ) -> ListRecords:
-    """`records` narrowed by the records of `query.fltr` (FLT-PLG-021), through the backend of `records`: an adorm
+    """`records` narrowed by the records of `query.fltr`, through the backend of `records`: an adorm
     query set (`dynamicforms_filtering.adorm`), a Django query set (`dynamicforms_filtering.django`), otherwise the
     in-memory executor with `value` and `collation`. `bindings` go to the database executors. `now` (an aware
     `datetime`, default the time of the call) is the moment relative values count from, one for every record of the

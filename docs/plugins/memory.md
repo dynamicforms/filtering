@@ -36,7 +36,7 @@ rows.
 | `value` | Reads a field's value from a row: `(row, field) => value`. TypeScript returns `undefined` for a missing value, Python `dynamicforms_filtering.memory.MISSING`. |
 | `collation` | Order of `text` comparisons: `'locale'` (default), `'fold'` or an own `Collation` (`{name, compare(a, b)}`). |
 | `filtering` | The `Filtering` instance whose kinds match the conditions; default the instance with the built-in kinds. |
-| `now` | The moment relative values (`arrival:<+30min`) count from: TypeScript `Date` or epoch milliseconds, Python an aware `datetime`; default the time the predicate is built. |
+| `now` | The moment relative values (`arrival:<+30min`) count from: TypeScript `Date` or epoch milliseconds, Python an aware `datetime` (a naive one raises `ValueError`); default the time the predicate is built. |
 
 The default accessor reads the row's own property of the field's name in TypeScript (`Object.hasOwn`), and in Python
 `row[name]` of a mapping or the attribute `name` of any other object. A property, key or attribute that does not exist
@@ -47,6 +47,9 @@ The `locale` collation is `Intl.Collator(locale, {sensitivity: 'base'})` in Type
 compares `text` values (`>`, `<`, ranges), and an extension kind that compares by the collation raises it while
 matching. Records without text comparisons match without PyICU. `fold` compares the folded texts code point by code
 point and needs nothing.
+
+Regular expressions run on the library's own matcher (TypeScript `compileRegex`, Python `compile_matcher`), never on
+a backtracking engine: matching takes time linear in the length of the text for a given pattern.
 
 ```ts
 const firstLeg = createMatcher(record, fields, { value: (row, field) => (row as Journey).legs[0][field.name] });

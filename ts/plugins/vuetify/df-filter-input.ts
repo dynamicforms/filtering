@@ -39,7 +39,7 @@ function recordKey(record: FilterRecord | null | undefined): string {
 }
 
 /**
- * A text input for filter text (FLT-FLD-006). It parses the text against `fields`, shows the description of the
+ * A text input for filter text. It parses the text against `fields`, shows the description of the
  * parsed filter or the parse error under the field, and emits the record when it is applied. The help button opens
  * the syntax and the fields in a dialog of `@dynamicforms/vuetify-modal-form-kit`.
  */

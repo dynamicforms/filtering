@@ -34,7 +34,7 @@ export function columnLabelText(column: LabelledColumn): string {
 }
 
 /**
- * Field definitions from vue-grid columns (FLT-FLD-005): `definitions` by column field name, labelled with the
+ * Field definitions from vue-grid columns: `definitions` by column field name, labelled with the
  * column's label. Columns of a flat list or of every responsive layout count once per field name, the first label
  * wins. Columns without a definition or with an empty label are left out. The fields are in column order.
  */

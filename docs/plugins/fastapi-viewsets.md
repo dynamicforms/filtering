@@ -27,7 +27,8 @@ the field list: the record format with each field's kinds and record operators a
 `filter`, the syntax with each field's prefixes, free-text scope and operator forms for `q`, and the fields that need
 a zone for `zone`.
 
-An error is a 422 response of fastapi-viewsets with the error under its parameter in `field_errors`: the code
+A validation error is a `PydanticCustomError` of type `filtering.<code>` with the error's params, so the viewset answers
+a 422 response of fastapi-viewsets (`validation_failed`) with the error under its parameter in `field_errors`: the code
 `filtering.<code>`, the error's params and the English error text as `detail`. `filter` that is not JSON is
 `filtering.invalid_record`; `q` without `locale` is fastapi-viewsets' `required` on `locale`; an unknown `zone` is
 `filtering.unknown_zone` on `zone`.

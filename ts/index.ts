@@ -63,10 +63,10 @@ export type * from './types';
 export { compareCodePoints, fold, foldCollation, foldMarks, localeCollation, unaccent } from './unicode';
 export { isKnownZone, runtimeZone, wallClock, wallClockToInstant, zoneOffset } from './zone';
 
-/** The instance with the built-in kinds that the module-level functions use (FLT-EXT-001). */
+/** The instance with the built-in kinds that the module-level functions use. */
 export const defaultFiltering = new Filtering();
 
-/** The record of a filter text (FLT-TXT-001). */
+/** The record of a filter text, or its first error; never throws for any text. */
 export function parse(text: string, options: ParseOptions): ParseResult {
   return defaultFiltering.parse(text, options);
 }
@@ -76,7 +76,7 @@ export function validate(record: unknown, fields: readonly FieldDefinition[]): F
   return defaultFiltering.validate(record, fields);
 }
 
-/** The description of `record` in the language of `t` (FLT-DSC-001). */
+/** The description of `record` in the language of `t`. */
 export function describe(record: FilterRecord, fields: readonly FieldDefinition[], t: Translate): string {
   return defaultFiltering.describe(record, fields, t);
 }
@@ -86,27 +86,27 @@ export function errorText(error: FilteringErrorObject, t: Translate): string {
   return defaultFiltering.errorText(error, t);
 }
 
-/** Help sections for `fields` (FLT-DSC-009). */
+/** Help sections for `fields`. */
 export function help(fields: readonly FieldDefinition[], t: Translate): HelpSection[] {
   return defaultFiltering.help(fields, t);
 }
 
-/** Help for `fields` as HTML (FLT-DSC-009). */
+/** Help for `fields` as HTML. */
 export function helpHtml(fields: readonly FieldDefinition[], t: Translate): string {
   return defaultFiltering.helpHtml(fields, t);
 }
 
-/** A canonical value of `kind` as a text form of `locale` (FLT-DSC-006). */
+/** A canonical value of `kind` as a text form of `locale`. */
 export function format(kind: string, value: unknown, locale: string, options?: FormatOptions): string {
   return defaultFiltering.format(kind, value, locale, options);
 }
 
-/** Conventions of `locale` (FLT-LOC-002). */
+/** Conventions of `locale`. */
 export function conventions(locale: string): LocaleConventions {
   return defaultFiltering.conventions(locale);
 }
 
-/** A predicate for the rows `record` selects, with the default instance (§7.7). */
+/** A predicate for the rows `record` selects, with the default instance (SPEC §5.4). */
 export function createEvaluator(
   record: FilterRecord | null,
   fields: readonly FieldDefinition[],

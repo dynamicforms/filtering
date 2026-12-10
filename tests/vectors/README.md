@@ -10,7 +10,7 @@ normative schema of the files.
 | --- | --- | --- |
 | `fields.json` | named field lists | FLT-VEC-002 |
 | `operands/<kind>.json` | one operand read by one kind | FLT-VEC-003 |
-| `format/<kind>.json` | `format` of a canonical value and its round trip | FLT-VEC-003, FLT-DSC-006 |
+| `format/<kind>.json` | `format` of a canonical value and its round trip | FLT-VEC-003 |
 | `parse/*.json` | `parse` of a filter text | FLT-VEC-004 |
 | `validate/*.json` | `validate` of a record | FLT-VEC-005 |
 | `match/*.json` | the rows a record selects | FLT-VEC-006 |
@@ -50,7 +50,7 @@ kind in `locale` gives `value`.
 
 `{name, text, locale, zone?, fields, record}` or `{name, text, locale, zone?, fields, error}`. Without `zone` the text
 is parsed with no zone: an implementation whose `parse` defaults the zone (TS) is called with the zone explicitly
-absent, so that `zone_required` can occur and the record has no `zone`. The limits are the defaults of SPEC §8.
+absent, so that `zone_required` can occur and the record has no `zone`. The limits are the defaults of SPEC §6.
 
 Positions and params the error table of FLT-ERR-004 leaves open:
 

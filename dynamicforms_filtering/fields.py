@@ -1,4 +1,4 @@
-"""Field definitions (§3, FLT-FLD-001)."""
+"""Field definitions (§3) and the checks of a field list."""
 
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field

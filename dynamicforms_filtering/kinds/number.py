@@ -1,4 +1,4 @@
-"""The `number` kind (§5.2, FLT-OPD-004, FLT-MCH-009)."""
+"""The `number` kind (§4.2, FLT-OPD-004, FLT-MCH-009)."""
 
 import math
 import re

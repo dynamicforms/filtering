@@ -32,7 +32,7 @@ def needs_relative_zone(condition: dict[str, Any]) -> bool:
 
 
 def read_relative(text: str, decimal: str) -> dict[str, int] | None:
-    """The relative value of `+` or `-` followed by a duration text form (§5.5, without a bare number), or None."""
+    """The relative value of `+` or `-` followed by a duration text form other than a bare number, or None."""
     if not text or text[0] not in "+-":
         return None
     seconds = read_magnitude(text[1:], decimal)

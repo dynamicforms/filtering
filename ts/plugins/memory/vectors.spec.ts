@@ -1,4 +1,4 @@
-// Runs the `match` vectors of `tests/vectors/` through the in-memory executor (FLT-PLG-002).
+// Runs the `match` vectors of `tests/vectors/` through the in-memory executor.
 import { resolve } from 'node:path';
 
 import { Filtering } from '../../filtering';

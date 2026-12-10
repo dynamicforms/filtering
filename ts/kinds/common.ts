@@ -11,7 +11,7 @@ export function condition(field: string, kind: string, op: string, value?: unkno
   return result;
 }
 
-/** A range of two values (`{"all": [gte, lte]}`), or the single condition of a one-sided range (FLT-OPR-003). */
+/** A range of two values (`{"all": [gte, lte]}`), or the single condition of a one-sided range. */
 export function rangeNode(field: string, kind: string, from: unknown, to: unknown): FilterNode {
   const parts: Condition[] = [];
   if (from !== null) parts.push(condition(field, kind, 'gte', from));

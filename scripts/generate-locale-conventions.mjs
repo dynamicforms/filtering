@@ -1,5 +1,5 @@
 /**
- * Writes `dynamicforms_filtering/data/locale-conventions.json` (FLT-LOC-001) from the CLDR JSON packages of the
+ * Writes `dynamicforms_filtering/data/locale-conventions.json` (docs/guide/extending.md#locale-conventions) from the CLDR JSON packages of the
  * pinned release.
  *
  *   node scripts/generate-locale-conventions.mjs
@@ -80,7 +80,7 @@ for (const locale of available) {
   table.set(locale === 'und' ? 'root' : locale, conventionsOf(numbersDir, datesDir, locale));
 }
 
-/** Entry of the tag without its last subtags, as FLT-LOC-002 looks it up. */
+/** Entry of the tag without its last subtags, as the lookup tries it. */
 function parentEntry(tag) {
   const subtags = tag.split('-');
   while (subtags.length > 1) {

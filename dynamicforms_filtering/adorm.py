@@ -1,4 +1,4 @@
-"""The adorm executor (FLT-PLG-014, extra `adorm`): a record as an `adorm.Q`.
+"""The adorm executor (extra `adorm`): a record as an `adorm.Q`.
 
 ```python
 q = await filter_q(record, FIELDS, {"tags": "tags__name", "recipients": RecipientsBinding()}, model=Message)
@@ -7,7 +7,7 @@ rows = [row async for row in Message.objects.filter(q)]
 
 Bindings, translators and the semantics are those of `dynamicforms_filtering.database`; a binding's `prepare()` may
 be a coroutine function, so a binding can resolve values with its own queries. `model` is the queried model: a
-condition on a path that crosses one of its multi-valued relations is an `Exists` subquery of its own (FLT-PLG-013).
+condition on a path that crosses one of its multi-valued relations is an `Exists` subquery of its own.
 
 Regular expressions, the diacritic folding of `contains` and `eq` (extension `unaccent`) and the time of day of a
 date-time column (`PathBinding(source="datetime")`) use PostgreSQL SQL.

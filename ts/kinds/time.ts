@@ -17,7 +17,7 @@ function canonical(hours: number, minutes: string | undefined, seconds: string |
   return seconds === undefined ? `${pad(hours)}:${pad(m)}` : `${pad(hours)}:${pad(m)}:${seconds}`;
 }
 
-/** The canonical time of day of a text form of §5.4; null for any other text. */
+/** The canonical time of day of a time text form; null for any other text. */
 export function parseTime(text: string): string | null {
   let match = CLOCK.exec(text);
   if (match) {
@@ -34,7 +34,7 @@ export function parseTime(text: string): string | null {
   return null;
 }
 
-/** A canonical time of day as `H:MM[:SS]`, with `am`/`pm` when `hour12` (FLT-DSC-006). */
+/** A canonical time of day as `H:MM[:SS]`, with `am`/`pm` when `hour12`. */
 export function formatTime(value: string, hour12: boolean): string {
   const match = CANONICAL.exec(value);
   if (!match) return value;
@@ -62,7 +62,7 @@ function datesKind(field: FieldDefinition): string | undefined {
 
 const RELATIVE_HELP: Record<string, string> = { date: 'day', datetime: 'moment' };
 
-/** Time of day (§5.4, FLT-MCH-014); a relative value is the time of day of the moment it names. */
+/** Time of day (§4.4, FLT-MCH-014); a relative value is the time of day of the moment it names. */
 export const timeKind: OperandKind<string | RelativeValue> = {
   ...periodKind<string | RelativeValue, number>({
     name: 'time',

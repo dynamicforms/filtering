@@ -132,6 +132,10 @@ executors apply them to the NFC text, the database to the text as stored: a valu
 the Django executor registers a function with the shipped rules; on other databases the condition raises
 `NotSupportedError`. A field with `foldDiacritics: false` needs neither.
 
-A regular expression is translated into the database's dialect. The database may still refuse a pattern; the context
-manager `regex_errors()` of each module re-raises that refusal as `FilteringError` `filtering.invalid_regex`. On
-PostgreSQL the failed statement aborts the transaction: run the query in a savepoint to continue it.
+A regular expression is translated into the database's dialect (PostgreSQL ARE with `~*`, Python `re` with `IGNORECASE`
+on SQLite); a pattern never reaches the database unchanged. Every negation is written as a negated class, never as an
+explicit complement, which case-insensitive matching widens; case-insensitivity follows the database's engine.
+TypeScript `translateRegex` gives the same translation for `RegExp` with the flags `iu`. The database may still refuse a
+pattern; the context manager `regex_errors()` of each module re-raises that refusal as `FilteringError`
+`filtering.invalid_regex`. On PostgreSQL the failed statement aborts the transaction: run the query in a savepoint to
+continue it.

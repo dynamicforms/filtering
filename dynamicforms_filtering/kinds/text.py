@@ -1,4 +1,4 @@
-"""The `text` kind (§5.1, FLT-MCH-006, FLT-MCH-007)."""
+"""The `text` kind (§4.1, FLT-MCH-006, FLT-MCH-007)."""
 
 import unicodedata
 

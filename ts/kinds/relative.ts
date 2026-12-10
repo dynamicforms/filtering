@@ -29,7 +29,7 @@ export function needsRelativeZone(condition: Condition): boolean {
   return RELATIVE_KINDS.has(condition.kind) && isRelative(condition.value);
 }
 
-/** The relative value of `+` or `-` followed by a duration text form (§5.5, without a bare number); else null. */
+/** The relative value of `+` or `-` followed by a duration text form other than a bare number; else null. */
 export function parseRelative(text: string, decimal: string): RelativeValue | null {
   const sign = text[0];
   if (sign !== '+' && sign !== '-') return null;

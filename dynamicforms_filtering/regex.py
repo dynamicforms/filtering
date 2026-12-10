@@ -1,4 +1,4 @@
-"""The portable regular expression subset (FLT-OPR-005), its matcher and its translation (FLT-OPR-006)."""
+"""The portable regular expression subset (FLT-OPR-005), its matcher and its translation into database dialects."""
 
 import re
 

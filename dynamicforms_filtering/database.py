@@ -1,4 +1,4 @@
-"""The translation core of the database executors (FLT-PLG-010 to FLT-PLG-013), shared by `dynamicforms_filtering.adorm`
+"""The translation core of the database executors, shared by `dynamicforms_filtering.adorm`
 and `dynamicforms_filtering.django`: a record becomes the `Q` of an ORM through a registry of translators keyed by
 `(kind, op)`. The ORM is reached only through a `Backend`, so this module imports neither adorm nor Django."""
 
@@ -32,7 +32,7 @@ DAY_MS = 86_400_000
 
 @dataclass(frozen=True)
 class PathBinding:
-    """A field read from one database path (FLT-PLG-010).
+    """A field read from one database path.
 
     `path` is an ORM field path (`"email"`, `"tags__name"`). `to_db` converts every value compared with the column
     (an instant to a Unix timestamp, a code to a number). `source` is `"datetime"` for a `time` condition on a
@@ -60,7 +60,7 @@ class PathBinding:
 @runtime_checkable
 class Binding(Protocol):
     """A field read by the application's own code: `condition` returns the `Q` of one condition on the field. It may
-    also implement `prepare(conditions, context)` (FLT-PLG-011); its result is `context.prepared` in `condition`."""
+    also implement `prepare(conditions, context)`; its result is `context.prepared` in `condition`."""
 
     def condition(self, condition: Condition, context: "TranslationContext") -> Any: ...
 
@@ -90,8 +90,7 @@ class Backend:
         raise NotImplementedError
 
     def unaccented(self, path: str, name: str, value: str) -> Any:
-        """The lookup `name` (`icontains` or `iexact`) of `value` in the value of `path`, both without diacritics
-        (FLT-PLG-012)."""
+        """The lookup `name` (`icontains` or `iexact`) of `value` in the value of `path`, both without diacritics."""
         raise NotImplementedError
 
     def compare(self, lhs: Any, name: str, value: Any) -> Any:
@@ -116,7 +115,7 @@ class Backend:
 
 
 class Registry:
-    """Translators by `(kind, op)` (FLT-PLG-012)."""
+    """Translators by `(kind, op)`."""
 
     def __init__(self, translators: Mapping[tuple[str, str], Translator] | None = None):
         self._translators: dict[tuple[str, str], Translator] = dict(translators or {})
@@ -372,7 +371,7 @@ def _built_in() -> dict[tuple[str, str], Translator]:
 
 
 BUILT_IN_TRANSLATORS: Mapping[tuple[str, str], Translator] = _built_in()
-"""The built-in path translations of FLT-PLG-012."""
+"""The built-in path translations."""
 
 
 # The executor

@@ -1,4 +1,4 @@
-"""The record (§2): typed views, validation (FLT-FMT-*) and the byte form (FLT-FMT-007)."""
+"""The record (§2): typed views, validation (FLT-FMT-001 to FLT-FMT-010) and the byte form (FLT-FMT-007)."""
 
 import json
 import math

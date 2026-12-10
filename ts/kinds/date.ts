@@ -38,7 +38,7 @@ function dayStart(days: number, zone: string): number {
   return wallClockToInstant(days * DAY_MS, zone);
 }
 
-/** Calendar dates (§5.3, FLT-MCH-013): periods and row values are days; a relative value is a day in the zone. */
+/** Calendar dates (§4.3, FLT-MCH-013): periods and row values are days; a relative value is a day in the zone. */
 export const dateKind: OperandKind<DateValue> = periodKind<DateValue, number>({
   name: 'date',
   help: HELP,
@@ -54,7 +54,7 @@ export const dateKind: OperandKind<DateValue> = periodKind<DateValue, number>({
   read: readDays,
 });
 
-/** Instants (§5.3, FLT-MCH-012): a period is the instants of its days in the record zone. */
+/** Instants (§4.3, FLT-MCH-012): a period is the instants of its days in the record zone. */
 export const datetimeKind: OperandKind<DateValue> = periodKind<DateValue, number>({
   name: 'datetime',
   needsZone: true,

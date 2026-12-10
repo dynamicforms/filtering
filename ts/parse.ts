@@ -15,7 +15,7 @@ import type {
 } from './types';
 import { codePoints, foldMarks } from './unicode';
 
-/** Built-in syntax operators written as a prefix of the operand (FLT-TXT-011). */
+/** Built-in syntax operators written as a prefix of the operand, longest first. */
 const COMPARISON_OPERATORS: readonly [string, string][] = [
   ['>=', 'gte'],
   ['<=', 'lte'],
@@ -38,7 +38,7 @@ export function kindsOf(field: FieldDefinition): readonly string[] {
   return typeof field.kind === 'string' ? [field.kind] : field.kind;
 }
 
-/** Folded text for prefix matching (FLT-TXT-007): the diacritic fold. */
+/** Folded text for prefix matching: the diacritic fold. */
 function prefixFold(text: string, locale: string): string {
   return foldMarks(text, locale);
 }
@@ -54,7 +54,10 @@ function sourceText(cps: readonly string[], entries: readonly Entry[]): string {
   return cps.slice(entries[0].position, entries[entries.length - 1].position + 1).join('');
 }
 
-/** One alternative (FLT-TXT-010..015); throws `TextError` for a syntax error. */
+/**
+ * One alternative, recognised in this order: regex, comparison, `=""`, `=`, extension operator, range, plain; throws
+ * `TextError` for a syntax error.
+ */
 function parseAlternative(entries: Entry[], context: TermContext): Alternative {
   const chars = content(entries);
   const position = entries[0].position;
@@ -107,7 +110,7 @@ function parseAlternative(entries: Entry[], context: TermContext): Alternative {
   return alternative('plain', [textOf(chars)]);
 }
 
-/** `entries` split at unquoted `;`, empty alternatives dropped (FLT-TXT-009). */
+/** `entries` split at unquoted `;`, empty alternatives dropped. */
 function splitAlternatives(entries: readonly Entry[]): Entry[][] {
   const parts: Entry[][] = [[]];
   entries.forEach((entry, index) => {
@@ -117,7 +120,7 @@ function splitAlternatives(entries: readonly Entry[]): Entry[][] {
   return parts.filter((part) => content(part).length > 0);
 }
 
-/** The prefix (FLT-TXT-006, FLT-TXT-007): matched fields and the value's entries, or null for no prefix. */
+/** The prefix: matched fields and the value's entries, or null for no prefix. */
 function matchPrefix(
   body: Entry[],
   context: TermContext,
@@ -168,7 +171,7 @@ interface Candidate {
   position: number;
 }
 
-/** The node of one term (FLT-TXT-020), or null for a term without alternatives; throws `TextError`. */
+/** The node of one term, or null for a term without alternatives; throws `TextError`. */
 function parseTerm(token: Token, context: TermContext): FilterNode | null {
   let body = token.entries;
   const negated = syntaxAt(body, 0, '!');
@@ -194,6 +197,8 @@ function parseTerm(token: Token, context: TermContext): FilterNode | null {
     }
   }
 
+  // Every field of the set (list order), every kind of the field (definition order), every alternative (text order)
+  // resolves to a node or declines; the term's `any` lists the nodes in that order.
   const fieldSet = prefix ? prefix.fields : context.fields.filter((field) => field.search !== false);
   const nodes: FilterNode[] = [];
   const resolved = alternatives.map(() => false);
@@ -213,6 +218,7 @@ function parseTerm(token: Token, context: TermContext): FilterNode | null {
     }
   }
 
+  // Only a prefixed term reports an alternative no field resolves, with the first matched field's label.
   if (prefix) {
     const index = resolved.indexOf(false);
     if (index >= 0) {
@@ -238,6 +244,7 @@ function parseTerm(token: Token, context: TermContext): FilterNode | null {
     candidates.push({ error: filteringError('zone_required', {}, { position: token.start }), position: token.start });
   }
   if (candidates.length) {
+    // The first error in text order.
     const first = candidates.reduce((best, candidate) => (candidate.position < best.position ? candidate : best));
     throw new TextError(first.error);
   }
@@ -252,7 +259,11 @@ function parseTerm(token: Token, context: TermContext): FilterNode | null {
   return negated ? { not: group } : group;
 }
 
-/** The record of a filter text (§4, FLT-TXT-001); never throws for any text. */
+/**
+ * The record of a filter text (docs/guide/syntax.md); never throws for any text. Positions count code points. The
+ * record has `version`, `locale`, `zone` when given and `where`: an `all` of the term nodes in text order, null for a
+ * text without terms.
+ */
 export function parseText(
   text: string,
   fields: readonly FieldDefinition[],

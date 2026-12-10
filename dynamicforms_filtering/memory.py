@@ -1,4 +1,4 @@
-"""The in-memory executor (FLT-PLG-002): a record as a predicate over rows, with the semantics of §7.7."""
+"""The in-memory executor: a record as a predicate over rows, with the matching semantics of SPEC §5.4."""
 
 import datetime as dt
 import time

@@ -95,7 +95,7 @@ function dayCanonical(y: number | null, m: number, d: number): string | null {
   return y !== null && isValidDate(y, m, d) ? `${pad(y, 4)}-${pad(m)}-${pad(d)}` : null;
 }
 
-/** The canonical date period of a text form of §5.3 in a locale with `conventions`; null for any other text. */
+/** The canonical date period of a date text form in a locale with `conventions`; null for any other text. */
 export function parseDatePeriod(text: string, conventions: LocaleConventions): string | null {
   if (YEAR.test(text)) return year(text) === null ? null : text;
 
@@ -142,7 +142,7 @@ export function parseDatePeriod(text: string, conventions: LocaleConventions): s
   return null;
 }
 
-/** A canonical date period as a text form in a locale with `conventions` (FLT-DSC-006). */
+/** A canonical date period as a text form in a locale with `conventions`, read back to the same period. */
 export function formatDatePeriod(value: string, conventions: LocaleConventions): string {
   const match = CANONICAL.exec(value);
   if (!match) return value;

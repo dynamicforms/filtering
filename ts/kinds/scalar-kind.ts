@@ -17,7 +17,7 @@ const OPERATORS = ['eq', ...COMPARISONS, 'empty'] as const;
 
 interface KindBase<V> {
   name: string;
-  /** The canonical value of a whole text form; null when `text` is not one (FLT-OPD-002). */
+  /** The canonical value of a whole text form; null when `text` is not one. */
   parse(text: string, context: KindContext, field: FieldDefinition): V | null;
   /** Whether `value` is a canonical value of the kind. */
   isCanonical(value: unknown, field: FieldDefinition, context: KindContext): boolean;
@@ -102,7 +102,7 @@ function kindBase<V>(options: KindBase<V>) {
 }
 
 /**
- * An operand kind of points with an order (FLT-EXT-006): plain and `=` give `eq`, comparisons and ranges compare,
+ * An operand kind of points with an order: plain and `=` give `eq`, comparisons and ranges compare,
  * `=""` gives `empty`.
  */
 export function scalarKind<V, T>(options: ScalarKindOptions<V, T>): OperandKind<V> {
@@ -133,7 +133,7 @@ export function scalarKind<V, T>(options: ScalarKindOptions<V, T>): OperandKind<
 }
 
 /**
- * An operand kind of periods `[start, end)` (FLT-EXT-006, FLT-MCH-011): `eq` holds inside the period, `gt` from its
+ * An operand kind of periods `[start, end)` (FLT-MCH-011): `eq` holds inside the period, `gt` from its
  * end, `gte` from its start, `lt` before its start, `lte` before its end.
  */
 export function periodKind<V, T>(options: PeriodKindOptions<V, T>): OperandKind<V> {

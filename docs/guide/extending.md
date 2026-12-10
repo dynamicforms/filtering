@@ -62,8 +62,7 @@ it was parsed from agree.
 
 ### The contract
 
-A kind written without the helpers implements the contract of
-[FLT-EXT-002](https://github.com/dynamicforms/filtering/blob/main/SPEC.md#73-flt-ext---extension):
+A kind written without the helpers implements this contract:
 
 ```ts
 interface OperandKind<V = unknown> {
@@ -80,10 +79,22 @@ interface OperandKind<V = unknown> {
   describe?(condition: Condition, field: FieldDefinition, context: KindContext): KindDescription | null;
   fieldHelp?(field: FieldDefinition): KindDescription | null;
 }
+interface Alternative {
+  operator: string; // the syntax operator
+  operands: readonly (string | null)[]; // one for plain and a prefix operator, two for a range, none for `empty`
+  text: string; // the alternative as typed, quotes included
+  position: number;
+}
+interface KindContext { locale: string; conventions: LocaleConventions; zone: string | null; filtering: Filtering }
+interface MatchContext extends KindContext { collation: Collation; field: FieldDefinition; now?: number }
 ```
 
-- `resolve` returns `null` / `None` when the operand is not a value of the kind; the parser then tries the next kind
-  and reports `invalid_value` for a prefixed term that no kind reads. It is called only for operators in `syntax`.
+A range has `null` for a missing end. `now` is the moment of filtering in epoch milliseconds, for relative values.
+
+- `resolve` returns `null` / `None` when the operand is not a value of the kind (the kind declines); the parser then
+  tries the next kind. It is called only for operators in `syntax`. For a prefixed term, an alternative that no
+  matched field resolves is `unsupported_operator` when no matched field's kind lists its syntax operator in `syntax`,
+  else `invalid_value`.
 - `match` is called with a row value that is neither null, missing nor a list; the executor handles those. It returns
   `false` for a value the kind does not read.
 - `describe` returns a catalogue key and parameters for the condition phrase, or `null` for the generic phrase
@@ -100,9 +111,14 @@ protocol.
 ## An operator
 
 An extension operator is a symbol the user types before an operand. It is declared as `{name, symbol}`, and a kind
-accepts it by listing the name in `syntax`. The symbol contains no whitespace, quote character (`"`, `„`, `“`, `”`,
-`»`, `«`), letter or digit, and none of the code points the built-in syntax and operands use: `!`, `:`, `;`, `/`, `>`,
-`<`, `=`, `.`, `,`, `-`. The longest matching symbol wins.
+accepts it by listing the name in `syntax`. The symbol is one or more code points and contains no whitespace, quote
+character (`"`, `„`, `“`, `”`, `»`, `«`), letter (`L*`) or decimal digit (`Nd`), and none of the code points the
+built-in syntax and operands use: `!`, `:`, `;`, `/`, `>`, `<`, `=`, `.`, `,`, `-`. `createFiltering` throws and
+`Filtering` raises `ValueError` for an invalid symbol or one that conflicts with another.
+
+An alternative whose first code points are the unquoted symbol is that syntax operator, with the rest as its operand;
+the longest matching symbol wins. The parser recognises extension operators after the built-in prefix operators (a
+regular expression, `>=`, `<=`, `>`, `<`, `=""`, `=`) and before a range.
 
 The example adds `~` (`about`) for durations: `walk:~30min` finds walking times within 10 % of 30 minutes. The kind
 `app.about` resolves the operator into a range of built-in `duration` conditions, so records stay readable by every
@@ -134,8 +150,26 @@ Extension kinds come after the built-in kinds; their names must not repeat a bui
 ## Locale conventions
 
 The decimal separator, numeric date order, date separator and clock format of a locale come from a table generated
-from CLDR and shipped with both packages. `locales` overrides entries of that table, or adds a locale; the lookup
-tries the full tag, then drops subtags from the end:
+from CLDR and shipped with both packages, never from the platform (`Intl`, Babel):
+
+| Key | Meaning | `sl` | `en` | `en-GB` | `de` | `ja` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `decimal` | decimal separator | `,` | `.` | `.` | `,` | `.` |
+| `dateOrder` | order of the numeric date | `DMY` | `MDY` | `DMY` | `DMY` | `YMD` |
+| `dateSeparator` | separator `format` writes | `.` | `/` | `/` | `.` | `/` |
+| `hour12` | `format` writes `am` / `pm` | `false` | `true` | `false` | `false` | `false` |
+
+The table (`locale-conventions.json`; npm `@dynamicforms/filtering/locale-conventions.json`, Python package data
+`dynamicforms_filtering/data/locale-conventions.json`) has every CLDR locale and names the pinned CLDR release it is
+generated from (`npm run generate:locale-conventions`). `decimal` is CLDR's `symbols/decimal` for the `latn` numbering
+system, `dateOrder` the order of `y`, `M` and `d` in the short date pattern, `dateSeparator` the first of `.`, `/` and
+`-` in that pattern (else `.`), and `hour12` whether the short time pattern uses `h` or `K`. The conventions do not
+change the separators of the syntax: `;`, `..`, `:` and the quotes are the same in every locale.
+
+The lookup canonicalises the case of the tag (`en-gb` → `en-GB`), tries the full tag, then drops the last subtag
+repeatedly, then uses `root` (`decimal "."`, `dateOrder "YMD"`, `dateSeparator "-"`, `hour12 false`). `locales` maps
+BCP 47 tags to partial conventions, merged over the table entry of the same tag, or over the lookup result for a tag
+the table does not have:
 
 ```ts
 createFiltering({ locales: { 'sl-IT': { decimal: '.' } } });
@@ -168,10 +202,10 @@ Filtering(limits=Limits(text_length=200))
 
 ## Testing with the vectors
 
-The repository's `tests/vectors/` directory holds the acceptance tests both packages pass: JSON files of operands, formats,
-parses, validations, matches, descriptions and error texts, described in
-[tests/vectors/README.md](https://github.com/dynamicforms/filtering/blob/main/tests/vectors/README.md). An application with
-extension kinds writes vectors in the same format and runs them against its instance in both languages:
+The repository's `tests/vectors/` directory holds the acceptance tests both packages pass: JSON files of operands,
+formats, parses, validations, matches, descriptions and error texts, described in
+[tests/vectors/README.md](https://github.com/dynamicforms/filtering/blob/main/tests/vectors/README.md). An application
+with extension kinds writes vectors in the same format and runs them against its instance in both languages:
 
 ```ts
 import { runVectors } from '@dynamicforms/filtering/vectors';

@@ -23,14 +23,14 @@ function decimalSeconds(text: string, decimal: string, unitSeconds: number): num
   return total % scale === 0n ? safe(total / scale) : null;
 }
 
-/** Signed seconds of a duration text form of §5.5, with an optional leading `-`; null for any other text. */
+/** Signed seconds of a duration text form, with an optional leading `-`; null for any other text. */
 export function parseDuration(text: string, decimal: string, unit?: string): number | null {
   if (!text.startsWith('-')) return parseMagnitude(text, decimal, unit);
   const seconds = parseMagnitude(text.slice(1), decimal, unit);
   return seconds ? -seconds : seconds;
 }
 
-/** Seconds of an unsigned duration text form of §5.5; null for any other text. */
+/** Seconds of an unsigned duration text form; null for any other text. */
 export function parseMagnitude(text: string, decimal: string, unit?: string): number | null {
   let match = UNIT_SEQUENCE.exec(text);
   if (match && text) {
@@ -79,7 +79,7 @@ const fieldUnit = (field: FieldDefinition | undefined, option: string) => {
   return typeof value === 'string' ? value : undefined;
 };
 
-/** Signed durations in whole seconds (§5.5, FLT-MCH-010). */
+/** Signed durations in whole seconds (§4.5, FLT-MCH-010). */
 export const durationKind: OperandKind<number> = {
   ...scalarKind<number, number>({
     name: 'duration',

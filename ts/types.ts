@@ -60,7 +60,7 @@ export interface FieldDefinition {
 
 export type DateOrder = 'DMY' | 'MDY' | 'YMD';
 
-/** Decimal separator, numeric date order, date separator and clock format of a locale (§6). */
+/** Decimal separator, numeric date order, date separator and clock format of a locale. */
 export interface LocaleConventions {
   decimal: string;
   dateOrder: DateOrder;
@@ -68,7 +68,7 @@ export interface LocaleConventions {
   hour12: boolean;
 }
 
-/** One alternative of a term: the syntax operator and its operands (FLT-EXT-002). */
+/** One alternative of a term: the syntax operator and its operands. */
 export interface Alternative {
   operator: string;
   operands: readonly (string | null)[];
@@ -103,7 +103,7 @@ export interface KindDescription {
   params: Record<string, unknown>;
 }
 
-/** An operand kind (FLT-EXT-002). */
+/** An operand kind (docs/guide/extending.md). */
 export interface OperandKind<V = unknown> {
   readonly name: string;
   /** Syntax operators the kind resolves. */
@@ -124,13 +124,13 @@ export interface OperandKind<V = unknown> {
   describe?(condition: Condition, field: FieldDefinition, context: KindContext): KindDescription | null;
 }
 
-/** An extension syntax operator (FLT-EXT-010). */
+/** An extension syntax operator: a symbol typed before an operand. */
 export interface OperatorDefinition {
   name: string;
   symbol: string;
 }
 
-/** Limits of §8. */
+/** Limits of SPEC §6. */
 export interface Limits {
   textLength: number;
   conditions: number;

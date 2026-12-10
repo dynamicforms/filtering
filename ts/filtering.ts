@@ -23,7 +23,7 @@ import type {
 import { codePoints, isWhitespace } from './unicode';
 import { isKnownZone, runtimeZone } from './zone';
 
-/** Defaults of §8. */
+/** Defaults of SPEC §6. */
 export const DEFAULT_LIMITS: Readonly<Limits> = Object.freeze({
   textLength: 1000,
   conditions: 500,
@@ -35,11 +35,11 @@ export const DEFAULT_LIMITS: Readonly<Limits> = Object.freeze({
 export const BUILT_IN_SYNTAX = ['plain', 'eq', 'gt', 'gte', 'lt', 'lte', 'range', 'regex', 'empty'] as const;
 
 export interface FilteringOptions {
-  /** Extension operand kinds, added after the built-in ones (FLT-EXT-002). */
+  /** Extension operand kinds, added after the built-in ones. */
   kinds?: readonly OperandKind[];
-  /** Extension syntax operators (FLT-EXT-010). */
+  /** Extension syntax operators. */
   operators?: readonly OperatorDefinition[];
-  /** Locale conventions by BCP 47 tag, merged over the shipped table (FLT-EXT-020). */
+  /** Locale conventions by BCP 47 tag, merged over the shipped table. */
   locales?: Readonly<Record<string, Partial<LocaleConventions>>>;
   limits?: Partial<Limits>;
 }
@@ -50,7 +50,7 @@ export interface FormatOptions {
   field?: FieldDefinition;
 }
 
-/** Code points of the built-in syntax (§4): an extension operator symbol contains none of them (FLT-EXT-010). */
+/** Code points of the built-in syntax and operands: an extension operator symbol contains none of them. */
 const SYNTAX_CODE_POINTS = new Set([...'!:;/><=.,-', ...QUOTES.keys(), ...QUOTES.values()]);
 
 function checkOperator(operator: OperatorDefinition, names: Set<string>, symbols: Set<string>) {
@@ -74,7 +74,7 @@ function checkLimits(limits: Limits) {
   }
 }
 
-/** The configuration of filtering: operand kinds, operators, locale conventions and limits (FLT-EXT-001). */
+/** The configuration of filtering: operand kinds, operators, locale conventions and limits. */
 export class Filtering {
   readonly kinds: ReadonlyMap<string, OperandKind>;
   readonly operators: readonly OperatorDefinition[];
@@ -120,12 +120,12 @@ export class Filtering {
     return this.kinds.get(name);
   }
 
-  /** Conventions of `locale` (FLT-LOC-002, FLT-EXT-020). */
+  /** Conventions of `locale` with this instance's `locales` merged in. */
   conventions(locale: string): LocaleConventions {
     return lookupConventions(locale, this.locales);
   }
 
-  /** Throws for a field list that FLT-FLD-001 refuses. */
+  /** Throws for a duplicate name, an empty label, an unregistered kind or invalid `choices`. */
   checkFields(fields: readonly FieldDefinition[]): void {
     if (this.checkedFields.has(fields)) return;
     const names = new Set<string>();
@@ -156,7 +156,7 @@ export class Filtering {
     this.checkedFields.add(fields);
   }
 
-  /** The record of a filter text (FLT-TXT-001); never throws for any text. */
+  /** The record of a filter text, or its first error; never throws for any text. */
   parse(text: string, options: ParseOptions): ParseResult {
     const { fields, locale } = options;
     this.checkFields(fields);
@@ -174,7 +174,7 @@ export class Filtering {
     return validateRecord(record, fields, this);
   }
 
-  /** The description of `record` in the language of `t` (FLT-DSC-001). */
+  /** The description of `record` in the language of `t`. */
   describe(record: FilterRecord, fields: readonly FieldDefinition[], t: Translate): string {
     this.checkFields(fields);
     return describeRecord(record, fields, t, this);
@@ -185,18 +185,18 @@ export class Filtering {
     return errorText(error, t);
   }
 
-  /** Help sections for `fields` (FLT-DSC-009). */
+  /** Help sections for `fields`. */
   help(fields: readonly FieldDefinition[], t: Translate): HelpSection[] {
     this.checkFields(fields);
     return helpSections(fields, t, this);
   }
 
-  /** `help()` as HTML (FLT-DSC-009). */
+  /** `help()` as HTML. */
   helpHtml(fields: readonly FieldDefinition[], t: Translate): string {
     return helpSectionsHtml(this.help(fields, t));
   }
 
-  /** A canonical value of `kind` as a text form of `locale` (FLT-DSC-006). */
+  /** A canonical value of `kind` as a text form of `locale`. */
   format(kind: string, value: unknown, locale: string, options: FormatOptions = {}): string {
     const operandKind = this.kind(kind);
     if (!operandKind) throw new Error(`Operand kind ${kind} is not registered`);
@@ -208,7 +208,7 @@ export class Filtering {
     return { locale, conventions: this.conventions(locale), zone, filtering: this };
   }
 
-  /** A predicate for the rows `record` selects; throws `FilteringError` for an invalid record (§7.7). */
+  /** A predicate for the rows `record` selects; throws `FilteringError` for an invalid record (SPEC §5.4). */
   createEvaluator(
     record: FilterRecord | null,
     fields: readonly FieldDefinition[],
@@ -218,7 +218,7 @@ export class Filtering {
   }
 }
 
-/** A `Filtering` instance with the built-in kinds and the given extensions (FLT-EXT-001). */
+/** A `Filtering` instance with the built-in kinds and the given extensions. */
 export function createFiltering(options: FilteringOptions = {}): Filtering {
   return new Filtering(options);
 }

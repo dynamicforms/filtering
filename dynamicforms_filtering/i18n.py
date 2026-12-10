@@ -1,4 +1,4 @@
-"""A vue-i18n-python translator over the shipped catalogue (FLT-DSC-010, extra `[i18n]`)."""
+"""A vue-i18n-python translator over the shipped catalogue (extra `[i18n]`)."""
 
 from collections.abc import Callable, Mapping
 from typing import Any

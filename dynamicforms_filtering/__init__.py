@@ -29,7 +29,7 @@ __version__ = version("dynamicforms-filtering")
 
 
 def parse(text: str, fields: Fields, *, locale: str, zone: str | None = None) -> ParseResult:
-    """The record of the filter text `text`, or its first error (FLT-TXT-001); default instance."""
+    """The record of the filter text `text`, or its first error ; default instance."""
     return DEFAULT.parse(text, fields, locale=locale, zone=zone)
 
 
@@ -39,7 +39,7 @@ def validate(record: Any, fields: Fields) -> ErrorObject | None:
 
 
 def describe(record: dict[str, Any], fields: Fields, t: Translate) -> str:
-    """The description of `record` in the language of `t` (FLT-DSC-001); default instance."""
+    """The description of `record` in the language of `t` ; default instance."""
     return DEFAULT.describe(record, fields, t)
 
 
@@ -49,22 +49,22 @@ def error_text(error: ErrorObject, t: Translate) -> str:
 
 
 def help(fields: Fields, t: Translate) -> list[HelpSection]:  # noqa: A001 - the specified name
-    """The help sections for `fields` (FLT-DSC-009); default instance."""
+    """The help sections for `fields`; default instance."""
     return DEFAULT.help(fields, t)
 
 
 def help_html(fields: Fields, t: Translate) -> str:
-    """`help` as HTML (FLT-DSC-009); default instance."""
+    """`help` as HTML; default instance."""
     return DEFAULT.help_html(fields, t)
 
 
 def format(kind: str, value: Any, locale: str) -> str:  # noqa: A001 - the specified name
-    """A canonical value of `kind` as text in `locale` (FLT-DSC-006); default instance."""
+    """A canonical value of `kind` as text in `locale`; default instance."""
     return DEFAULT.format(kind, value, locale)
 
 
 def conventions(locale: str) -> LocaleConventions:
-    """The conventions of `locale` (FLT-LOC-002); default instance."""
+    """The conventions of `locale`; default instance."""
     return DEFAULT.conventions(locale)
 
 

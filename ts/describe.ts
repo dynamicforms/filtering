@@ -17,7 +17,7 @@ import type {
 
 const KEY = 'filtering.describe';
 
-/** Operators whose phrases in one term group merge into one phrase of all their values (FLT-DSC-003). */
+/** Operators whose phrases in one term group merge into one phrase of all their values. */
 const MERGED_OPS = new Set(['eq', 'in', 'gt', 'gte', 'lt', 'lte']);
 
 const isCondition = (node: FilterNode): node is Condition => 'field' in node;
@@ -58,7 +58,7 @@ class Describer {
     return this.fields.get(name)?.label ?? name;
   }
 
-  /** `value` of `condition` as its kind formats it (FLT-DSC-006); a relative value as words (FLT-DSC-011). */
+  /** `value` of `condition` as its kind formats it; a relative value as words. */
   private formatValue(condition: Condition, value: unknown): string {
     if (RELATIVE_KINDS.has(condition.kind) && isRelative(value)) {
       if (value.relative === 0) return this.t(`${KEY}.relative.now`);
@@ -70,7 +70,7 @@ class Describer {
     return kind.format(value, this.context, this.fields.get(condition.field));
   }
 
-  /** The phrase a kind supplies for `condition` (FLT-EXT-005), else null. */
+  /** The phrase a kind supplies for `condition`, else null. */
   private ownPhrase(condition: Condition): string | null {
     const field = this.fields.get(condition.field);
     const kind = this.filtering.kind(condition.kind);
@@ -78,7 +78,7 @@ class Describer {
     return own ? this.t(own.key, own.params) : null;
   }
 
-  /** The formatted values of `condition`: the labels of its codes for `in`, else its value (FLT-DSC-004). */
+  /** The formatted values of `condition`: the labels of its codes for `in`, else its value. */
   private values(condition: Condition): string[] {
     if (condition.op === 'in' && Array.isArray(condition.value)) {
       const labels = new Map(choicesOf(this.fields.get(condition.field)).map((c) => [c.value, c.label]));
@@ -87,7 +87,7 @@ class Describer {
     return [this.formatValue(condition, condition.value)];
   }
 
-  /** The condition phrase of a condition (FLT-DSC-004, FLT-EXT-005). */
+  /** The condition phrase of a condition: the kind's own phrase, else `filtering.describe.op.<op>`. */
   private phrase(condition: Condition): string {
     const own = this.ownPhrase(condition);
     if (own !== null) return own;
@@ -96,7 +96,7 @@ class Describer {
     return this.t(key, { value: this.join(this.values(condition), 'or') });
   }
 
-  /** The `between` phrase of `gte` `from` and `lte` `to` on one field and kind, else null (FLT-DSC-004). */
+  /** The `between` phrase of `gte` `from` and `lte` `to` on one field and kind, else null. */
   private between(from: FilterNode | undefined, to: FilterNode | undefined): string | null {
     if (!from || !to || !isCondition(from) || !isCondition(to) || from.op !== 'gte' || to.op !== 'lte') return null;
     if (from.field !== to.field || from.kind !== to.kind) return null;
@@ -106,7 +106,7 @@ class Describer {
     });
   }
 
-  /** The descriptions of the children of an `all`, a `gte` and `lte` pair as one range (FLT-DSC-004). */
+  /** The descriptions of the children of an `all`, a `gte` and `lte` pair as one range. */
   private allParts(children: readonly FilterNode[]): string[] {
     const parts: string[] = [];
     for (let index = 0; index < children.length; index++) {
@@ -120,7 +120,7 @@ class Describer {
     return parts;
   }
 
-  /** The condition phrases of the nodes of a term group, same-op phrases merged (FLT-DSC-003). */
+  /** The condition phrases of the nodes of a term group, same-op phrases merged. */
   private termPhrases(nodes: readonly FilterNode[]): string[] {
     const entries: (string | { op: string; values: string[] })[] = [];
     const merged = new Map<string, { op: string; values: string[] }>();
@@ -168,7 +168,7 @@ class Describer {
   }
 
   /**
-   * A node (FLT-DSC-003, FLT-DSC-005). `wrap`: the node is the operand of a `not` or a child of a group with more than
+   * A node. `wrap`: the node is the operand of a `not` or a child of a group with more than
    * one child; a group described in more than one part is then wrapped.
    */
   private node(node: FilterNode, wrap: boolean): string {
@@ -193,7 +193,7 @@ class Describer {
   }
 }
 
-/** The description of `record` in the language of `t` (FLT-DSC-001). */
+/** The description of `record` in the language of `t` (docs/guide/translations.md). */
 export function describeRecord(
   record: FilterRecord,
   fields: readonly FieldDefinition[],
@@ -231,7 +231,7 @@ const SYNTAX_ITEMS = [
   'regex',
 ] as const;
 
-/** Help sections for `fields` (FLT-DSC-009). */
+/** Help sections for `fields`. */
 export function helpSections(fields: readonly FieldDefinition[], t: Translate, filtering: Filtering): HelpSection[] {
   const sections: HelpSection[] = [
     {

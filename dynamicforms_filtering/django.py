@@ -1,4 +1,4 @@
-"""The Django ORM executor (FLT-PLG-014, extra `django`): a record as a `django.db.models.Q`.
+"""The Django ORM executor (extra `django`): a record as a `django.db.models.Q`.
 
 ```python
 q = filter_q(record, FIELDS, {"tags": "tags__name", "sent_at": PathBinding("sent_at", to_db=epoch)}, model=Message)
@@ -6,7 +6,7 @@ Message.objects.filter(q)
 ```
 
 Bindings, translators and the semantics are those of `dynamicforms_filtering.database`. `model` is the queried model:
-a condition on a path that crosses one of its multi-valued relations is an `Exists` subquery of its own (FLT-PLG-013).
+a condition on a path that crosses one of its multi-valued relations is an `Exists` subquery of its own.
 
 Regular expressions and the diacritic folding of `contains` and `eq` run on PostgreSQL and SQLite; on other databases
 such a condition raises `NotSupportedError`. On PostgreSQL the folding needs the extension `unaccent`.
@@ -74,7 +74,7 @@ _LOOKUPS = {
 
 
 REGEX_DIALECTS = {"postgresql": "postgres", "sqlite": "python"}
-"""The regex dialect (FLT-OPR-006) of each database vendor that runs `regex` conditions."""
+"""The regex dialect of each database vendor that runs `regex` conditions."""
 
 
 class PortableIRegex(IRegex):

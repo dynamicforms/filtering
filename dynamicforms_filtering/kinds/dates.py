@@ -1,4 +1,4 @@
-"""The `date`, `datetime` and `time` kinds (§5.3, §5.4, FLT-MCH-011 to FLT-MCH-014, FLT-MCH-018)."""
+"""The `date`, `datetime` and `time` kinds (§4.3, §4.4, FLT-MCH-011 to FLT-MCH-014, FLT-MCH-018)."""
 
 from typing import Any
 

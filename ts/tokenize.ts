@@ -1,6 +1,6 @@
 import { isWhitespace } from './unicode';
 
-/** Opening quote characters and the character that closes each (§4.1). */
+/** Opening quote characters and the character that closes each. */
 export const QUOTES: ReadonlyMap<string, string> = new Map([
   ['"', '"'],
   ['„', '“'],
@@ -33,7 +33,7 @@ export interface Tokens {
   unterminated: number | null;
 }
 
-/** Splits the code points of a filter text into tokens (§4.1). */
+/** Splits the code points of a filter text into tokens. */
 export function tokenize(cps: readonly string[]): Tokens {
   const tokens: Token[] = [];
   let current: Token | null = null;

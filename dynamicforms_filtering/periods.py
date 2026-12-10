@@ -1,4 +1,4 @@
-"""Date and time periods (§5.3, §5.4), instants in a zone (FLT-MCH-012) and the row values that carry them."""
+"""Date and time periods (§4.3, §4.4), instants in a zone (FLT-MCH-012) and the row values that carry them."""
 
 import datetime as dt
 import json
@@ -65,7 +65,7 @@ def _date_value(year: int, month: int | None = None, day: int | None = None) -> 
 
 
 def read_date(text: str, conventions: LocaleConventions) -> str | None:
-    """The canonical date period of `text` in the forms of §5.3, or None."""
+    """The canonical date period of `text` in the date forms of the search syntax, or None."""
     if match := _YEAR.fullmatch(text):
         return _date_value(int(match[1]))
     if match := _QUARTER.fullmatch(text):
@@ -127,7 +127,7 @@ def date_bounds(value: str) -> tuple[int, int]:
 
 
 def format_date(value: str, conventions: LocaleConventions) -> str:
-    """A canonical date period as text in the locale's forms (FLT-DSC-006)."""
+    """A canonical date period as text in the locale's forms, read back to the same period."""
     match = _CANONICAL_DATE.fullmatch(value)
     if match is None:
         return value
@@ -161,7 +161,7 @@ def _time_value(hour: int, minute: int, second: str | None) -> str | None:
 
 
 def read_time(text: str) -> str | None:
-    """The canonical time-of-day period of `text` (§5.4), or None."""
+    """The canonical time-of-day period of `text`, or None."""
     if match := _CLOCK.fullmatch(text):
         return _time_value(int(match[1]), int(match[2]), match[3])
     if match := _AMPM.fullmatch(text):

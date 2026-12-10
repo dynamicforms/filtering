@@ -16,7 +16,7 @@ export function choiceCode(value: unknown): string | null {
   return typeof value === 'number' && Number.isInteger(value) ? String(value) : null;
 }
 
-/** Codes chosen by label (§5.6). */
+/** Codes chosen by label (§4.6): `in` with the codes whose label matches with `text` semantics, in `choices` order. */
 export const choiceKind: OperandKind<string[]> = {
   name: 'choice',
   syntax: TEXT_SYNTAX,

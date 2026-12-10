@@ -35,7 +35,7 @@ function dateTimeParts(value: string): DateTimeParts | null {
   return { wall, offset: (offset.startsWith('-') ? -1 : 1) * (oh * 3_600_000 + om * 60_000) };
 }
 
-/** A `datetime` row value as an instant in milliseconds (§5.3, FLT-MCH-012); null for a value it does not read. */
+/** A `datetime` row value as an instant in milliseconds (§4.3, FLT-MCH-012); null for a value it does not read. */
 export function readInstant(value: unknown, zone: string | null): number | null {
   if (value instanceof Date) {
     const time = value.getTime();

@@ -4,7 +4,7 @@ import { scalarKind } from './scalar-kind';
 
 const CANONICAL = /^-?(?:0|[1-9]\d*)(?:\.\d*[1-9])?$/u;
 
-/** `text` as a canonical decimal (FLT-OPD-004) when it is a number in the locale's form (§5.2); else null. */
+/** `text` as a canonical decimal (FLT-OPD-004) when it is a number in the locale's form; else null. */
 export function parseNumber(text: string, decimal: string): string | null {
   let integer: string;
   let fraction = '';

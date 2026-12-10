@@ -1,4 +1,4 @@
-"""Descriptions of records, error texts and help (FLT-DSC-*)."""
+"""Descriptions of records, error texts and help (docs/guide/translations.md)."""
 
 from collections.abc import Callable
 from typing import Any, TYPE_CHECKING, TypedDict
@@ -29,7 +29,7 @@ SYNTAX_HELP = (
 )
 KEY = "filtering.describe"
 MERGED_OPS = frozenset({"eq", "in", "gt", "gte", "lt", "lte"})
-"""Operators whose phrases in one term group merge into one phrase of all their values (FLT-DSC-003)."""
+"""Operators whose phrases in one term group merge into one phrase of all their values."""
 
 
 class HelpSection(TypedDict):
@@ -70,7 +70,7 @@ class _Describer:
         return definition.label if definition is not None else name
 
     def format_value(self, condition: Node, value: Any) -> str:
-        """`value` as its kind formats it (FLT-DSC-006); a relative value as words (FLT-DSC-011)."""
+        """`value` as its kind formats it; a relative value as words."""
         if condition["kind"] in RELATIVE_KINDS and is_relative(value):
             seconds = relative_seconds(value)
             if seconds == 0:
@@ -82,7 +82,7 @@ class _Describer:
         return self.filtering.format_value(condition["kind"], value, self.context, self.fields.get(condition["field"]))
 
     def own_phrase(self, condition: Node) -> str | None:
-        """The phrase a kind supplies for `condition` (FLT-EXT-005), else None."""
+        """The phrase a kind supplies for `condition`, else None."""
         definition = self.fields.get(condition["field"])
         if definition is None or not self.filtering.has_kind(condition["kind"]):
             return None
@@ -90,7 +90,7 @@ class _Describer:
         return None if own is None else _t(self.t, own[0], own[1])
 
     def values(self, condition: Node) -> list[str]:
-        """The formatted values of `condition`: the labels of its codes for `in`, else its value (FLT-DSC-004)."""
+        """The formatted values of `condition`: the labels of its codes for `in`, else its value."""
         value = condition.get("value")
         if condition["op"] == "in" and isinstance(value, list):
             labels = {choice["value"]: choice["label"] for choice in choice_list(self.fields.get(condition["field"]))}
@@ -98,7 +98,7 @@ class _Describer:
         return [self.format_value(condition, value)]
 
     def phrase(self, condition: Node) -> str:
-        """The condition phrase of a condition (FLT-DSC-004, FLT-EXT-005)."""
+        """The condition phrase of a condition: the kind's own phrase, else `filtering.describe.op.<op>`."""
         own = self.own_phrase(condition)
         if own is not None:
             return own
@@ -108,7 +108,7 @@ class _Describer:
         return _t(self.t, key, {"value": self.join(self.values(condition), "or")})
 
     def between(self, low: Node | None, high: Node | None) -> str | None:
-        """The `between` phrase of `gte` `low` and `lte` `high` on one field and kind, else None (FLT-DSC-004)."""
+        """The `between` phrase of `gte` `low` and `lte` `high` on one field and kind, else None."""
         if low is None or high is None or "field" not in low or "field" not in high:
             return None
         if low["op"] != "gte" or high["op"] != "lte" or low["field"] != high["field"] or low["kind"] != high["kind"]:
@@ -117,7 +117,7 @@ class _Describer:
         return _t(self.t, f"{KEY}.op.between", params)
 
     def all_parts(self, children: list[Node]) -> list[str]:
-        """The descriptions of the children of an `all`, a `gte` and `lte` pair as one range (FLT-DSC-004)."""
+        """The descriptions of the children of an `all`, a `gte` and `lte` pair as one range."""
         parts: list[str] = []
         index = 0
         while index < len(children):
@@ -132,7 +132,7 @@ class _Describer:
         return parts
 
     def term_phrases(self, nodes: list[Node]) -> list[str]:
-        """The condition phrases of the nodes of a term group, same-op phrases merged (FLT-DSC-003)."""
+        """The condition phrases of the nodes of a term group, same-op phrases merged."""
         entries: list[str | tuple[str, list[str]]] = []
         merged: dict[str, tuple[str, list[str]]] = {}
         for node in nodes:
@@ -172,7 +172,7 @@ class _Describer:
         return _t(self.t, f"{KEY}.{key}", {"field": field, "condition": self.join(self.term_phrases(nodes), "or")})
 
     def node(self, node: Node, wrap: bool) -> str:
-        """A node (FLT-DSC-003, FLT-DSC-005).
+        """A node.
 
         `wrap`: the node is the operand of a `not` or a child of a group with more than one child; a group described
         in more than one part is then wrapped in `group`.
@@ -210,7 +210,7 @@ def _code(code: Any) -> str:
 def describe_record(
     filtering: "Filtering", record: dict[str, Any], fields: tuple[FieldDefinition, ...], t: Translate
 ) -> str:
-    """The description of `record` in the language of `t` (FLT-DSC-001); see `Filtering.describe`."""
+    """The description of `record` in the language of `t`; see `Filtering.describe`."""
     return _Describer(filtering, record, fields, t).describe()
 
 
@@ -224,7 +224,7 @@ def error_text(error: ErrorObject, t: Translate) -> str:
 
 
 def help_sections(filtering: "Filtering", fields: tuple[FieldDefinition, ...], t: Translate) -> list[HelpSection]:
-    """The syntax section, then one section per kind used by `fields` (FLT-DSC-009); see `Filtering.help`."""
+    """The syntax section, then one section per kind used by `fields`; see `Filtering.help`."""
     used = {kind for definition in fields for kind in definition.kinds}
     sections: list[HelpSection] = [
         {

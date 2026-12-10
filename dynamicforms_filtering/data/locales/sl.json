@@ -53,6 +53,7 @@
       "label": "Iskanje",
       "hint": "Vpišite besede za iskanje po vseh stolpcih. Besedo začnite z imenom stolpca in dvopičjem, da iščete samo po tem stolpcu: ime:novak. Gumb za pomoč našteje vsa pravila.",
       "pressEnter": "Za iskanje pritisnite Enter: {description}",
+      "search": "Išči",
       "help": "Pomoč pri iskanju",
       "helpTitle": "Iskanje",
       "fields": {

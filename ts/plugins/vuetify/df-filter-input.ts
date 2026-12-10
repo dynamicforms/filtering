@@ -200,7 +200,7 @@ export const DfFilterInput = defineComponent({
     onBeforeUnmount(() => clearTimeout(announceTimer));
     watch(text, () => announce(undefined));
 
-    /** Applies the text as Enter does and announces the applied description or the error. */
+    /** Applies the text (Enter, the search button) and announces the applied description or the error. */
     function submit() {
       applyText(true);
       announce(errorMessage.value ?? description.value);
@@ -252,12 +252,26 @@ export const DfFilterInput = defineComponent({
           onKeydown,
         },
         {
-          'prepend-inner': () => h(CachedIcon, { name: 'mdi-magnify' }),
           'append-inner': () => [
             h(
               'span',
               { class: 'df-filter-input-status', role: 'status', 'aria-live': 'polite', style: VISUALLY_HIDDEN },
               announcement.value,
+            ),
+            h(
+              VBtn,
+              {
+                class: 'df-filter-input-search',
+                variant: 'text',
+                size: 'small',
+                density: 'comfortable',
+                icon: true,
+                disabled: props.disabled,
+                'aria-label': t('filtering.input.search'),
+                title: t('filtering.input.search'),
+                onClick: submit,
+              },
+              () => h(CachedIcon, { name: 'mdi-magnify' }),
             ),
             h(
               VBtn,

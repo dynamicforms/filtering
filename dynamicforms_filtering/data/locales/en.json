@@ -53,6 +53,7 @@
       "label": "Search",
       "hint": "Type words to search every column. Start a word with a column name and a colon to search only that column: name:novak. The help button lists every rule.",
       "pressEnter": "Press Enter to search: {description}",
+      "search": "Search",
       "help": "Search help",
       "helpTitle": "Searching",
       "fields": {

@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   at the parameter the error belongs to.
 - `DfFilterInput` announces an applied text once, after Enter, through a polite status region: the description of
   the applied record or the error text.
+- `DfFilterInput`: the search icon is a button, named by the new catalogue key `filtering.input.search`, that applies
+  the text as Enter does; it sits before the help button, after the input in the tab order.
 - After the column name of a `duration`, `date`, `datetime` or `time` field, spaces may separate a number from its
   unit and a unit from the next number: `walk:<5 min`, `walk:<1 h 30 min`, `arrival:>-10 min`.
 

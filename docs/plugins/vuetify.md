@@ -2,8 +2,8 @@
 
 `@dynamicforms/filtering/vuetify` provides `DfFilterInput`, a Vue 3 + Vuetify 4 text input for filter text. It parses
 the text against a field list, shows the description of the parsed filter or the parse error under the field, and
-emits the record when the text is applied. The help button opens the search syntax and the searchable fields in a
-dialog.
+emits the record when the text is applied. The search button applies the text as Enter does; the help button opens
+the search syntax and the searchable fields in a dialog.
 
 It needs the optional peers `vue`, `vuetify`, `@dynamicforms/vuetify-inputs`, `@dynamicforms/vuetify-modal-form-kit`,
 `@dynamicforms/translatable` and `vue-cached-icon`. The help dialog is a `modal.message()` of
@@ -52,7 +52,7 @@ const fields = computed((): FieldDefinition[] => [
 | `variant` | vuetify-inputs `FieldVariant` | the `defaultVariant` setting | The field variant; `inverted` is `solo-inverted`. |
 | `density` | vuetify-inputs `FieldDensity` | the `defaultDensity` setting | The field density; `inline` is `compact`. |
 | `clearable` | `boolean` | `true` | Shows the clear button. |
-| `disabled` | `boolean` | `false` | Disables the input and the help button. |
+| `disabled` | `boolean` | `false` | Disables the input, the search button and the help button. |
 | `helpHeadingLevel` | `1` … `6` | `3` | The heading level of the help sections in the help dialog. |
 
 The `defaultVariant` and `defaultDensity` settings are those the application installed `DynamicFormsInputs` with.
@@ -61,12 +61,12 @@ The `defaultVariant` and `defaultDensity` settings are those the application ins
 
 `update:modelValue` carries the record of the text when it is applied:
 
-- Enter applies the text in both modes. The clear button empties the text and applies `null`.
+- Enter and the search button apply the text in both modes. The clear button empties the text and applies `null`.
 - An empty or blank text applies `null`.
 - A text with a parse error applies nothing while `keepRecordOnError` is `true`, and `null` otherwise.
-- Enter emits the record also when it equals the applied one (`modelValue`, or the last record it emitted when
-  `modelValue` is not bound): the application runs the search again, e.g. to resolve relative operands such as
-  `arrival:<+30min` against the current time.
+- Enter and the search button emit the record also when it equals the applied one (`modelValue`, or the last record
+  it emitted when `modelValue` is not bound): the application runs the search again, e.g. to resolve relative
+  operands such as `arrival:<+30min` against the current time.
 - The `live` debounce and the clear button emit only a record that differs from the applied one.
 
 `update:text` carries every change of the text.
@@ -97,11 +97,13 @@ Each section is a heading (`<h3>`, or the level of `helpHeadingLevel`) followed 
 - The input is labelled by `label` and described by the message row (`aria-describedby`); it has
   `aria-invalid="true"` while the text has an error. The message row is not a live region: its description changes
   with every keystroke, and a screen reader reads it with the input.
-- Enter announces the applied text once through a polite status region (`role="status"`, visually hidden): the
-  description of the applied record, or the error text of a text with an error. Enter announces it again when the
-  text is applied unchanged. An empty text, the `live` debounce and the clear button announce nothing; a change of the
-  text empties the status region.
-- The help button is a button in the tab order, named `filtering.input.help`; Enter and Space on it open the help
+- Enter and the search button announce the applied text once through a polite status region (`role="status"`, visually
+  hidden): the description of the applied record, or the error text of a text with an error. A repeated apply of an
+  unchanged text announces it again. An empty text, the `live` debounce and the clear button announce nothing; a change
+  of the text empties the status region.
+- The search button and the help button follow the input in the tab order, in that order (the clear button is not in
+  the tab order). The search button is named `filtering.input.search`; a click, Enter or Space on it applies the text
+  as Enter in the input does. The help button is named `filtering.input.help`; Enter and Space on it open the help
   and do not apply the text.
 - Enter in the input applies the text; Enter while an input method composes text does not.
 - The help sections are headings, so a screen reader navigates the help dialog by them.
@@ -109,7 +111,7 @@ Each section is a heading (`<h3>`, or the level of `helpHeadingLevel`) followed 
 ## Strings
 
 The input's own strings are in the shipped catalogue under `filtering.input` (see
-[Descriptions and translations](../guide/translations.md)): `label`, `hint`, `pressEnter {description}`, `help`,
+[Descriptions and translations](../guide/translations.md)): `label`, `hint`, `pressEnter {description}`, `search`, `help`,
 `helpTitle`, `fields.heading`, `fields.item {field, kinds}`, `fields.aliases {field, aliases}` and
 `fields.prefixOnly {item}`.
 

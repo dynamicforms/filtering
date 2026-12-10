@@ -281,6 +281,54 @@ describe('DfFilterInput', () => {
     wrapper.unmount();
   });
 
+  it('applies the text with the search button as Enter does', async () => {
+    vi.useFakeTimers();
+    const wrapper = mountInput({ modelValue: recordOf('ana'), text: 'ana' });
+    const search = wrapper.find('button.df-filter-input-search');
+
+    expect(search.attributes('aria-label')).toBe('Search');
+    expect(search.attributes('title')).toBe('Search');
+    expect(search.find('[data-icon="mdi-magnify"]').exists()).toBe(true);
+    await search.trigger('click');
+    await search.trigger('click');
+    expect(emittedRecords(wrapper)).toEqual([recordOf('ana'), recordOf('ana')]);
+    await vi.runAllTimersAsync();
+    expect(wrapper.find('[role="status"]').text()).toBe(describeRecord(recordOf('ana'), FIELDS, t));
+    wrapper.unmount();
+  });
+
+  it('applies nothing with the search button while the text has an error', async () => {
+    const wrapper = mountInput({ modelValue: recordOf('ana'), text: 'age:>soon' });
+
+    await wrapper.find('button.df-filter-input-search').trigger('click');
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('disables the search and help buttons with the input', () => {
+    const wrapper = mountInput({ disabled: true });
+
+    expect(wrapper.find('button.df-filter-input-search').attributes('disabled')).toBeDefined();
+    expect(wrapper.find('button.df-filter-input-help').attributes('disabled')).toBeDefined();
+    wrapper.unmount();
+  });
+
+  it('puts the search button after the input and before the help button', () => {
+    const wrapper = mountInput();
+    const focusable = [...wrapper.element.querySelectorAll('input, button')].filter(
+      (element) => (element as HTMLElement).tabIndex >= 0,
+    );
+
+    expect(focusable.map((element) => element.className.split(' ')[0] || element.tagName.toLowerCase())).toEqual([
+      'v-field__input',
+      'v-btn',
+      'v-btn',
+    ]);
+    expect(focusable[1].classList).toContain('df-filter-input-search');
+    expect(focusable[2].classList).toContain('df-filter-input-help');
+    wrapper.unmount();
+  });
+
   it('emits the record on every Enter, also when it is unchanged', async () => {
     const wrapper = mountInput({ modelValue: recordOf('ana'), text: 'ana' });
 

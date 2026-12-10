@@ -89,6 +89,7 @@ INPUT_PARAMS = {
     "label": set(),
     "hint": set(),
     "pressEnter": {"description"},
+    "search": set(),
     "help": set(),
     "helpTitle": set(),
     "fields.heading": set(),

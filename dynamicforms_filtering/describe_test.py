@@ -148,8 +148,8 @@ def test_help_states_the_unit_of_a_bare_number_per_duration_field():
     assert FILTERING.help(fields, simple_translator("en"))[2] == {
         "heading": "Durations",
         "items": [
-            "Write a duration with the units d (days), h (hours), min (minutes) and s (seconds), with or without a "
-            "space after each number: 90min, 1h30min, 1 h 30 min, 2d, 1h30min15s.",
+            "Write a duration with the units d (days), h (hours), min (minutes) and s (seconds): 90min, 1h30min, 2d, "
+            "1h30min15s. After a column name, spaces may separate the numbers and units: delay:>1 h 30 min.",
             "1h30 is 1 hour 30 minutes; 1.5h is the same duration with a decimal fraction.",
             "1:30 and 0:45:30: hours, minutes and seconds as on a clock.",
             "A negative value is earlier or less: delay:<-2min finds arrivals more than 2 minutes early.",

@@ -124,7 +124,7 @@
         "duration": {
           "heading": "Trajanja",
           "items": {
-            "units": "Trajanje zapišite z enotami d (dnevi), h (ure), min (minute) in s (sekunde), s presledkom za vsakim številom ali brez: 90min, 1h30min, 1 h 30 min, 2d, 1h30min15s.",
+            "units": "Trajanje zapišite z enotami d (dnevi), h (ure), min (minute) in s (sekunde): 90min, 1h30min, 2d, 1h30min15s. Za imenom stolpca so med števili in enotami lahko presledki: zamuda:>1 h 30 min.",
             "short": "1h30 je 1 ura in 30 minut; 1,5h je enako trajanje z decimalnim delom.",
             "clock": "1:30 in 0:45:30: ure, minute in sekunde kot na uri.",
             "negative": "Negativna vrednost pomeni prej ali manj: zamuda:<-2min najde prihode več kot 2 minuti pred časom."

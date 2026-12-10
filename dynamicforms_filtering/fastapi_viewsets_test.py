@@ -11,11 +11,11 @@ from fastapi.testclient import TestClient
 from fastapi_viewsets.collection_viewset import CollectionViewSet
 from fastapi_viewsets.decorators import route_viewset
 from fastapi_viewsets.list_query import ListQuery
-from fastapi_viewsets.mixins import ListMixin
+from fastapi_viewsets.mixins import ListMixin, PaginatedListMixin
 from pydantic import BaseModel, Field
 
 from .errors import error, FilteringError
-from .fastapi_viewsets import apply_filtering, filtering_params, FilteringParams
+from .fastapi_viewsets import apply_filtering, filtering_errors, filtering_params, FilteringParams
 
 FIELDS = [
     {"name": "title", "label": "Title", "kind": "text", "aliases": ["t"]},
@@ -287,3 +287,77 @@ def test_a_missing_extra_names_it(monkeypatch):
         monkeypatch.setitem(sys.modules, name, None)
     with pytest.raises(ImportError, match=r'pip install "dynamicforms-filtering\[fastapi-viewsets\]"'):
         importlib.import_module("dynamicforms_filtering.fastapi_viewsets")
+
+
+def _refuse_regex(query: ListQuery) -> None:
+    if any("regex" in json.dumps(record) for _parameter, record in query.fltr.filter_records):
+        raise FilteringError(error("invalid_regex"))
+
+
+class RefusingTrackViewSet(CollectionViewSet[int, Track], PaginatedListMixin[Track, Params]):
+    """Reads the page and the count through a database that refuses every regular expression, as `regex_errors()`
+    reports it."""
+
+    def __init__(self):
+        super().__init__(container=dict(TRACKS), pk_field="id")
+
+    async def apply_filter(self, context, query, records):
+        records = await apply_filtering(query, records, FIELDS)
+        return await super().apply_filter(context, query, records)
+
+    async def take_page(self, query, records):
+        with filtering_errors(query):
+            _refuse_regex(query)
+            return await super().take_page(query, records)
+
+    async def count_records(self, context, query, records):
+        with filtering_errors(query):
+            _refuse_regex(query)
+            return await super().count_records(context, query, records)
+
+
+def refusing_client() -> TestClient:
+    app = FastAPI()
+    router = APIRouter()
+    route_viewset(router, base_path="/refusing-tracks", pk_field_name="id")(RefusingTrackViewSet)
+    app.include_router(router)
+    return TestClient(app)
+
+
+def test_an_error_while_the_query_runs_is_a_field_error_on_its_parameter():
+    tracks = refusing_client()
+    where = {"field": "title", "kind": "text", "op": "regex", "value": "^blue"}
+    found = field_error(tracks.get("/refusing-tracks", params={"filter": record(where)}), "filter")
+    assert found["code"] == "filtering.invalid_regex"
+    assert found["detail"]
+    response = tracks.get("/refusing-tracks", params={"filter": record(None), "q": "title:/^blue/", "locale": "en"})
+    assert field_error(response, "q")["code"] == "filtering.invalid_regex"
+    response = tracks.get("/refusing-tracks", params={"q": "blue", "locale": "en"})
+    assert response.status_code == 200, response.json()
+
+
+def _raised_by(query: ListQuery, code: str, **params) -> BaseException:
+    with pytest.raises((RequestValidationError, FilteringError)) as raised, filtering_errors(query):
+        raise FilteringError(error(code, **params))
+    return raised.value
+
+
+def test_filtering_errors_matches_the_errors_of_apply_filtering():
+    where = {"field": "title", "kind": "text", "op": "regex", "value": "x"}
+    params = Params.model_validate({"filter": record(where)})
+    (found,) = _raised_by(ListQuery(fltr=params), "invalid_regex").errors()
+    assert found["type"] == "filtering.invalid_regex"
+    assert found["loc"] == ("query", "filter")
+    assert found["input"] == params.filter
+    assert found["msg"]
+    params = Params.model_validate({"filter": record(None), "q": "blue", "locale": "en"})
+    (found,) = _raised_by(ListQuery(fltr=params), "too_complex", limit=1).errors()
+    assert found["loc"] == ("query", "q")
+    assert found["ctx"] == {"limit": 1}
+
+
+def test_filtering_errors_keeps_errors_it_cannot_place():
+    params = Params.model_validate({"q": "blue", "locale": "en"})
+    assert isinstance(_raised_by(ListQuery(fltr=params), "collation_unavailable", collation="locale"), FilteringError)
+    assert isinstance(_raised_by(ListQuery(), "invalid_regex"), FilteringError)
+    assert isinstance(_raised_by(ListQuery(fltr=Params.model_validate({})), "invalid_regex"), FilteringError)

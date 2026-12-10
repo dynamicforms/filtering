@@ -17,7 +17,8 @@ import datetime as dt
 import json
 import sys
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
 from typing import Any, ClassVar
 
 try:
@@ -343,6 +344,44 @@ async def apply_filtering(
     if not query.extra_filters:
         query.mark_applied("filter")
     return records
+
+
+def _has_regex(node: Any) -> bool:
+    if "field" in node:
+        return node.get("op") == "regex"
+    if "not" in node:
+        return _has_regex(node["not"])
+    return any(_has_regex(child) for child in node.get("all", node.get("any", ())))
+
+
+def _error_parameter(params: FilteringParams, found: ErrorObject) -> str | None:
+    """The parameter of the first record with a `regex` condition for `invalid_regex`, else of the first record with
+    conditions."""
+    records = [(parameter, record["where"]) for parameter, record in params.filter_records if record["where"]]
+    if found["code"] == "filtering.invalid_regex":
+        for parameter, where in records:
+            if _has_regex(where):
+                return parameter
+    return records[0][0] if records else None
+
+
+@contextmanager
+def filtering_errors(query: ListQuery) -> Iterator[None]:
+    """Re-raises a `FilteringError` of the block as the `RequestValidationError` `apply_filtering` raises: 422 at the
+    parameter of `query.fltr` the error belongs to, with that parameter's value as input. For errors the database
+    raises while the filtered query runs (`regex_errors()` in `take_page` or `count_records`). `invalid_regex` belongs
+    to the first record with a `regex` condition, any other error to the first record with conditions. The
+    `FilteringError` propagates unchanged for `collation_unavailable` and when `query.fltr` has no such record."""
+    try:
+        yield
+    except FilteringError as failure:
+        params = query.fltr
+        if not isinstance(params, FilteringParams) or failure.error["code"] == "filtering.collation_unavailable":
+            raise
+        parameter = _error_parameter(params, failure.error)
+        if parameter is None:
+            raise
+        raise RequestValidationError([_request_error(parameter, getattr(params, parameter), failure)]) from failure
 
 
 def _request_error(parameter: str, value: Any, failure: FilteringError) -> dict[str, Any]:

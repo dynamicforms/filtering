@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- fastapi-viewsets plugin: `filtering_errors(query)`, a context manager that turns a `FilteringError` raised while the
+  filtered query runs (`regex_errors()` in `take_page` or `count_records`) into the 422 response of `apply_filtering`
+  at the parameter the error belongs to.
 - After the column name of a `duration`, `date`, `datetime` or `time` field, spaces may separate a number from its
   unit and a unit from the next number: `walk:<5 min`, `walk:<1 h 30 min`, `arrival:>-10 min`.
 

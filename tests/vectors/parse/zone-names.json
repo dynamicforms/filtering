@@ -1,0 +1,6 @@
+{
+  "cases": [
+    {"name": "a link name is written as given", "text": "at:2026", "locale": "en", "zone": "Asia/Calcutta", "fields": "at", "record": {"version": 1, "locale": "en", "zone": "Asia/Calcutta", "where": {"all": [{"any": [{"field": "at", "kind": "datetime", "op": "eq", "value": "2026"}], "term": {"text": "at:2026", "position": 0, "fields": ["at"]}}]}}},
+    {"name": "a name outside the IANA table", "text": "at:2026", "locale": "en", "zone": "localtime", "fields": "at", "error": {"code": "filtering.unknown_zone", "params": {"zone": "localtime"}}}
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "cases": [
+    {
+      "name": "en a moment ahead",
+      "fields": "at",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "at", "kind": "datetime", "op": "lt", "value": {"relative": 1800}}
+          ]
+        }
+      },
+      "expect": "At < 30min from now"
+    },
+    {
+      "name": "en a moment back",
+      "fields": "day",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "day", "kind": "date", "op": "gt", "value": {"relative": -604800}}
+          ]
+        }
+      },
+      "expect": "Day > 7d ago"
+    },
+    {
+      "name": "en now",
+      "fields": "clock",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "clock", "kind": "time", "op": "gte", "value": {"relative": 0}}
+          ]
+        }
+      },
+      "expect": "Clock ≥ now"
+    },
+    {
+      "name": "en a negative zero is now",
+      "fields": "clock",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "clock", "kind": "time", "op": "gte", "value": {"relative": -0.0}}
+          ]
+        }
+      },
+      "expect": "Clock ≥ now"
+    },
+    {
+      "name": "en a moment back as a number with a zero fraction",
+      "fields": "at",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "at", "kind": "datetime", "op": "gt", "value": {"relative": -5.4e3}}
+          ]
+        }
+      },
+      "expect": "At > 1h30min ago"
+    },
+    {
+      "name": "en a duration as a number with a zero fraction",
+      "fields": "length",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {"field": "length", "kind": "duration", "op": "lt", "value": -60.0}
+          ]
+        }
+      },
+      "expect": "Length < -1min"
+    },
+    {
+      "name": "en a range around now",
+      "fields": "at",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"any": [{"all": [{"field": "at", "kind": "datetime", "op": "gte", "value": {"relative": -600}}, {"field": "at", "kind": "datetime", "op": "lte", "value": {"relative": 5400}}]}], "term": {"text": "at:-10min..+1h", "position": 0, "fields": ["at"]}}
+          ]
+        }
+      },
+      "expect": "At is between 10min ago and 1h30min from now"
+    },
+    {
+      "name": "en merged relative and absolute values",
+      "fields": "clock",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"any": [{"field": "clock", "kind": "time", "op": "lt", "value": {"relative": 1800}}, {"field": "clock", "kind": "time", "op": "lt", "value": "09:00"}], "term": {"text": "clock:<+30min;<9:00", "position": 0, "fields": ["clock"]}}
+          ]
+        }
+      },
+      "expect": "Clock < 30min from now or 9:00am"
+    },
+    {
+      "name": "sl a moment ahead",
+      "fields": "at",
+      "locale": "sl",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "at", "kind": "datetime", "op": "lt", "value": {"relative": 1800}}
+          ]
+        }
+      },
+      "expect": "At < čez 30min"
+    },
+    {
+      "name": "sl a moment back",
+      "fields": "day",
+      "locale": "sl",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "day", "kind": "date", "op": "gt", "value": {"relative": -604800}}
+          ]
+        }
+      },
+      "expect": "Day > pred 7d"
+    },
+    {
+      "name": "sl now",
+      "fields": "clock",
+      "locale": "sl",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"field": "clock", "kind": "time", "op": "gte", "value": {"relative": 0}}
+          ]
+        }
+      },
+      "expect": "Clock ≥ zdaj"
+    },
+    {
+      "name": "sl a range around now",
+      "fields": "at",
+      "locale": "sl",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {"any": [{"all": [{"field": "at", "kind": "datetime", "op": "gte", "value": {"relative": -600}}, {"field": "at", "kind": "datetime", "op": "lte", "value": {"relative": 3600}}]}], "term": {"text": "at:-10min..+1h", "position": 0, "fields": ["at"]}}
+          ]
+        }
+      },
+      "expect": "At je med pred 10min in čez 1h"
+    }
+  ]
+}

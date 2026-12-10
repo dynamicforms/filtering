@@ -1,0 +1,681 @@
+{
+  "cases": [
+    {
+      "name": "the journey example",
+      "text": "walk:<30min transfers:<=1 arrival:<9:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "fields": "journeys-sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "walk", "kind": "duration", "op": "lt", "value": 1800}],
+              "term": {"text": "walk:<30min", "position": 0, "fields": ["walk"]}
+            },
+            {
+              "any": [{"field": "transfers", "kind": "number", "op": "lte", "value": "1"}],
+              "term": {"text": "transfers:<=1", "position": 12, "fields": ["transfers"]}
+            },
+            {
+              "any": [{"field": "arrival", "kind": "time", "op": "lt", "value": "09:00"}],
+              "term": {"text": "arrival:<9:00", "position": 26, "fields": ["arrival"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "the journey example with a bare number and am",
+      "text": "walk:<30 transfers:<=1 arrival:<9am",
+      "locale": "en",
+      "zone": "Europe/Ljubljana",
+      "fields": "journeys-en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "walk", "kind": "duration", "op": "lt", "value": 1800}],
+              "term": {"text": "walk:<30", "position": 0, "fields": ["walk"]}
+            },
+            {
+              "any": [{"field": "transfers", "kind": "number", "op": "lte", "value": "1"}],
+              "term": {"text": "transfers:<=1", "position": 9, "fields": ["transfers"]}
+            },
+            {
+              "any": [{"field": "arrival", "kind": "time", "op": "lt", "value": "09:00"}],
+              "term": {"text": "arrival:<9am", "position": 23, "fields": ["arrival"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a free-text number is a duration in the unit of the field",
+      "text": "30",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "fields": "journeys-sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "walk", "kind": "duration", "op": "eq", "value": 1800},
+                {"field": "transfers", "kind": "number", "op": "eq", "value": "30"}
+              ],
+              "term": {"text": "30", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a free-text clock is a duration and a time of day",
+      "text": "9:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "fields": "journeys-sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "walk", "kind": "duration", "op": "eq", "value": 32400},
+                {"field": "arrival", "kind": "time", "op": "eq", "value": "09:00"}
+              ],
+              "term": {"text": "9:00", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "hours and minutes and a decimal duration",
+      "text": "walk:1h30;1,5h",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "fields": "journeys-sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "walk", "kind": "duration", "op": "eq", "value": 5400},
+                {"field": "walk", "kind": "duration", "op": "eq", "value": 5400}
+              ],
+              "term": {"text": "walk:1h30;1,5h", "position": 0, "fields": ["walk"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a multi-kind field reads a date as a date",
+      "text": "departure:21.10.2026",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "fields": "trips",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "departure", "kind": "datetime", "op": "eq", "value": "2026-10-21"}],
+              "term": {"text": "departure:21.10.2026", "position": 0, "fields": ["departure"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a multi-kind field reads a time as a time of day",
+      "text": "departure:<9:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "fields": "trips",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "departure", "kind": "time", "op": "lt", "value": "09:00"}],
+              "term": {"text": "departure:<9:00", "position": 0, "fields": ["departure"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a multi-kind field orders nodes by kind, then alternative",
+      "text": "departure:9:00;2026",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "fields": "trips",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "departure", "kind": "datetime", "op": "eq", "value": "2026"},
+                {"field": "departure", "kind": "time", "op": "eq", "value": "09:00"}
+              ],
+              "term": {"text": "departure:9:00;2026", "position": 0, "fields": ["departure"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "empty on a multi-kind field gives one node per kind",
+      "text": "departure:=\"\"",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "fields": "trips",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "departure", "kind": "datetime", "op": "empty"},
+                {"field": "departure", "kind": "time", "op": "empty"}
+              ],
+              "term": {"text": "departure:=\"\"", "position": 0, "fields": ["departure"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "am and pm",
+      "text": "clock:12am;12pm;9:30pm",
+      "locale": "en",
+      "zone": "UTC",
+      "fields": "clock",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "clock", "kind": "time", "op": "eq", "value": "00:00"},
+                {"field": "clock", "kind": "time", "op": "eq", "value": "12:00"},
+                {"field": "clock", "kind": "time", "op": "eq", "value": "21:30"}
+              ],
+              "term": {"text": "clock:12am;12pm;9:30pm", "position": 0, "fields": ["clock"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a date-time period",
+      "text": "at:2026",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "fields": "at",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "at", "kind": "datetime", "op": "eq", "value": "2026"}],
+              "term": {"text": "at:2026", "position": 0, "fields": ["at"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a free-text year is text, a number and a date",
+      "text": "2026",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "2026"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "2026"},
+                {"field": "age", "kind": "number", "op": "eq", "value": "2026"},
+                {"field": "created", "kind": "date", "op": "eq", "value": "2026"}
+              ],
+              "term": {"text": "2026", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a free-text quarter",
+      "text": "Q1.2026",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "Q1.2026"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "Q1.2026"},
+                {"field": "created", "kind": "date", "op": "eq", "value": "2026-Q1"}
+              ],
+              "term": {"text": "Q1.2026", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a day-first date is not a date in en",
+      "text": "21/10/2026",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "21/10/2026"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "21/10/2026"}
+              ],
+              "term": {"text": "21/10/2026", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a day-first date is a date in en-GB",
+      "text": "21/10/2026",
+      "locale": "en-GB",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en-GB",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "21/10/2026"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "21/10/2026"},
+                {"field": "created", "kind": "date", "op": "eq", "value": "2026-10-21"}
+              ],
+              "term": {"text": "21/10/2026", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "free-text terms that are not values report no error",
+      "text": "31.02.2026 W99.2026 12,5 1.000.000",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "31.02.2026"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "31.02.2026"}
+              ],
+              "term": {"text": "31.02.2026", "position": 0, "fields": null}
+            },
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "W99.2026"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "W99.2026"}
+              ],
+              "term": {"text": "W99.2026", "position": 11, "fields": null}
+            },
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "12,5"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "12,5"}
+              ],
+              "term": {"text": "12,5", "position": 20, "fields": null}
+            },
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "1.000.000"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "1.000.000"}
+              ],
+              "term": {"text": "1.000.000", "position": 25, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "choice: plain matches labels that contain the operand",
+      "text": "status:o",
+      "locale": "en",
+      "zone": "UTC",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "status", "kind": "choice", "op": "in", "value": ["open", "closed"]}],
+              "term": {"text": "status:o", "position": 0, "fields": ["status"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "choice: equality matches whole labels, ignoring case",
+      "text": "status:=OPEN",
+      "locale": "en",
+      "zone": "UTC",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "status", "kind": "choice", "op": "in", "value": ["open"]}],
+              "term": {"text": "status:=OPEN", "position": 0, "fields": ["status"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "choice: one node per alternative",
+      "text": "status:open;closed",
+      "locale": "en",
+      "zone": "UTC",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "status", "kind": "choice", "op": "in", "value": ["open"]},
+                {"field": "status", "kind": "choice", "op": "in", "value": ["closed"]}
+              ],
+              "term": {"text": "status:open;closed", "position": 0, "fields": ["status"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "choice: regex on labels",
+      "text": "status:/^(open|draft)$/",
+      "locale": "en",
+      "zone": "UTC",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "status", "kind": "choice", "op": "in", "value": ["open", "draft"]}],
+              "term": {"text": "status:/^(open|draft)$/", "position": 0, "fields": ["status"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "choice: comparison on labels",
+      "text": "status:<d",
+      "locale": "en",
+      "zone": "UTC",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "status", "kind": "choice", "op": "in", "value": ["closed"]}],
+              "term": {"text": "status:<d", "position": 0, "fields": ["status"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "choice: empty",
+      "text": "status:=\"\"",
+      "locale": "en",
+      "zone": "UTC",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "status", "kind": "choice", "op": "empty"}],
+              "term": {"text": "status:=\"\"", "position": 0, "fields": ["status"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "choice: free text includes the codes of matching labels",
+      "text": "o",
+      "locale": "en",
+      "zone": "UTC",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "subject", "kind": "text", "op": "contains", "value": "o"},
+                {"field": "status", "kind": "choice", "op": "in", "value": ["open", "closed"]}
+              ],
+              "term": {"text": "o", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "free text skips fields with search false",
+      "text": "secret",
+      "locale": "en",
+      "zone": "UTC",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "subject", "kind": "text", "op": "contains", "value": "secret"}],
+              "term": {"text": "secret", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "free text without a zone needs none when no condition needs one",
+      "text": "novak",
+      "locale": "en",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "subject", "kind": "text", "op": "contains", "value": "novak"}],
+              "term": {"text": "novak", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "choice: labels ignore diacritics",
+      "text": "plačilo:plac",
+      "locale": "sl",
+      "fields": "payment",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "payment", "kind": "choice", "op": "in", "value": ["paid", "unpaid"]}],
+              "term": {"text": "plačilo:plac", "position": 0, "fields": ["payment"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "choice: numeric codes",
+      "text": "level:two",
+      "locale": "en",
+      "fields": "levels",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "level", "kind": "choice", "op": "in", "value": ["2"]}],
+              "term": {"text": "level:two", "position": 0, "fields": ["level"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "duration: a negative delay",
+      "text": "delay:<-2min",
+      "locale": "en",
+      "fields": "delay",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "delay", "kind": "duration", "op": "lt", "value": -120}],
+              "term": {"text": "delay:<-2min", "position": 0, "fields": ["delay"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "duration: a range from early to late",
+      "text": "delay:-5min..5min",
+      "locale": "en",
+      "fields": "delay",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"all": [{"field": "delay", "kind": "duration", "op": "gte", "value": -300}, {"field": "delay", "kind": "duration", "op": "lte", "value": 300}]}],
+              "term": {"text": "delay:-5min..5min", "position": 0, "fields": ["delay"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "duration: a negative unit sequence",
+      "text": "delay:-1h30min",
+      "locale": "en",
+      "fields": "delay",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "delay", "kind": "duration", "op": "eq", "value": -5400}],
+              "term": {"text": "delay:-1h30min", "position": 0, "fields": ["delay"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "duration: a negative bare number in the field unit",
+      "text": "delay:>=-5",
+      "locale": "sl",
+      "fields": "delay",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "delay", "kind": "duration", "op": "gte", "value": -300}],
+              "term": {"text": "delay:>=-5", "position": 0, "fields": ["delay"]}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

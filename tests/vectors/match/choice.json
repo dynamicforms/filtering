@@ -1,0 +1,94 @@
+{
+  "cases": [
+    {
+      "name": "plain matches codes of labels that contain the operand",
+      "fields": "status",
+      "text": "status:o",
+      "locale": "en",
+      "rows": [{"status": "open"}, {"status": "closed"}, {"status": "draft"}, {"status": null}, {}],
+      "expect": [0, 1]
+    },
+    {
+      "name": "equality on the label",
+      "fields": "status",
+      "text": "status:=open",
+      "locale": "en",
+      "rows": [{"status": "open"}, {"status": "closed"}, {"status": "draft"}, {"status": null}, {}],
+      "expect": [0]
+    },
+    {
+      "name": "alternatives",
+      "fields": "status",
+      "text": "status:open;draft",
+      "locale": "en",
+      "rows": [{"status": "open"}, {"status": "closed"}, {"status": "draft"}, {"status": null}, {}],
+      "expect": [0, 2]
+    },
+    {
+      "name": "regex on labels",
+      "fields": "status",
+      "text": "status:/^(open|draft)$/",
+      "locale": "en",
+      "rows": [{"status": "open"}, {"status": "closed"}, {"status": "draft"}, {"status": null}, {}],
+      "expect": [0, 2]
+    },
+    {
+      "name": "empty",
+      "fields": "status",
+      "text": "status:=\"\"",
+      "locale": "en",
+      "rows": [{"status": "open"}, {"status": "closed"}, {"status": "draft"}, {"status": null}, {}, {"status": ""}],
+      "expect": [3, 4, 5]
+    },
+    {
+      "name": "negation holds for null and missing",
+      "fields": "status",
+      "text": "!status:open",
+      "locale": "en",
+      "rows": [{"status": "open"}, {"status": "closed"}, {"status": "draft"}, {"status": null}, {}],
+      "expect": [1, 2, 3, 4]
+    },
+    {
+      "name": "a list of codes",
+      "fields": "status",
+      "text": "status:draft",
+      "locale": "en",
+      "rows": [{"status": ["open", "draft"]}, {"status": ["closed"]}, {"status": []}],
+      "expect": [0]
+    },
+    {
+      "name": "integer row values are read as their decimal string",
+      "fields": "levels",
+      "text": "level:two",
+      "locale": "en",
+      "rows": [{"level": 1}, {"level": "2"}, {"level": 2}, {"level": 2.5}, {"level": true}],
+      "expect": [1, 2],
+      "memoryOnly": true
+    },
+    {
+      "name": "codes not in choices never match",
+      "fields": "status",
+      "text": "status:open",
+      "locale": "en",
+      "rows": [{"status": "Open"}, {"status": "gone"}, {"status": "open"}],
+      "expect": [2],
+      "memoryOnly": true
+    },
+    {
+      "name": "labels ignore diacritics",
+      "fields": "payment",
+      "text": "plačilo:plac",
+      "locale": "sl",
+      "rows": [{"payment": "paid"}, {"payment": "unpaid"}],
+      "expect": [0, 1]
+    },
+    {
+      "name": "Slovenian labels",
+      "fields": "status-sl",
+      "text": "stanje:odp",
+      "locale": "sl",
+      "rows": [{"status": "open"}, {"status": "closed"}, {"status": "draft"}, {"status": null}, {}],
+      "expect": [0]
+    }
+  ]
+}

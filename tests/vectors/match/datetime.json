@@ -1,0 +1,277 @@
+{
+  "cases": [
+    {
+      "name": "a day in the record zone",
+      "fields": "at",
+      "text": "at:21.10.2026",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"at": "2026-10-20T21:59:59Z"},
+        {"at": "2026-10-20T22:00:00Z"},
+        {"at": "2026-10-21T21:59:59.999Z"},
+        {"at": "2026-10-21T22:00:00Z"},
+        {"at": "2026-10-21T10:15"},
+        {"at": "2026-10-21"},
+        {"at": "2026-10-21T23:30:00+02:00"},
+        {"at": "2026-10-22T00:30:00+0200"},
+        {"at": "2026-10-21T08:15:30.123456Z"},
+        {"at": "2026-10-21T10:15:30"}
+      ],
+      "expect": [1, 2, 4, 5, 6, 8, 9]
+    },
+    {
+      "name": "greater than a day is from the next midnight in the zone",
+      "fields": "at",
+      "text": "at:>21.10.2026",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"at": "2026-10-20T21:59:59Z"},
+        {"at": "2026-10-20T22:00:00Z"},
+        {"at": "2026-10-21T21:59:59.999Z"},
+        {"at": "2026-10-21T22:00:00Z"},
+        {"at": "2026-10-21T10:15"},
+        {"at": "2026-10-21"},
+        {"at": "2026-10-21T23:30:00+02:00"},
+        {"at": "2026-10-22T00:30:00+0200"},
+        {"at": "2026-10-21T08:15:30.123456Z"},
+        {"at": "2026-10-21T10:15:30"}
+      ],
+      "expect": [3, 7]
+    },
+    {
+      "name": "less than a day is before its midnight in the zone",
+      "fields": "at",
+      "text": "at:<21.10.2026",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"at": "2026-10-20T21:59:59Z"},
+        {"at": "2026-10-20T22:00:00Z"},
+        {"at": "2026-10-21T21:59:59.999Z"},
+        {"at": "2026-10-21T22:00:00Z"},
+        {"at": "2026-10-21T10:15"},
+        {"at": "2026-10-21"},
+        {"at": "2026-10-21T23:30:00+02:00"},
+        {"at": "2026-10-22T00:30:00+0200"},
+        {"at": "2026-10-21T08:15:30.123456Z"},
+        {"at": "2026-10-21T10:15:30"}
+      ],
+      "expect": [0]
+    },
+    {
+      "name": "the same instants in UTC",
+      "fields": "at",
+      "text": "at:21.10.2026",
+      "locale": "sl",
+      "zone": "UTC",
+      "rows": [
+        {"at": "2026-10-20T21:59:59Z"},
+        {"at": "2026-10-20T22:00:00Z"},
+        {"at": "2026-10-21T21:59:59.999Z"},
+        {"at": "2026-10-21T22:00:00Z"},
+        {"at": "2026-10-21T10:15"},
+        {"at": "2026-10-21"},
+        {"at": "2026-10-21T23:30:00+02:00"},
+        {"at": "2026-10-22T00:30:00+0200"},
+        {"at": "2026-10-21T08:15:30.123456Z"},
+        {"at": "2026-10-21T10:15:30"}
+      ],
+      "expect": [2, 3, 4, 5, 6, 7, 8, 9]
+    },
+    {
+      "name": "the same day in Pacific/Auckland",
+      "fields": "at",
+      "text": "at:21.10.2026",
+      "locale": "sl",
+      "zone": "Pacific/Auckland",
+      "rows": [
+        {"at": "2026-10-20T10:59:59Z"},
+        {"at": "2026-10-20T11:00:00Z"},
+        {"at": "2026-10-21T10:59:59Z"},
+        {"at": "2026-10-21T11:00:00Z"}
+      ],
+      "expect": [1, 2]
+    },
+    {
+      "name": "fractional seconds are truncated, not rounded, below the end",
+      "fields": "at",
+      "text": "at:21.10.2026",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [{"at": "2026-10-21T21:59:59.9999Z"}, {"at": "2026-10-21T21:59:59.9995Z"}],
+      "expect": [0, 1],
+      "memoryOnly": true
+    },
+    {
+      "name": "fractional seconds are truncated, not rounded, below the start",
+      "fields": "at",
+      "text": "at:21.10.2026",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [{"at": "2026-10-20T21:59:59.9999Z"}, {"at": "2026-10-20T21:59:59.9995Z"}],
+      "expect": [],
+      "memoryOnly": true
+    },
+    {
+      "name": "a day of 25 hours when summer time ends",
+      "fields": "at",
+      "text": "at:25.10.2026",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"at": "2026-10-24T21:59:59Z"},
+        {"at": "2026-10-24T22:00:00Z"},
+        {"at": "2026-10-25T22:30:00Z"},
+        {"at": "2026-10-25T23:00:00Z"}
+      ],
+      "expect": [1, 2]
+    },
+    {
+      "name": "a day of 23 hours when summer time starts",
+      "fields": "at",
+      "text": "at:29.3.2026",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"at": "2026-03-28T22:59:59Z"},
+        {"at": "2026-03-28T23:00:00Z"},
+        {"at": "2026-03-29T21:59:59Z"},
+        {"at": "2026-03-29T22:00:00Z"}
+      ],
+      "expect": [1, 2]
+    },
+    {
+      "name": "a month across the end of summer time",
+      "fields": "at",
+      "text": "at:10.2026",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"at": "2026-09-30T21:59:59Z"},
+        {"at": "2026-09-30T22:00:00Z"},
+        {"at": "2026-10-31T22:30:00Z"},
+        {"at": "2026-10-31T23:00:00Z"}
+      ],
+      "expect": [1, 2]
+    },
+    {
+      "name": "a day that starts after a gap at midnight",
+      "fields": "at",
+      "text": "at:6.9.2026",
+      "locale": "sl",
+      "zone": "America/Santiago",
+      "rows": [
+        {"at": "2026-09-06T02:59:59Z"},
+        {"at": "2026-09-06T03:30:00Z"},
+        {"at": "2026-09-06T04:00:00Z"},
+        {"at": "2026-09-07T02:59:59Z"}
+      ],
+      "expect": [2, 3]
+    },
+    {
+      "name": "the day before a gap at midnight ends where the gap ends",
+      "fields": "at",
+      "text": "at:5.9.2026",
+      "locale": "sl",
+      "zone": "America/Santiago",
+      "rows": [
+        {"at": "2026-09-05T03:59:59Z"},
+        {"at": "2026-09-05T04:00:00Z"},
+        {"at": "2026-09-06T03:30:00Z"},
+        {"at": "2026-09-06T04:00:00Z"}
+      ],
+      "expect": [1, 2]
+    },
+    {
+      "name": "a day of 25 hours in America/Santiago",
+      "fields": "at",
+      "text": "at:4.4.2026",
+      "locale": "sl",
+      "zone": "America/Santiago",
+      "rows": [
+        {"at": "2026-04-04T02:59:59Z"},
+        {"at": "2026-04-04T03:00:00Z"},
+        {"at": "2026-04-05T03:30:00Z"},
+        {"at": "2026-04-05T04:00:00Z"}
+      ],
+      "expect": [1, 2]
+    },
+    {
+      "name": "a year in the record zone",
+      "fields": "at",
+      "text": "at:2026",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"at": "2025-12-31T22:59:59Z"},
+        {"at": "2025-12-31T23:00:00Z"},
+        {"at": "2026-12-31T22:59:59Z"},
+        {"at": "2026-12-31T23:00:00Z"}
+      ],
+      "expect": [1, 2]
+    },
+    {
+      "name": "a week in the record zone",
+      "fields": "at",
+      "text": "at:W43.2026",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"at": "2026-10-18T21:59:59Z"},
+        {"at": "2026-10-18T22:00:00Z"},
+        {"at": "2026-10-25T22:59:59Z"},
+        {"at": "2026-10-25T23:00:00Z"}
+      ],
+      "expect": [1, 2]
+    },
+    {
+      "name": "a range of days",
+      "fields": "at",
+      "text": "at:20.10.2026..21.10.2026",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"at": "2026-10-19T21:59:59Z"},
+        {"at": "2026-10-19T22:00:00Z"},
+        {"at": "2026-10-21T21:59:59Z"},
+        {"at": "2026-10-21T22:00:00Z"}
+      ],
+      "expect": [1, 2]
+    },
+    {
+      "name": "row values that are not date-times never match",
+      "fields": "at",
+      "text": "at:2026",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"at": "2026-02-30T10:00"},
+        {"at": "2026-10-21T24:00"},
+        {"at": "2026-10-21T10:60"},
+        {"at": "2026-10-21 10:15"},
+        {"at": "21.10.2026"},
+        {"at": "2026-10"},
+        {"at": ""},
+        {"at": "yesterday"},
+        {"at": 20261021},
+        {"at": true},
+        {"at": "2026-13-01T00:00:00Z"},
+        {"at": "2026-04-31T00:00:00+02:00"},
+        {"at": "2026-06-15T10:00:00Z"}
+      ],
+      "expect": [12],
+      "memoryOnly": true
+    },
+    {
+      "name": "empty",
+      "fields": "at",
+      "text": "at:=\"\"",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [{"at": null}, {}, {"at": "2026-01-01T00:00:00Z"}],
+      "expect": [0, 1]
+    }
+  ]
+}

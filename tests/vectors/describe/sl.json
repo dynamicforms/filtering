@@ -1,0 +1,158 @@
+{
+  "cases": [
+    {
+      "name": "a free-text word",
+      "fields": "people-sl",
+      "locale": "sl",
+      "text": "novak",
+      "expect": "Katero koli polje vsebuje »novak«"
+    },
+    {
+      "name": "a free-text number",
+      "fields": "people-sl",
+      "locale": "sl",
+      "text": "12",
+      "expect": "Katero koli polje vsebuje »12« ali je 12"
+    },
+    {
+      "name": "prefixed terms joined with in",
+      "fields": "people-sl",
+      "locale": "sl",
+      "text": "naslov:cesta stevilka:>12",
+      "expect": "Naslov vsebuje »cesta« in Številka > 12"
+    },
+    {
+      "name": "a free-text and a prefixed term",
+      "fields": "people-sl",
+      "locale": "sl",
+      "text": "novak naslov:x",
+      "expect": "Katero koli polje vsebuje »novak« in Naslov vsebuje »x«"
+    },
+    {
+      "name": "a negated term",
+      "fields": "people-sl",
+      "locale": "sl",
+      "text": "!naslov:cesta",
+      "expect": "Ne (Naslov vsebuje »cesta«)"
+    },
+    {
+      "name": "a range of months",
+      "fields": "people-sl",
+      "locale": "sl",
+      "text": "clan:1.2026..3.2026",
+      "expect": "Član od je med 1.2026 in 3.2026"
+    },
+    {
+      "name": "a day in canonical form",
+      "fields": "people-sl",
+      "locale": "sl",
+      "text": "clan:01.08.2026",
+      "expect": "Član od je 1.8.2026"
+    },
+    {
+      "name": "empty",
+      "fields": "people-sl",
+      "locale": "sl",
+      "text": "stevilka:=\"\"",
+      "expect": "Številka nima vrednosti"
+    },
+    {
+      "name": "a number with the decimal comma",
+      "fields": "people-sl",
+      "locale": "sl",
+      "text": "stevilka:12,50",
+      "expect": "Številka je 12,5"
+    },
+    {"name": "a regex", "fields": "people-sl", "locale": "sl", "text": "naslov:/^c/", "expect": "Naslov ustreza /^c/"},
+    {"name": "a range from", "fields": "people-sl", "locale": "sl", "text": "stevilka:1..", "expect": "Številka ≥ 1"},
+    {
+      "name": "every comparison",
+      "fields": "people-sl",
+      "locale": "sl",
+      "text": "stevilka:>1;<2;>=3;<=4",
+      "expect": "Številka > 1 ali < 2 ali ≥ 3 ali ≤ 4"
+    },
+    {
+      "name": "the journey example",
+      "fields": "journeys-sl",
+      "locale": "sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "walk", "kind": "duration", "op": "lt", "value": 1800}],
+              "term": {"text": "walk:<30min", "position": 0, "fields": ["walk"]}
+            },
+            {
+              "any": [{"field": "transfers", "kind": "number", "op": "lte", "value": "1"}],
+              "term": {"text": "transfers:<=1", "position": 12, "fields": ["transfers"]}
+            },
+            {
+              "any": [{"field": "arrival", "kind": "time", "op": "lt", "value": "09:00"}],
+              "term": {"text": "arrival:<9:00", "position": 26, "fields": ["arrival"]}
+            }
+          ]
+        }
+      },
+      "expect": "Hoja < 30min in Prestopi ≤ 1 in Prihod < 9:00"
+    },
+    {
+      "name": "choice labels",
+      "fields": "status-sl",
+      "locale": "sl",
+      "text": "stanje:o",
+      "expect": "Stanje je Odprto ali Zaprto ali Osnutek"
+    },
+    {
+      "name": "one choice label",
+      "fields": "status-sl",
+      "locale": "sl",
+      "text": "stanje:odp",
+      "expect": "Stanje je Odprto"
+    },
+    {
+      "name": "a label starting with a lower-case letter with a caron",
+      "fields": "first-letters",
+      "locale": "sl",
+      "text": "čas:x",
+      "expect": "Čas vsebuje »x«"
+    },
+    {
+      "name": "a nested group",
+      "fields": "people-sl",
+      "locale": "sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "naslov", "kind": "text", "op": "contains", "value": "a"},
+                {"field": "naslov", "kind": "text", "op": "contains", "value": "b"}
+              ]
+            },
+            {"field": "stevilka", "kind": "number", "op": "eq", "value": "3"}
+          ]
+        }
+      },
+      "expect": "(Naslov vsebuje »a« ali Naslov vsebuje »b«) in Številka je 3"
+    },
+    {
+      "name": "not without a term",
+      "fields": "people-sl",
+      "locale": "sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {"all": [{"not": {"field": "naslov", "kind": "text", "op": "contains", "value": "a"}}]}
+      },
+      "expect": "Ne Naslov vsebuje »a«"
+    },
+    {"name": "a duration", "fields": "length", "locale": "sl", "text": "length:1,5h", "expect": "Length je 1h30min"},
+    {"name": "a negative duration", "fields": "length", "locale": "sl", "text": "length:-1,5h", "expect": "Length je -1h30min"}
+  ]
+}

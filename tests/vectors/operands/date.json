@@ -1,0 +1,439 @@
+{
+  "cases": [
+    {"name": "sl '2026' (year)", "kind": "date", "locale": "sl", "text": "2026", "value": "2026"},
+    {"name": "sl '0099' (year below 100)", "kind": "date", "locale": "sl", "text": "0099", "value": "0099"},
+    {"name": "sl '0001' (first year)", "kind": "date", "locale": "sl", "text": "0001", "value": "0001"},
+    {"name": "sl '9999' (last year)", "kind": "date", "locale": "sl", "text": "9999", "value": "9999"},
+    {"name": "sl '0000' (year 0)", "kind": "date", "locale": "sl", "text": "0000", "value": null},
+    {"name": "sl '10000' (five digits)", "kind": "date", "locale": "sl", "text": "10000", "value": null},
+    {"name": "sl '202' (three digits)", "kind": "date", "locale": "sl", "text": "202", "value": null},
+    {"name": "sl '26' (two digits)", "kind": "date", "locale": "sl", "text": "26", "value": null},
+    {"name": "sl 'Q1.2026' (quarter)", "kind": "date", "locale": "sl", "text": "Q1.2026", "value": "2026-Q1"},
+    {
+      "name": "sl 'q2.2026' (lower-case quarter)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "q2.2026",
+      "value": "2026-Q2"
+    },
+    {"name": "sl 'Q4.2026' (last quarter)", "kind": "date", "locale": "sl", "text": "Q4.2026", "value": "2026-Q4"},
+    {"name": "sl 'Q0.2026' (quarter 0)", "kind": "date", "locale": "sl", "text": "Q0.2026", "value": null},
+    {"name": "sl 'Q5.2026' (quarter 5)", "kind": "date", "locale": "sl", "text": "Q5.2026", "value": null},
+    {"name": "sl 'Q1/2026' (quarter with a slash)", "kind": "date", "locale": "sl", "text": "Q1/2026", "value": null},
+    {
+      "name": "sl 'Q1.26' (quarter with a two-digit year)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "Q1.26",
+      "value": null
+    },
+    {
+      "name": "sl '2026-Q1' (canonical quarter is not a text form)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "2026-Q1",
+      "value": null
+    },
+    {"name": "sl 'W32.2026' (week)", "kind": "date", "locale": "sl", "text": "W32.2026", "value": "2026-W32"},
+    {
+      "name": "sl 'w1.2026' (lower-case week 1)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "w1.2026",
+      "value": "2026-W01"
+    },
+    {
+      "name": "sl 'W01.2021' (week 1 with a leading zero)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "W01.2021",
+      "value": "2021-W01"
+    },
+    {
+      "name": "sl 'W53.2026' (week 53 of a 53-week year)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "W53.2026",
+      "value": "2026-W53"
+    },
+    {
+      "name": "sl 'W53.2020' (week 53 of 2020)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "W53.2020",
+      "value": "2020-W53"
+    },
+    {
+      "name": "sl 'W53.2027' (week 53 of a 52-week year)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "W53.2027",
+      "value": null
+    },
+    {"name": "sl 'W0.2026' (week 0)", "kind": "date", "locale": "sl", "text": "W0.2026", "value": null},
+    {"name": "sl 'W54.2026' (week 54)", "kind": "date", "locale": "sl", "text": "W54.2026", "value": null},
+    {"name": "sl 'W1-2026' (week with a hyphen)", "kind": "date", "locale": "sl", "text": "W1-2026", "value": null},
+    {"name": "sl 'W123.2026' (three-digit week)", "kind": "date", "locale": "sl", "text": "W123.2026", "value": null},
+    {
+      "name": "sl 'W001.2026' (week with two leading zeros)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "W001.2026",
+      "value": null
+    },
+    {
+      "name": "sl '2026-W32' (canonical week is not a text form)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "2026-W32",
+      "value": null
+    },
+    {"name": "sl '2026-08' (ISO month)", "kind": "date", "locale": "sl", "text": "2026-08", "value": "2026-08"},
+    {
+      "name": "sl '2026-8' (ISO month with one digit)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "2026-8",
+      "value": "2026-08"
+    },
+    {"name": "sl '2026-13' (ISO month 13)", "kind": "date", "locale": "sl", "text": "2026-13", "value": null},
+    {"name": "sl '2026-00' (ISO month 0)", "kind": "date", "locale": "sl", "text": "2026-00", "value": null},
+    {"name": "sl '2026-10-21' (ISO day)", "kind": "date", "locale": "sl", "text": "2026-10-21", "value": "2026-10-21"},
+    {
+      "name": "sl '2026-2-3' (ISO day with one-digit month and day)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "2026-2-3",
+      "value": "2026-02-03"
+    },
+    {
+      "name": "sl '2026-02-30' (ISO day that does not exist)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "2026-02-30",
+      "value": null
+    },
+    {
+      "name": "sl '2026-02-29' (29 February of a common year)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "2026-02-29",
+      "value": null
+    },
+    {
+      "name": "sl '2028-02-29' (29 February of a leap year)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "2028-02-29",
+      "value": "2028-02-29"
+    },
+    {
+      "name": "sl '2000-02-29' (29 February of a year divisible by 400)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "2000-02-29",
+      "value": "2000-02-29"
+    },
+    {
+      "name": "sl '1900-02-29' (29 February of a century year)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "1900-02-29",
+      "value": null
+    },
+    {
+      "name": "sl '21.10.2026' (full date with dots)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "21.10.2026",
+      "value": "2026-10-21"
+    },
+    {
+      "name": "sl '21/10/2026' (full date with slashes)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "21/10/2026",
+      "value": "2026-10-21"
+    },
+    {
+      "name": "sl '21-10-2026' (full date with hyphens)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "21-10-2026",
+      "value": "2026-10-21"
+    },
+    {
+      "name": "sl '1.2.2026' (one-digit day and month)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "1.2.2026",
+      "value": "2026-02-01"
+    },
+    {
+      "name": "sl '01.02.2026' (zero-padded day and month)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "01.02.2026",
+      "value": "2026-02-01"
+    },
+    {
+      "name": "sl '31.12.2026' (last day of the year)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "31.12.2026",
+      "value": "2026-12-31"
+    },
+    {
+      "name": "sl '21.10/2026' (mixed separators)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "21.10/2026",
+      "value": null
+    },
+    {"name": "sl '31.02.2026' (31 February)", "kind": "date", "locale": "sl", "text": "31.02.2026", "value": null},
+    {
+      "name": "sl '29.2.2026' (29 February of a common year)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "29.2.2026",
+      "value": null
+    },
+    {
+      "name": "sl '29.2.2028' (29 February of a leap year)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "29.2.2028",
+      "value": "2028-02-29"
+    },
+    {"name": "sl '31.4.2026' (31 April)", "kind": "date", "locale": "sl", "text": "31.4.2026", "value": null},
+    {"name": "sl '0.1.2026' (day 0)", "kind": "date", "locale": "sl", "text": "0.1.2026", "value": null},
+    {"name": "sl '1.0.2026' (month 0)", "kind": "date", "locale": "sl", "text": "1.0.2026", "value": null},
+    {"name": "sl '21.10.26' (two-digit year)", "kind": "date", "locale": "sl", "text": "21.10.26", "value": null},
+    {
+      "name": "sl '021.10.2026' (three-digit day)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "021.10.2026",
+      "value": null
+    },
+    {
+      "name": "sl '21.10.20266' (five-digit year)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "21.10.20266",
+      "value": null
+    },
+    {"name": "sl '21.10.' (no year)", "kind": "date", "locale": "sl", "text": "21.10.", "value": null},
+    {"name": "sl '21.10' (day and month only)", "kind": "date", "locale": "sl", "text": "21.10", "value": null},
+    {"name": "sl '8.2026' (month and year)", "kind": "date", "locale": "sl", "text": "8.2026", "value": "2026-08"},
+    {
+      "name": "sl '08.2026' (zero-padded month and year)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "08.2026",
+      "value": "2026-08"
+    },
+    {
+      "name": "sl '8/2026' (month and year with a slash)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "8/2026",
+      "value": "2026-08"
+    },
+    {
+      "name": "sl '8-2026' (month and year with a hyphen)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "8-2026",
+      "value": "2026-08"
+    },
+    {"name": "sl '12.2026' (December)", "kind": "date", "locale": "sl", "text": "12.2026", "value": "2026-12"},
+    {"name": "sl '0.2026' (month 0)", "kind": "date", "locale": "sl", "text": "0.2026", "value": null},
+    {"name": "sl '13.2026' (month 13)", "kind": "date", "locale": "sl", "text": "13.2026", "value": null},
+    {
+      "name": "sl '2026.8' (year before month in a day-first locale)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "2026.8",
+      "value": null
+    },
+    {
+      "name": "sl '2026/10/21' (year-first full date in a day-first locale)",
+      "kind": "date",
+      "locale": "sl",
+      "text": "2026/10/21",
+      "value": null
+    },
+    {"name": "sl 'novak' (a word)", "kind": "date", "locale": "sl", "text": "novak", "value": null},
+    {"name": "sl '２０２６' (full-width digits)", "kind": "date", "locale": "sl", "text": "２０２６", "value": null},
+    {
+      "name": "en '10/21/2026' (month first)",
+      "kind": "date",
+      "locale": "en",
+      "text": "10/21/2026",
+      "value": "2026-10-21"
+    },
+    {
+      "name": "en '21/10/2026' (day first in a month-first locale)",
+      "kind": "date",
+      "locale": "en",
+      "text": "21/10/2026",
+      "value": null
+    },
+    {
+      "name": "en '2/1/2026' (2 January is February 1 in en)",
+      "kind": "date",
+      "locale": "en",
+      "text": "2/1/2026",
+      "value": "2026-02-01"
+    },
+    {
+      "name": "en '10.21.2026' (month first with dots)",
+      "kind": "date",
+      "locale": "en",
+      "text": "10.21.2026",
+      "value": "2026-10-21"
+    },
+    {
+      "name": "en '10-21-2026' (month first with hyphens)",
+      "kind": "date",
+      "locale": "en",
+      "text": "10-21-2026",
+      "value": "2026-10-21"
+    },
+    {"name": "en '8/2026' (month and year)", "kind": "date", "locale": "en", "text": "8/2026", "value": "2026-08"},
+    {"name": "en '2026/8' (year before month)", "kind": "date", "locale": "en", "text": "2026/8", "value": null},
+    {"name": "en '2026-08' (ISO month)", "kind": "date", "locale": "en", "text": "2026-08", "value": "2026-08"},
+    {"name": "en 'Q3.2026' (quarter)", "kind": "date", "locale": "en", "text": "Q3.2026", "value": "2026-Q3"},
+    {
+      "name": "en-GB '21/10/2026' (day first)",
+      "kind": "date",
+      "locale": "en-GB",
+      "text": "21/10/2026",
+      "value": "2026-10-21"
+    },
+    {
+      "name": "en-GB '10/21/2026' (month first in a day-first locale)",
+      "kind": "date",
+      "locale": "en-GB",
+      "text": "10/21/2026",
+      "value": null
+    },
+    {
+      "name": "en-GB '2/1/2026' (2 January)",
+      "kind": "date",
+      "locale": "en-GB",
+      "text": "2/1/2026",
+      "value": "2026-01-02"
+    },
+    {
+      "name": "en-GB '8/2026' (month and year)",
+      "kind": "date",
+      "locale": "en-GB",
+      "text": "8/2026",
+      "value": "2026-08"
+    },
+    {
+      "name": "ja '2026/10/21' (year first)",
+      "kind": "date",
+      "locale": "ja",
+      "text": "2026/10/21",
+      "value": "2026-10-21"
+    },
+    {
+      "name": "ja '2026.10.21' (year first with dots)",
+      "kind": "date",
+      "locale": "ja",
+      "text": "2026.10.21",
+      "value": "2026-10-21"
+    },
+    {"name": "ja '2026/8' (year and month)", "kind": "date", "locale": "ja", "text": "2026/8", "value": "2026-08"},
+    {
+      "name": "ja '2026.8' (year and month with a dot)",
+      "kind": "date",
+      "locale": "ja",
+      "text": "2026.8",
+      "value": "2026-08"
+    },
+    {
+      "name": "ja '8/2026' (month before year in a year-first locale)",
+      "kind": "date",
+      "locale": "ja",
+      "text": "8/2026",
+      "value": null
+    },
+    {
+      "name": "ja '21/10/2026' (day first in a year-first locale)",
+      "kind": "date",
+      "locale": "ja",
+      "text": "21/10/2026",
+      "value": null
+    },
+    {"name": "ja '2026-10-21' (ISO day)", "kind": "date", "locale": "ja", "text": "2026-10-21", "value": "2026-10-21"},
+    {
+      "name": "ja '2026/10/21/' (trailing separator)",
+      "kind": "date",
+      "locale": "ja",
+      "text": "2026/10/21/",
+      "value": null
+    },
+    {
+      "name": "de '21.10.2026' (day first)",
+      "kind": "date",
+      "locale": "de",
+      "text": "21.10.2026",
+      "value": "2026-10-21"
+    },
+    {
+      "name": "hu '2026.10.21' (year first with dots)",
+      "kind": "date",
+      "locale": "hu",
+      "text": "2026.10.21",
+      "value": "2026-10-21"
+    },
+    {"name": "hu '2026.8' (year and month)", "kind": "date", "locale": "hu", "text": "2026.8", "value": "2026-08"},
+    {
+      "name": "xx '2026-10-21' (root locale)",
+      "kind": "date",
+      "locale": "xx",
+      "text": "2026-10-21",
+      "value": "2026-10-21"
+    },
+    {
+      "name": "xx '2026/10/21' (root locale, year first)",
+      "kind": "date",
+      "locale": "xx",
+      "text": "2026/10/21",
+      "value": "2026-10-21"
+    },
+    {
+      "name": "xx '21.10.2026' (root locale, day first)",
+      "kind": "date",
+      "locale": "xx",
+      "text": "21.10.2026",
+      "value": null
+    },
+    {"name": "sl '+30min' (relative, minutes ahead)", "kind": "date", "locale": "sl", "text": "+30min", "value": {"relative": 1800}},
+    {"name": "sl '-7d' (relative, days back)", "kind": "date", "locale": "sl", "text": "-7d", "value": {"relative": -604800}},
+    {"name": "sl '-1h30min' (relative, a unit sequence)", "kind": "date", "locale": "sl", "text": "-1h30min", "value": {"relative": -5400}},
+    {"name": "sl '+1h30' (relative, hours and minutes)", "kind": "date", "locale": "sl", "text": "+1h30", "value": {"relative": 5400}},
+    {"name": "sl '+1,5h' (relative, a decimal comma)", "kind": "date", "locale": "sl", "text": "+1,5h", "value": {"relative": 5400}},
+    {"name": "en '+1.5h' (relative, a decimal point)", "kind": "date", "locale": "en", "text": "+1.5h", "value": {"relative": 5400}},
+    {"name": "en '+1,5h' (relative, a decimal comma in en)", "kind": "date", "locale": "en", "text": "+1,5h", "value": null},
+    {"name": "sl '-0:45' (relative, a clock)", "kind": "date", "locale": "sl", "text": "-0:45", "value": {"relative": -2700}},
+    {"name": "sl '+30MIN' (relative, unit in upper case)", "kind": "date", "locale": "sl", "text": "+30MIN", "value": {"relative": 1800}},
+    {"name": "sl '+0s' (relative, zero ahead)", "kind": "date", "locale": "sl", "text": "+0s", "value": {"relative": 0}},
+    {"name": "sl '-0min' (relative, zero back)", "kind": "date", "locale": "sl", "text": "-0min", "value": {"relative": 0}},
+    {"name": "sl '+9007199254740991s' (relative, the largest offset)", "kind": "date", "locale": "sl", "text": "+9007199254740991s", "value": {"relative": 9007199254740991}},
+    {"name": "sl '-9007199254740991s' (relative, the largest offset back)", "kind": "date", "locale": "sl", "text": "-9007199254740991s", "value": {"relative": -9007199254740991}},
+    {"name": "sl '+9007199254740992s' (relative, an offset past 2^53 - 1)", "kind": "date", "locale": "sl", "text": "+9007199254740992s", "value": null},
+    {"name": "sl '+30' (relative, a bare number)", "kind": "date", "locale": "sl", "text": "+30", "value": null},
+    {"name": "sl '+' (relative, a sign alone)", "kind": "date", "locale": "sl", "text": "+", "value": null},
+    {"name": "sl '-' (relative, a minus alone)", "kind": "date", "locale": "sl", "text": "-", "value": null},
+    {"name": "sl '+-5min' (relative, two signs)", "kind": "date", "locale": "sl", "text": "+-5min", "value": null},
+    {"name": "sl '++5min' (relative, two plus signs)", "kind": "date", "locale": "sl", "text": "++5min", "value": null},
+    {"name": "sl '+1d24h' (relative, hours past their carry)", "kind": "date", "locale": "sl", "text": "+1d24h", "value": null},
+    {"name": "sl '30min' (relative, a duration without a sign)", "kind": "date", "locale": "sl", "text": "30min", "value": null},
+    {"name": "sl '+ 30min' (relative, a space after the sign)", "kind": "date", "locale": "sl", "text": "+ 30min", "value": null}
+  ]
+}

@@ -1,0 +1,580 @@
+{
+  "cases": [
+    {
+      "name": "an unknown field",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "nope", "kind": "text", "op": "contains", "value": "a"}]}
+      },
+      "error": {"code": "filtering.unknown_field", "path": "/where/all/0/field", "params": {"field": "nope"}}
+    },
+    {
+      "name": "the first error in document order",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {"field": "nope", "kind": "text", "op": "contains", "value": "a"},
+            {"field": "name", "kind": "text", "op": "in", "value": ["a"]}
+          ]
+        }
+      },
+      "error": {"code": "filtering.unknown_field", "path": "/where/all/0/field", "params": {"field": "nope"}}
+    },
+    {
+      "name": "a kind the field does not have",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "age", "kind": "text", "op": "contains", "value": "a"}]}
+      },
+      "error": {"code": "filtering.unsupported_kind", "path": "/where/all/0/kind", "params": {"kind": "text", "field": "Age"}}
+    },
+    {
+      "name": "a kind that is not registered",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "age", "kind": "app.distance", "op": "eq", "value": "1"}]}
+      },
+      "error": {
+        "code": "filtering.unsupported_kind",
+        "path": "/where/all/0/kind",
+        "params": {"kind": "app.distance", "field": "Age"}
+      }
+    },
+    {
+      "name": "in on a text field",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "name", "kind": "text", "op": "in", "value": ["a"]}]}
+      },
+      "error": {
+        "code": "filtering.unsupported_operator",
+        "path": "/where/all/0/op",
+        "params": {"operator": "in", "field": "Name"}
+      }
+    },
+    {
+      "name": "contains on a number field",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "age", "kind": "number", "op": "contains", "value": "1"}]}
+      },
+      "error": {
+        "code": "filtering.unsupported_operator",
+        "path": "/where/all/0/op",
+        "params": {"operator": "contains", "field": "Age"}
+      }
+    },
+    {
+      "name": "regex on a number field",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "age", "kind": "number", "op": "regex", "value": "1"}]}
+      },
+      "error": {
+        "code": "filtering.unsupported_operator",
+        "path": "/where/all/0/op",
+        "params": {"operator": "regex", "field": "Age"}
+      }
+    },
+    {
+      "name": "contains on a choice field",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "status", "kind": "choice", "op": "contains", "value": "open"}]}
+      },
+      "error": {
+        "code": "filtering.unsupported_operator",
+        "path": "/where/all/0/op",
+        "params": {"operator": "contains", "field": "Status"}
+      }
+    },
+    {
+      "name": "eq on a choice field",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "status", "kind": "choice", "op": "eq", "value": ["open"]}]}
+      },
+      "error": {
+        "code": "filtering.unsupported_operator",
+        "path": "/where/all/0/op",
+        "params": {"operator": "eq", "field": "Status"}
+      }
+    },
+    {
+      "name": "an operator nobody registered",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "name", "kind": "text", "op": "near", "value": "a"}]}
+      },
+      "error": {
+        "code": "filtering.unsupported_operator",
+        "path": "/where/all/0/op",
+        "params": {"operator": "near", "field": "Name"}
+      }
+    },
+    {
+      "name": "a choice in its codes",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "status", "kind": "choice", "op": "in", "value": ["open", "draft"]}]}
+      },
+      "error": null
+    },
+    {
+      "name": "a canonical second of a time",
+      "fields": "clock",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {"all": [{"field": "clock", "kind": "time", "op": "eq", "value": "09:00:00"}]}
+      },
+      "error": null
+    },
+    {
+      "name": "a canonical week 53",
+      "fields": "day",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "day", "kind": "date", "op": "eq", "value": "2026-W53"}]}
+      },
+      "error": null
+    },
+    {
+      "name": "zero seconds",
+      "fields": "length",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "length", "kind": "duration", "op": "eq", "value": 0}]}
+      },
+      "error": null
+    },
+    {
+      "name": "negative seconds",
+      "fields": "length",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "length", "kind": "duration", "op": "lt", "value": -120}]}
+      },
+      "error": null
+    },
+    {
+      "name": "seconds as a number with a zero fraction",
+      "fields": "length",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "length", "kind": "duration", "op": "lt", "value": -60.0}]}
+      },
+      "error": null
+    },
+    {
+      "name": "seconds as a negative zero",
+      "fields": "length",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "length", "kind": "duration", "op": "eq", "value": -0.0}]}
+      },
+      "error": null
+    },
+    {
+      "name": "seconds with an exponent",
+      "fields": "length",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "length", "kind": "duration", "op": "eq", "value": 1.8e3}]}
+      },
+      "error": null
+    },
+    {
+      "name": "invalid value: seconds with a fraction",
+      "fields": "length",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "length", "kind": "duration", "op": "eq", "value": 1.5}]}
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "1.5", "field": "Length"}
+      }
+    },
+    {
+      "name": "invalid value: negative seconds beyond the safe integer",
+      "fields": "length",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "length", "kind": "duration", "op": "lt", "value": -9007199254740992}]}
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "-9007199254740992", "field": "Length"}
+      }
+    },
+    {
+      "name": "a valid regex",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "name", "kind": "text", "op": "regex", "value": "^nov[a-z]+\\d{2}$"}]}
+      },
+      "error": null
+    },
+    {
+      "name": "invalid value: number with a leading zero",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "age", "kind": "number", "op": "eq", "value": "007"}]}
+      },
+      "error": {"code": "filtering.invalid_value", "path": "/where/all/0/value", "params": {"value": "007", "field": "Age"}}
+    },
+    {
+      "name": "a JSON integer is a number value",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": {"all": [{"field": "age", "kind": "number", "op": "eq", "value": 7}]}},
+      "error": null
+    },
+    {
+      "name": "a JSON number with a fraction is a number value",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "age", "kind": "number", "op": "lt", "value": -12.5}]}
+      },
+      "error": null
+    },
+    {
+      "name": "invalid value: a boolean is not a number",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "age", "kind": "number", "op": "eq", "value": true}]}
+      },
+      "error": {"code": "filtering.invalid_value", "path": "/where/all/0/value", "params": {"value": "true", "field": "Age"}}
+    },
+    {
+      "name": "invalid value: number with a decimal comma",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "age", "kind": "number", "op": "eq", "value": "12,5"}]}
+      },
+      "error": {"code": "filtering.invalid_value", "path": "/where/all/0/value", "params": {"value": "12,5", "field": "Age"}}
+    },
+    {
+      "name": "invalid value: number with a trailing zero",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "age", "kind": "number", "op": "eq", "value": "12.50"}]}
+      },
+      "error": {"code": "filtering.invalid_value", "path": "/where/all/0/value", "params": {"value": "12.50", "field": "Age"}}
+    },
+    {
+      "name": "invalid value: negative zero",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "age", "kind": "number", "op": "eq", "value": "-0"}]}
+      },
+      "error": {"code": "filtering.invalid_value", "path": "/where/all/0/value", "params": {"value": "-0", "field": "Age"}}
+    },
+    {
+      "name": "invalid value: number with a plus sign",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "age", "kind": "number", "op": "eq", "value": "+5"}]}
+      },
+      "error": {"code": "filtering.invalid_value", "path": "/where/all/0/value", "params": {"value": "+5", "field": "Age"}}
+    },
+    {
+      "name": "invalid value: number with an exponent",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "age", "kind": "number", "op": "eq", "value": "1e5"}]}
+      },
+      "error": {"code": "filtering.invalid_value", "path": "/where/all/0/value", "params": {"value": "1e5", "field": "Age"}}
+    },
+    {
+      "name": "invalid value: empty number",
+      "fields": "people",
+      "record": {"version": 1, "locale": "en", "where": {"all": [{"field": "age", "kind": "number", "op": "eq", "value": ""}]}},
+      "error": {"code": "filtering.invalid_value", "path": "/where/all/0/value", "params": {"value": "", "field": "Age"}}
+    },
+    {
+      "name": "invalid value: number without an integer part",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "age", "kind": "number", "op": "eq", "value": ".5"}]}
+      },
+      "error": {"code": "filtering.invalid_value", "path": "/where/all/0/value", "params": {"value": ".5", "field": "Age"}}
+    },
+    {
+      "name": "invalid value: month without zero padding",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "created", "kind": "date", "op": "eq", "value": "2026-1"}]}
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "2026-1", "field": "Date created"}
+      }
+    },
+    {
+      "name": "invalid value: day that does not exist",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "created", "kind": "date", "op": "eq", "value": "2026-02-30"}]}
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "2026-02-30", "field": "Date created"}
+      }
+    },
+    {
+      "name": "invalid value: week 53 of a 52-week year",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "created", "kind": "date", "op": "eq", "value": "2027-W53"}]}
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "2027-W53", "field": "Date created"}
+      }
+    },
+    {
+      "name": "invalid value: week without zero padding",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "created", "kind": "date", "op": "eq", "value": "2026-W1"}]}
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "2026-W1", "field": "Date created"}
+      }
+    },
+    {
+      "name": "invalid value: quarter 5",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "created", "kind": "date", "op": "eq", "value": "2026-Q5"}]}
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "2026-Q5", "field": "Date created"}
+      }
+    },
+    {
+      "name": "invalid value: year 0",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "created", "kind": "date", "op": "eq", "value": "0000"}]}
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "0000", "field": "Date created"}
+      }
+    },
+    {
+      "name": "invalid value: text form instead of canonical",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "created", "kind": "date", "op": "eq", "value": "21.10.2026"}]}
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "21.10.2026", "field": "Date created"}
+      }
+    },
+    {
+      "name": "invalid value: time without zero padding",
+      "fields": "clock",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {"all": [{"field": "clock", "kind": "time", "op": "eq", "value": "9:00"}]}
+      },
+      "error": {"code": "filtering.invalid_value", "path": "/where/all/0/value", "params": {"value": "9:00", "field": "Clock"}}
+    },
+    {
+      "name": "invalid value: hour 24",
+      "fields": "clock",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {"all": [{"field": "clock", "kind": "time", "op": "eq", "value": "24:00"}]}
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "24:00", "field": "Clock"}
+      }
+    },
+    {
+      "name": "invalid value: fractional second",
+      "fields": "clock",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {"all": [{"field": "clock", "kind": "time", "op": "eq", "value": "09:00:00.5"}]}
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "09:00:00.5", "field": "Clock"}
+      }
+    },
+    {
+      "name": "invalid value: duration as a string",
+      "fields": "length",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "length", "kind": "duration", "op": "eq", "value": "1800"}]}
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "1800", "field": "Length"}
+      }
+    },
+    {
+      "name": "invalid value: choice that is not an array",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {"all": [{"field": "status", "kind": "choice", "op": "in", "value": "open"}]}
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "open", "field": "Status"}
+      }
+    },
+    {
+      "name": "invalid value: choice code not in choices",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {"all": [{"field": "status", "kind": "choice", "op": "in", "value": ["gone"]}]}
+      },
+      "error": {
+        "code": "filtering.invalid_value",
+        "path": "/where/all/0/value",
+        "params": {"value": "gone", "field": "Status"}
+      }
+    },
+    {
+      "name": "a regex outside the portable subset",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "name", "kind": "text", "op": "regex", "value": "(a+)+"}]}
+      },
+      "error": {"code": "filtering.invalid_regex", "path": "/where/all/0/value", "params": {}}
+    },
+    {
+      "name": "a regex with a lookahead",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "name", "kind": "text", "op": "regex", "value": "(?=a)"}]}
+      },
+      "error": {"code": "filtering.invalid_regex", "path": "/where/all/0/value", "params": {}}
+    },
+    {
+      "name": "a regex longer than the limit",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "field": "name",
+              "kind": "text",
+              "op": "regex",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ]
+        }
+      },
+      "error": {"code": "filtering.invalid_regex", "path": "/where/all/0/value", "params": {}}
+    }
+  ]
+}

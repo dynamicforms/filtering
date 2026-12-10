@@ -7,7 +7,9 @@
   "description": "Filter records: platform-agnostic format, text-to-filter parser and executors",
   "author": "Jure Erznožnik <jure.erznoznik@velis.si>",
   "files": [
-    "dist/*"
+    "dist/*",
+    "dynamicforms_filtering/data/locale-conventions.json",
+    "dynamicforms_filtering/data/locales/*.json"
   ],
   "main": "dist/index.cjs",
   "types": "./dist/index.d.ts",
@@ -21,7 +23,69 @@
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
       }
-    }
+    },
+    "./memory": {
+      "import": {
+        "types": "./dist/plugins/memory/index.d.ts",
+        "default": "./dist/memory.js"
+      },
+      "require": {
+        "types": "./dist/plugins/memory/index.d.cts",
+        "default": "./dist/memory.cjs"
+      }
+    },
+    "./vue-grid": {
+      "import": {
+        "types": "./dist/plugins/vue-grid/index.d.ts",
+        "default": "./dist/vue-grid.js"
+      },
+      "require": {
+        "types": "./dist/plugins/vue-grid/index.d.cts",
+        "default": "./dist/vue-grid.cjs"
+      }
+    },
+    "./vuetify": {
+      "import": {
+        "types": "./dist/plugins/vuetify/index.d.ts",
+        "default": "./dist/vuetify.js"
+      },
+      "require": {
+        "types": "./dist/plugins/vuetify/index.d.cts",
+        "default": "./dist/vuetify.cjs"
+      }
+    },
+    "./translatable": {
+      "import": {
+        "types": "./dist/plugins/translatable/index.d.ts",
+        "default": "./dist/translatable.js"
+      },
+      "require": {
+        "types": "./dist/plugins/translatable/index.d.cts",
+        "default": "./dist/translatable.cjs"
+      }
+    },
+    "./fastapi-viewsets": {
+      "import": {
+        "types": "./dist/plugins/fastapi-viewsets/index.d.ts",
+        "default": "./dist/fastapi-viewsets.js"
+      },
+      "require": {
+        "types": "./dist/plugins/fastapi-viewsets/index.d.cts",
+        "default": "./dist/fastapi-viewsets.cjs"
+      }
+    },
+    "./vectors": {
+      "import": {
+        "types": "./dist/vectors/index.d.ts",
+        "default": "./dist/vectors.js"
+      },
+      "require": {
+        "types": "./dist/vectors/index.d.cts",
+        "default": "./dist/vectors.cjs"
+      }
+    },
+    "./locales/*.json": "./dynamicforms_filtering/data/locales/*.json",
+    "./locale-conventions.json": "./dynamicforms_filtering/data/locale-conventions.json"
   },
   "workspaces": [
     "docs"
@@ -30,6 +94,10 @@
     "build": "vite build",
     "test": "vitest run --coverage",
     "lint": "node scripts/lint.mjs",
+    "types:check": "node scripts/check-package-types.mjs",
+    "generate:locale-conventions": "node scripts/generate-locale-conventions.mjs",
+    "generate:zones": "node scripts/generate-zones.mjs",
+    "generate:unaccent": "node scripts/generate-unaccent.mjs",
     "docs:dev": "npm run docs:dev -w docs",
     "docs:build": "npm run docs:build -w docs",
     "docs:preview": "npm run docs:preview -w docs"
@@ -52,14 +120,56 @@
   "publishConfig": {
     "access": "public"
   },
+  "peerDependencies": {
+    "@dynamicforms/translatable": "^0.3.0",
+    "@dynamicforms/vue-grid": "^0.10.3",
+    "@dynamicforms/vuetify-inputs": "^0.17.0",
+    "@dynamicforms/vuetify-modal-form-kit": "^0.12.0",
+    "vue": "^3.5.0",
+    "vue-cached-icon": "^3.3.1",
+    "vuetify": "^4.3.5"
+  },
+  "peerDependenciesMeta": {
+    "@dynamicforms/translatable": {
+      "optional": true
+    },
+    "@dynamicforms/vue-grid": {
+      "optional": true
+    },
+    "@dynamicforms/vuetify-inputs": {
+      "optional": true
+    },
+    "@dynamicforms/vuetify-modal-form-kit": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "vue-cached-icon": {
+      "optional": true
+    },
+    "vuetify": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@dynamicforms/translatable": "^0.3.1",
+    "@dynamicforms/vue-forms": "^3.0.0-alpha.7",
+    "@dynamicforms/vue-grid": "^0.10.3",
+    "@dynamicforms/vuetify-inputs": "^0.17.6",
+    "@dynamicforms/vuetify-modal-form-kit": "^0.12.4",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
+    "@vue/test-utils": "^2.6.0",
     "eslint-config-velis": "^3.0.2",
+    "jsdom": "^28.1.0",
     "markdownlint-cli2": "^0.24.2",
     "typescript": "^5.9.3",
     "vite": "^8.4.2",
     "vite-plugin-dts": "^5.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.47",
+    "vue-cached-icon": "^3.3.1",
+    "vuetify": "^4.4.0"
   }
 }

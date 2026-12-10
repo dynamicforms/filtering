@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {"name": "en 1800", "kind": "duration", "locale": "en", "value": 1800, "text": "30min"},
+    {"name": "en 5400", "kind": "duration", "locale": "en", "value": 5400, "text": "1h30min"},
+    {"name": "en 172800", "kind": "duration", "locale": "en", "value": 172800, "text": "2d"},
+    {"name": "en 5415", "kind": "duration", "locale": "en", "value": 5415, "text": "1h30min15s"},
+    {"name": "en 90061", "kind": "duration", "locale": "en", "value": 90061, "text": "1d1h1min1s"},
+    {"name": "en 59", "kind": "duration", "locale": "en", "value": 59, "text": "59s"},
+    {"name": "en 90", "kind": "duration", "locale": "en", "value": 90, "text": "1min30s"},
+    {"name": "en 3600", "kind": "duration", "locale": "en", "value": 3600, "text": "1h"},
+    {"name": "en 3601", "kind": "duration", "locale": "en", "value": 3601, "text": "1h1s"},
+    {"name": "en 86401", "kind": "duration", "locale": "en", "value": 86401, "text": "1d1s"},
+    {"name": "en 864000", "kind": "duration", "locale": "en", "value": 864000, "text": "10d"},
+    {"name": "sl 5400", "kind": "duration", "locale": "sl", "value": 5400, "text": "1h30min"},
+    {"name": "en -120", "kind": "duration", "locale": "en", "value": -120, "text": "-2min"},
+    {"name": "sl -5415", "kind": "duration", "locale": "sl", "value": -5415, "text": "-1h30min15s"}
+  ]
+}

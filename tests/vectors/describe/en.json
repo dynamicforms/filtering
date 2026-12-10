@@ -1,0 +1,393 @@
+{
+  "cases": [
+    {"name": "an empty text", "fields": "people", "locale": "en", "text": "", "expect": ""},
+    {
+      "name": "where null",
+      "fields": "people",
+      "locale": "en",
+      "record": {"version": 1, "locale": "en", "where": null},
+      "expect": ""
+    },
+    {
+      "name": "an empty all",
+      "fields": "people",
+      "locale": "en",
+      "record": {"version": 1, "locale": "en", "where": {"all": []}},
+      "expect": ""
+    },
+    {
+      "name": "a free-text word",
+      "fields": "people",
+      "locale": "en",
+      "text": "novak",
+      "expect": "Any field contains “novak”"
+    },
+    {
+      "name": "a free-text number gives the distinct phrases of its conditions",
+      "fields": "people",
+      "locale": "en",
+      "text": "12",
+      "expect": "Any field contains “12” or is 12"
+    },
+    {
+      "name": "prefixed terms joined with and",
+      "fields": "people",
+      "locale": "en",
+      "text": "name:novak age:>12",
+      "expect": "Name or Surname contains “novak” and Age > 12"
+    },
+    {
+      "name": "alternatives in order of first appearance",
+      "fields": "people",
+      "locale": "en",
+      "text": "novak;/^k/",
+      "expect": "Any field contains “novak” or matches /^k/"
+    },
+    {
+      "name": "a range is between",
+      "fields": "people",
+      "locale": "en",
+      "text": "1..5",
+      "expect": "Any field is between 1 and 5"
+    },
+    {
+      "name": "a range to is at most",
+      "fields": "people",
+      "locale": "en",
+      "text": "..2026",
+      "expect": "Any field ≤ 2026"
+    },
+    {
+      "name": "a range from is at least",
+      "fields": "people",
+      "locale": "en",
+      "text": "2026..",
+      "expect": "Any field ≥ 2026"
+    },
+    {
+      "name": "every comparison",
+      "fields": "people",
+      "locale": "en",
+      "text": "age:>1;<2;>=3;<=4",
+      "expect": "Age > 1 or < 2 or ≥ 3 or ≤ 4"
+    },
+    {
+      "name": "a negated term",
+      "fields": "people",
+      "locale": "en",
+      "text": "!name:novak",
+      "expect": "Not (Name or Surname contains “novak”)"
+    },
+    {"name": "empty", "fields": "people", "locale": "en", "text": "name:=\"\"", "expect": "Name or Surname is empty"},
+    {
+      "name": "equality on text",
+      "fields": "people",
+      "locale": "en",
+      "text": "name:=Ana",
+      "expect": "Name or Surname is Ana"
+    },
+    {
+      "name": "a phrase",
+      "fields": "people",
+      "locale": "en",
+      "text": "\"Lakeside Drive\"",
+      "expect": "Any field contains “Lakeside Drive”"
+    },
+    {
+      "name": "a number in canonical form with the decimal point",
+      "fields": "people",
+      "locale": "en",
+      "text": "age:>=12.50",
+      "expect": "Age ≥ 12.5"
+    },
+    {
+      "name": "a month in the en date order",
+      "fields": "people",
+      "locale": "en",
+      "text": "created:08/2026",
+      "expect": "Date created is 8/2026"
+    },
+    {
+      "name": "a day in the en date order",
+      "fields": "people",
+      "locale": "en",
+      "text": "created:2026-10-21",
+      "expect": "Date created is 10/21/2026"
+    },
+    {
+      "name": "a day in the en-GB date order",
+      "fields": "people",
+      "locale": "en-GB",
+      "text": "created:21/10/2026",
+      "expect": "Date created is 21/10/2026"
+    },
+    {
+      "name": "a day in the ja date order",
+      "fields": "people",
+      "locale": "ja",
+      "text": "created:2026-10-21",
+      "expect": "Date created is 2026/10/21"
+    },
+    {
+      "name": "quarter and week",
+      "fields": "people",
+      "locale": "en",
+      "text": "created:Q1.2026..W01.2027",
+      "expect": "Date created is between Q1.2026 and W1.2027"
+    },
+    {
+      "name": "several terms and kinds",
+      "fields": "people",
+      "locale": "en",
+      "text": "novak created:>=2026 !age:3",
+      "expect": "Any field contains “novak” and Date created ≥ 2026 and not (Age is 3)"
+    },
+    {
+      "name": "choice labels",
+      "fields": "tickets",
+      "locale": "en",
+      "text": "status:o",
+      "expect": "Status is Open or Closed"
+    },
+    {
+      "name": "one choice label",
+      "fields": "tickets",
+      "locale": "en",
+      "text": "status:=draft",
+      "expect": "Status is Draft"
+    },
+    {"name": "empty choice", "fields": "tickets", "locale": "en", "text": "status:=\"\"", "expect": "Status is empty"},
+    {
+      "name": "a duration in the shortest unit sequence",
+      "fields": "length",
+      "locale": "en",
+      "text": "length:1h30;90min",
+      "expect": "Length is 1h30min"
+    },
+    {"name": "days", "fields": "length", "locale": "en", "text": "length:>48h", "expect": "Length > 2d"},
+    {"name": "a negative duration", "fields": "length", "locale": "en", "text": "length:<-90s", "expect": "Length < -1min30s"},
+    {
+      "name": "a range of signed durations",
+      "fields": "length",
+      "locale": "en",
+      "text": "length:-5min..5min",
+      "expect": "Length is between -5min and 5min"
+    },
+    {
+      "name": "the journey example in en",
+      "fields": "journeys-en",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "walk", "kind": "duration", "op": "lt", "value": 1800}],
+              "term": {"text": "walk:<30min", "position": 0, "fields": ["walk"]}
+            },
+            {
+              "any": [{"field": "transfers", "kind": "number", "op": "lte", "value": "1"}],
+              "term": {"text": "transfers:<=1", "position": 12, "fields": ["transfers"]}
+            },
+            {
+              "any": [{"field": "arrival", "kind": "time", "op": "lt", "value": "09:00"}],
+              "term": {"text": "arrival:<9:00", "position": 26, "fields": ["arrival"]}
+            }
+          ]
+        }
+      },
+      "expect": "Walking time < 30min and Transfers ≤ 1 and Arrival < 9:00am"
+    },
+    {
+      "name": "12-hour times",
+      "fields": "clock",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "UTC",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "clock", "kind": "time", "op": "eq", "value": "00:00"},
+                {"field": "clock", "kind": "time", "op": "eq", "value": "12:30"},
+                {"field": "clock", "kind": "time", "op": "eq", "value": "21:00:30"}
+              ],
+              "term": {"text": "clock:0:00;12:30;21:00:30", "position": 0, "fields": ["clock"]}
+            }
+          ]
+        }
+      },
+      "expect": "Clock is 12:00am or 12:30pm or 9:00:30pm"
+    },
+    {
+      "name": "24-hour times in en-GB",
+      "fields": "clock",
+      "locale": "en-GB",
+      "record": {
+        "version": 1,
+        "locale": "en-GB",
+        "zone": "UTC",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "clock", "kind": "time", "op": "eq", "value": "00:00"},
+                {"field": "clock", "kind": "time", "op": "eq", "value": "21:30"}
+              ],
+              "term": {"text": "clock:0:00;21:30", "position": 0, "fields": ["clock"]}
+            }
+          ]
+        }
+      },
+      "expect": "Clock is 0:00 or 21:30"
+    },
+    {
+      "name": "a multi-kind field",
+      "fields": "trips",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "zone": "Europe/Ljubljana",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "departure", "kind": "datetime", "op": "eq", "value": "2026"},
+                {"field": "departure", "kind": "time", "op": "eq", "value": "09:00"}
+              ],
+              "term": {"text": "departure:9:00;2026", "position": 0, "fields": ["departure"]}
+            }
+          ]
+        }
+      },
+      "expect": "Departure is 2026 or 9:00am"
+    },
+    {
+      "name": "the first code point is upper-cased by the default mapping",
+      "fields": "first-letters",
+      "locale": "en",
+      "text": "ǆep:x",
+      "expect": "Ǆep contains “x”"
+    },
+    {
+      "name": "the first code point outside the BMP is upper-cased",
+      "fields": "first-letters",
+      "locale": "en",
+      "text": "𐐨x:y",
+      "expect": "𐐀x contains “y”"
+    },
+    {
+      "name": "a condition without a term",
+      "fields": "people",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "name", "kind": "text", "op": "contains", "value": "a"}]}
+      },
+      "expect": "Name contains “a”"
+    },
+    {
+      "name": "conditions without terms",
+      "fields": "people",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {"field": "name", "kind": "text", "op": "contains", "value": "a"},
+            {"field": "age", "kind": "number", "op": "gt", "value": "3"}
+          ]
+        }
+      },
+      "expect": "Name contains “a” and Age > 3"
+    },
+    {
+      "name": "a nested group with several children is wrapped",
+      "fields": "people",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "a"},
+                {"field": "name", "kind": "text", "op": "contains", "value": "b"}
+              ]
+            },
+            {"field": "age", "kind": "number", "op": "eq", "value": "3"}
+          ]
+        }
+      },
+      "expect": "(Name contains “a” or Name contains “b”) and Age is 3"
+    },
+    {
+      "name": "a nested group that is the only child is not wrapped",
+      "fields": "people",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "a"},
+                {"field": "name", "kind": "text", "op": "contains", "value": "b"}
+              ]
+            }
+          ]
+        }
+      },
+      "expect": "Name contains “a” or Name contains “b”"
+    },
+    {
+      "name": "not without a term",
+      "fields": "people",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"not": {"field": "name", "kind": "text", "op": "contains", "value": "a"}}]}
+      },
+      "expect": "Not Name contains “a”"
+    },
+    {
+      "name": "a generic condition with a formatted value",
+      "fields": "people",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "created", "kind": "date", "op": "lte", "value": "2026-08"}]}
+      },
+      "expect": "Date created ≤ 8/2026"
+    },
+    {
+      "name": "a generic choice condition",
+      "fields": "tickets",
+      "locale": "en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {"all": [{"field": "status", "kind": "choice", "op": "in", "value": ["open", "draft"]}]}
+      },
+      "expect": "Status is Open or Draft"
+    },
+    {
+      "name": "a generic empty condition",
+      "fields": "people",
+      "locale": "en",
+      "record": {"version": 1, "locale": "en", "where": {"all": [{"field": "age", "kind": "number", "op": "empty"}]}},
+      "expect": "Age is empty"
+    }
+  ]
+}

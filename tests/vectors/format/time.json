@@ -1,0 +1,23 @@
+{
+  "cases": [
+    {"name": "sl 09:00", "kind": "time", "locale": "sl", "value": "09:00", "text": "9:00"},
+    {"name": "sl 00:05", "kind": "time", "locale": "sl", "value": "00:05", "text": "0:05"},
+    {"name": "sl 14:30", "kind": "time", "locale": "sl", "value": "14:30", "text": "14:30"},
+    {"name": "sl 09:00:30", "kind": "time", "locale": "sl", "value": "09:00:30", "text": "9:00:30"},
+    {"name": "sl 23:59:59", "kind": "time", "locale": "sl", "value": "23:59:59", "text": "23:59:59"},
+    {"name": "en 09:00", "kind": "time", "locale": "en", "value": "09:00", "text": "9:00am"},
+    {"name": "en 21:30", "kind": "time", "locale": "en", "value": "21:30", "text": "9:30pm"},
+    {"name": "en 00:00", "kind": "time", "locale": "en", "value": "00:00", "text": "12:00am"},
+    {"name": "en 00:30:15", "kind": "time", "locale": "en", "value": "00:30:15", "text": "12:30:15am"},
+    {"name": "en 12:00", "kind": "time", "locale": "en", "value": "12:00", "text": "12:00pm"},
+    {"name": "en 12:30", "kind": "time", "locale": "en", "value": "12:30", "text": "12:30pm"},
+    {"name": "en 13:05", "kind": "time", "locale": "en", "value": "13:05", "text": "1:05pm"},
+    {"name": "en-GB 21:30", "kind": "time", "locale": "en-GB", "value": "21:30", "text": "21:30"},
+    {"name": "ko 13:05", "kind": "time", "locale": "ko", "value": "13:05", "text": "1:05pm"},
+    {"name": "sl relative 1800", "kind": "time", "locale": "sl", "value": {"relative": 1800}, "text": "+30min"},
+    {"name": "sl relative -604800", "kind": "time", "locale": "sl", "value": {"relative": -604800}, "text": "-7d"},
+    {"name": "en relative -5400", "kind": "time", "locale": "en", "value": {"relative": -5400}, "text": "-1h30min"},
+    {"name": "en relative 0", "kind": "time", "locale": "en", "value": {"relative": 0}, "text": "+0s"},
+    {"name": "sl relative 90061", "kind": "time", "locale": "sl", "value": {"relative": 90061}, "text": "+1d1h1min1s"}
+  ]
+}

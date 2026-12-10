@@ -1,0 +1,118 @@
+{
+  "cases": [
+    {
+      "name": "low-high double quotes",
+      "text": "„Cesta svobode“ 12",
+      "locale": "sl",
+      "fields": "people-sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "naslov", "kind": "text", "op": "contains", "value": "Cesta svobode"}],
+              "term": {"text": "„Cesta svobode“", "position": 0, "fields": null}
+            },
+            {
+              "any": [
+                {"field": "naslov", "kind": "text", "op": "contains", "value": "12"},
+                {"field": "stevilka", "kind": "number", "op": "eq", "value": "12"}
+              ],
+              "term": {"text": "12", "position": 16, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "curly double quotes",
+      "text": "“Lakeside Drive”",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "Lakeside Drive"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "Lakeside Drive"}
+              ],
+              "term": {"text": "“Lakeside Drive”", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "guillemets pointing inwards",
+      "text": "»Cesta svobode«",
+      "locale": "sl",
+      "fields": "people-sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "naslov", "kind": "text", "op": "contains", "value": "Cesta svobode"}],
+              "term": {"text": "»Cesta svobode«", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "typographic quotes after a prefix",
+      "text": "naslov:„Cesta svobode“",
+      "locale": "sl",
+      "fields": "people-sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "naslov", "kind": "text", "op": "contains", "value": "Cesta svobode"}],
+              "term": {"text": "naslov:„Cesta svobode“", "position": 0, "fields": ["naslov"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "an empty typographic quoted run after = is empty",
+      "text": "=„“",
+      "locale": "sl",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "empty"}],
+              "term": {"text": "=„“", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "an unclosed low double quote",
+      "text": "„a b",
+      "locale": "sl",
+      "fields": "note",
+      "error": {"code": "filtering.unterminated_quote", "position": 0, "params": {}}
+    },
+    {
+      "name": "an ASCII quote is closed only by an ASCII quote",
+      "text": "\"a b“",
+      "locale": "sl",
+      "fields": "note",
+      "error": {"code": "filtering.unterminated_quote", "position": 0, "params": {}}
+    }
+  ]
+}

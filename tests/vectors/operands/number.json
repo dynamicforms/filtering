@@ -1,0 +1,80 @@
+{
+  "cases": [
+    {"name": "sl 12", "kind": "number", "locale": "sl", "text": "12", "value": "12"},
+    {"name": "sl -12", "kind": "number", "locale": "sl", "text": "-12", "value": "-12"},
+    {"name": "sl 12,5", "kind": "number", "locale": "sl", "text": "12,5", "value": "12.5"},
+    {"name": "sl -0,25", "kind": "number", "locale": "sl", "text": "-0,25", "value": "-0.25"},
+    {"name": "sl -0,50", "kind": "number", "locale": "sl", "text": "-0,50", "value": "-0.5"},
+    {"name": "sl -0", "kind": "number", "locale": "sl", "text": "-0", "value": "0"},
+    {"name": "sl 007", "kind": "number", "locale": "sl", "text": "007", "value": "7"},
+    {"name": "sl 00", "kind": "number", "locale": "sl", "text": "00", "value": "0"},
+    {"name": "sl 0,0", "kind": "number", "locale": "sl", "text": "0,0", "value": "0"},
+    {"name": "sl 100,10", "kind": "number", "locale": "sl", "text": "100,10", "value": "100.1"},
+    {"name": "sl 12.5", "kind": "number", "locale": "sl", "text": "12.5", "value": null},
+    {"name": "sl 1.000", "kind": "number", "locale": "sl", "text": "1.000", "value": null},
+    {"name": "sl 1 000", "kind": "number", "locale": "sl", "text": "1 000", "value": null},
+    {"name": "sl ,5", "kind": "number", "locale": "sl", "text": ",5", "value": null},
+    {"name": "sl 5,", "kind": "number", "locale": "sl", "text": "5,", "value": null},
+    {"name": "sl 1,2,3", "kind": "number", "locale": "sl", "text": "1,2,3", "value": null},
+    {"name": "en '12.5'", "kind": "number", "locale": "en", "text": "12.5", "value": "12.5"},
+    {"name": "en '-3.75'", "kind": "number", "locale": "en", "text": "-3.75", "value": "-3.75"},
+    {"name": "en '007'", "kind": "number", "locale": "en", "text": "007", "value": "7"},
+    {"name": "en '0.10'", "kind": "number", "locale": "en", "text": "0.10", "value": "0.1"},
+    {"name": "en '12,5'", "kind": "number", "locale": "en", "text": "12,5", "value": null},
+    {"name": "en '1,000'", "kind": "number", "locale": "en", "text": "1,000", "value": null},
+    {"name": "en '+5'", "kind": "number", "locale": "en", "text": "+5", "value": null},
+    {"name": "en '5-'", "kind": "number", "locale": "en", "text": "5-", "value": null},
+    {"name": "en '.5'", "kind": "number", "locale": "en", "text": ".5", "value": null},
+    {"name": "en '5.'", "kind": "number", "locale": "en", "text": "5.", "value": null},
+    {"name": "en ''", "kind": "number", "locale": "en", "text": "", "value": null},
+    {"name": "en '-'", "kind": "number", "locale": "en", "text": "-", "value": null},
+    {"name": "en 'abc'", "kind": "number", "locale": "en", "text": "abc", "value": null},
+    {"name": "en '1e5'", "kind": "number", "locale": "en", "text": "1e5", "value": null},
+    {"name": "en '--1'", "kind": "number", "locale": "en", "text": "--1", "value": null},
+    {"name": "en '1.2.3'", "kind": "number", "locale": "en", "text": "1.2.3", "value": null},
+    {"name": "en '١٢'", "kind": "number", "locale": "en", "text": "١٢", "value": null},
+    {"name": "en '１２'", "kind": "number", "locale": "en", "text": "１２", "value": null},
+    {"name": "en '12 '", "kind": "number", "locale": "en", "text": "12 ", "value": null},
+    {"name": "de decimal comma", "kind": "number", "locale": "de", "text": "12,5", "value": "12.5"},
+    {"name": "de decimal point is not a number", "kind": "number", "locale": "de", "text": "12.5", "value": null},
+    {"name": "en-GB decimal point", "kind": "number", "locale": "en-GB", "text": "12.5", "value": "12.5"},
+    {"name": "ja decimal point", "kind": "number", "locale": "ja", "text": "-0.25", "value": "-0.25"},
+    {"name": "tr decimal comma", "kind": "number", "locale": "tr", "text": "1,5", "value": "1.5"},
+    {
+      "name": "unknown locale uses root: decimal point",
+      "kind": "number",
+      "locale": "xx",
+      "text": "1.5",
+      "value": "1.5"
+    },
+    {
+      "name": "unknown locale uses root: no decimal comma",
+      "kind": "number",
+      "locale": "xx",
+      "text": "1,5",
+      "value": null
+    },
+    {"name": "locale tag case is canonicalised", "kind": "number", "locale": "SL", "text": "1,5", "value": "1.5"},
+    {
+      "name": "region subtag falls back to the language",
+      "kind": "number",
+      "locale": "sl-SI",
+      "text": "1,5",
+      "value": "1.5"
+    },
+    {
+      "name": "long integer stays exact",
+      "kind": "number",
+      "locale": "en",
+      "text": "12345678901234567890",
+      "value": "12345678901234567890"
+    },
+    {
+      "name": "long fraction stays exact",
+      "kind": "number",
+      "locale": "en",
+      "text": "0.12345678901234567890",
+      "value": "0.1234567890123456789"
+    }
+  ]
+}

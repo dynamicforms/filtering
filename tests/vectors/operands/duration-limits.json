@@ -1,0 +1,27 @@
+{
+  "cases": [
+    {"name": "en '30ſ'", "kind": "duration", "locale": "en", "text": "30ſ", "value": null},
+    {"name": "en '30ſ' (unit min)", "kind": "duration", "locale": "en", "options": {"unit": "min"}, "text": "30ſ", "value": null},
+    {"name": "en '1h30ſ'", "kind": "duration", "locale": "en", "text": "1h30ſ", "value": null},
+    {"name": "en '1,5ſ'", "kind": "duration", "locale": "en", "text": "1,5ſ", "value": null},
+    {"name": "en '30MIN'", "kind": "duration", "locale": "en", "text": "30MIN", "value": 1800},
+    {"name": "en '30Min'", "kind": "duration", "locale": "en", "text": "30Min", "value": 1800},
+    {"name": "en '1H30'", "kind": "duration", "locale": "en", "text": "1H30", "value": 5400},
+    {"name": "en '9007199254740991s'", "kind": "duration", "locale": "en", "text": "9007199254740991s", "value": 9007199254740991},
+    {"name": "en '9007199254740992s'", "kind": "duration", "locale": "en", "text": "9007199254740992s", "value": null},
+    {"name": "en '-9007199254740991s'", "kind": "duration", "locale": "en", "text": "-9007199254740991s", "value": -9007199254740991},
+    {"name": "en '-9007199254740992s'", "kind": "duration", "locale": "en", "text": "-9007199254740992s", "value": null},
+    {"name": "en '9007199254740993s'", "kind": "duration", "locale": "en", "text": "9007199254740993s", "value": null},
+    {"name": "en '99999999999999999999h'", "kind": "duration", "locale": "en", "text": "99999999999999999999h", "value": null},
+    {"name": "en '104249991374d7h36min31s'", "kind": "duration", "locale": "en", "text": "104249991374d7h36min31s", "value": 9007199254740991},
+    {"name": "en '104249991374d7h36min32s'", "kind": "duration", "locale": "en", "text": "104249991374d7h36min32s", "value": null},
+    {"name": "en '9007199254740991' (unit s)", "kind": "duration", "locale": "en", "options": {"unit": "s"}, "text": "9007199254740991", "value": 9007199254740991},
+    {"name": "en '9007199254740992' (unit s)", "kind": "duration", "locale": "en", "options": {"unit": "s"}, "text": "9007199254740992", "value": null},
+    {"name": "en '9007199254740992' (unit min)", "kind": "duration", "locale": "en", "options": {"unit": "min"}, "text": "9007199254740992", "value": null},
+    {"name": "en '150119987579016' (unit min)", "kind": "duration", "locale": "en", "options": {"unit": "min"}, "text": "150119987579016", "value": 9007199254740960},
+    {"name": "en '150119987579017' (unit min)", "kind": "duration", "locale": "en", "options": {"unit": "min"}, "text": "150119987579017", "value": null},
+    {"name": "en '2501999792983:36:31'", "kind": "duration", "locale": "en", "text": "2501999792983:36:31", "value": 9007199254740991},
+    {"name": "en '2501999792983:36:32'", "kind": "duration", "locale": "en", "text": "2501999792983:36:32", "value": null},
+    {"name": "en '2501999792983h37'", "kind": "duration", "locale": "en", "text": "2501999792983h37", "value": null}
+  ]
+}

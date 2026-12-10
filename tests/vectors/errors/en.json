@@ -1,0 +1,112 @@
+{
+  "cases": [
+    {
+      "name": "unterminated_quote",
+      "locale": "en",
+      "error": {"code": "filtering.unterminated_quote", "position": 6, "params": {}},
+      "expect": "The quote at character 7 is not closed."
+    },
+    {
+      "name": "invalid_regex",
+      "locale": "en",
+      "error": {"code": "filtering.invalid_regex", "position": 5, "params": {}},
+      "expect": "The regular expression is not valid or uses a feature that is not supported."
+    },
+    {
+      "name": "invalid_regex in a record",
+      "locale": "en",
+      "error": {"code": "filtering.invalid_regex", "path": "/where/all/0/value", "params": {}},
+      "expect": "The regular expression is not valid or uses a feature that is not supported."
+    },
+    {
+      "name": "missing_operand",
+      "locale": "en",
+      "error": {"code": "filtering.missing_operand", "position": 0, "params": {}},
+      "expect": "The comparison at character 1 has no value."
+    },
+    {
+      "name": "empty_range",
+      "locale": "en",
+      "error": {"code": "filtering.empty_range", "position": 4, "params": {}},
+      "expect": "The range at character 5 has neither a start nor an end."
+    },
+    {
+      "name": "empty_value",
+      "locale": "en",
+      "error": {"code": "filtering.empty_value", "position": 9, "params": {}},
+      "expect": "The colon at character 10 is not followed by a value."
+    },
+    {
+      "name": "empty_negation",
+      "locale": "en",
+      "error": {"code": "filtering.empty_negation", "position": 2, "params": {}},
+      "expect": "The exclamation mark at character 3 is not followed by a search term."
+    },
+    {
+      "name": "unsupported_operator",
+      "locale": "en",
+      "error": {"code": "filtering.unsupported_operator", "position": 6, "params": {"operator": "regex", "field": "Score"}},
+      "expect": "Score cannot be searched with the operator regex."
+    },
+    {
+      "name": "invalid_value",
+      "locale": "en",
+      "error": {"code": "filtering.invalid_value", "position": 10, "params": {"value": "abc", "field": "Transfers"}},
+      "expect": "“abc” is not a valid value for Transfers."
+    },
+    {
+      "name": "invalid_record",
+      "locale": "en",
+      "error": {"code": "filtering.invalid_record", "path": "/where", "params": {}},
+      "expect": "The filter is not valid."
+    },
+    {
+      "name": "unsupported_version",
+      "locale": "en",
+      "error": {"code": "filtering.unsupported_version", "path": "/version", "params": {"version": 2}},
+      "expect": "Filter format version 2 is not supported."
+    },
+    {
+      "name": "unknown_field",
+      "locale": "en",
+      "error": {"code": "filtering.unknown_field", "path": "/where/all/0/field", "params": {"field": "nope"}},
+      "expect": "The filter refers to the unknown field “nope”."
+    },
+    {
+      "name": "unsupported_kind",
+      "locale": "en",
+      "error": {"code": "filtering.unsupported_kind", "path": "/where/all/0/kind", "params": {"kind": "text", "field": "Age"}},
+      "expect": "Age cannot hold values of type text."
+    },
+    {
+      "name": "zone_required",
+      "locale": "en",
+      "error": {"code": "filtering.zone_required", "position": 0, "params": {}},
+      "expect": "A time zone is required to search by date and time."
+    },
+    {
+      "name": "unknown_zone",
+      "locale": "en",
+      "error": {"code": "filtering.unknown_zone", "path": "/zone", "params": {"zone": "Mars/Olympus"}},
+      "expect": "The time zone “Mars/Olympus” is not known."
+    },
+    {
+      "name": "too_long",
+      "locale": "en",
+      "error": {"code": "filtering.too_long", "position": 1000, "params": {"limit": 1000}},
+      "expect": "The search text is longer than 1000 characters."
+    },
+    {
+      "name": "too_complex",
+      "locale": "en",
+      "error": {"code": "filtering.too_complex", "path": "/where/all/500", "params": {"limit": 500}},
+      "expect": "The search is too complex; the limit is 500."
+    },
+    {
+      "name": "collation_unavailable",
+      "locale": "en",
+      "error": {"code": "filtering.collation_unavailable", "params": {"collation": "locale"}},
+      "expect": "The collation “locale” is not available."
+    }
+  ]
+}

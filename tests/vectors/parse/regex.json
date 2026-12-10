@@ -1,0 +1,624 @@
+{
+  "cases": [
+    {
+      "name": "a regex",
+      "text": "/^nov.k$/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "regex", "value": "^nov.k$"}],
+              "term": {"text": "/^nov.k$/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a regex of one code point",
+      "text": "/a/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "regex", "value": "a"}],
+              "term": {"text": "/a/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "/abc/def is plain text",
+      "text": "/abc/def",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "contains", "value": "/abc/def"}],
+              "term": {"text": "/abc/def", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "/ is plain text",
+      "text": "/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "contains", "value": "/"}],
+              "term": {"text": "/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "// is plain text",
+      "text": "//",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "contains", "value": "//"}],
+              "term": {"text": "//", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "/abc is plain text",
+      "text": "/abc",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "contains", "value": "/abc"}],
+              "term": {"text": "/abc", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "abc/ is plain text",
+      "text": "abc/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "contains", "value": "abc/"}],
+              "term": {"text": "abc/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "quoted slashes are text",
+      "text": "\"/abc/\"",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "contains", "value": "/abc/"}],
+              "term": {"text": "\"/abc/\"", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a quoted space inside a regex",
+      "text": "/a\" \"b/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "regex", "value": "a b"}],
+              "term": {"text": "/a\" \"b/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "two regexes",
+      "text": "/a/;/b/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "note", "kind": "text", "op": "regex", "value": "a"},
+                {"field": "note", "kind": "text", "op": "regex", "value": "b"}
+              ],
+              "term": {"text": "/a/;/b/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a quoted semicolon inside a regex",
+      "text": "/\"a;b\"/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "regex", "value": "a;b"}],
+              "term": {"text": "/\"a;b\"/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "an unquoted semicolon splits a regex",
+      "text": "/a;b/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "note", "kind": "text", "op": "contains", "value": "/a"},
+                {"field": "note", "kind": "text", "op": "contains", "value": "b/"}
+              ],
+              "term": {"text": "/a;b/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "an escaped slash",
+      "text": "/\\//",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "regex", "value": "\\/"}],
+              "term": {"text": "/\\//", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "classes, escapes and counted quantifiers",
+      "text": "/[a-z]+\\d{2,3}$/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "regex", "value": "[a-z]+\\d{2,3}$"}],
+              "term": {"text": "/[a-z]+\\d{2,3}$/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "groups, alternation and a lazy quantifier",
+      "text": "/(?:ab)+|^c*?$/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "regex", "value": "(?:ab)+|^c*?$"}],
+              "term": {"text": "/(?:ab)+|^c*?$/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "an unbounded quantifier on a group without one",
+      "text": "/(a|b)*c/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "regex", "value": "(a|b)*c"}],
+              "term": {"text": "/(a|b)*c/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "escaped meta characters",
+      "text": "/\\.\\*\\(\\)\\[\\]\\{\\}\\|\\?\\+\\^\\$\\\\\\-/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {
+                  "field": "note",
+                  "kind": "text",
+                  "op": "regex",
+                  "value": "\\.\\*\\(\\)\\[\\]\\{\\}\\|\\?\\+\\^\\$\\\\\\-"
+                }
+              ],
+              "term": {"text": "/\\.\\*\\(\\)\\[\\]\\{\\}\\|\\?\\+\\^\\$\\\\\\-/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a negated class with an escaped bracket",
+      "text": "/[^\\]x-z]/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "regex", "value": "[^\\]x-z]"}],
+              "term": {"text": "/[^\\]x-z]/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "word boundary and class escapes",
+      "text": "/\\bnov\\w*\\s\\S\\D\\W\\B/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "regex", "value": "\\bnov\\w*\\s\\S\\D\\W\\B"}],
+              "term": {"text": "/\\bnov\\w*\\s\\S\\D\\W\\B/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "the largest counted quantifier",
+      "text": "/a{1,1000}/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "regex", "value": "a{1,1000}"}],
+              "term": {"text": "/a{1,1000}/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "an open counted quantifier",
+      "text": "/a{2,}/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "regex", "value": "a{2,}"}],
+              "term": {"text": "/a{2,}/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a pattern of the maximum length",
+      "text": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {
+                  "field": "note",
+                  "kind": "text",
+                  "op": "regex",
+                  "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "term": {
+                "text": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/",
+                "position": 0,
+                "fields": null
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "code points outside the BMP in a pattern",
+      "text": "/😀+/",
+      "locale": "en",
+      "fields": "note",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "regex", "value": "😀+"}],
+              "term": {"text": "/😀+/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a regex on a free-text term is offered only to kinds that accept it",
+      "text": "/1/",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "regex", "value": "1"},
+                {"field": "surname", "kind": "text", "op": "regex", "value": "1"}
+              ],
+              "term": {"text": "/1/", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a prefix matching several fields errs only when none accepts the operator",
+      "text": "a:/x/",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "regex", "value": "x"},
+                {"field": "surname", "kind": "text", "op": "regex", "value": "x"}
+              ],
+              "term": {"text": "a:/x/", "position": 0, "fields": ["name", "surname", "age", "created"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "invalid regex: unbalanced group",
+      "text": "bled /a(/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 5, "params": {}}
+    },
+    {
+      "name": "invalid regex: unterminated class",
+      "text": "note:x;/[/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 7, "params": {}}
+    },
+    {
+      "name": "invalid regex: unbalanced closing parenthesis",
+      "text": "/a)/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "invalid regex: nested unbounded quantifiers",
+      "text": "/(a+)+/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "invalid regex: nested unbounded quantifiers in a non-capturing group",
+      "text": "/(?:a*)*/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "invalid regex: nested open counted quantifier",
+      "text": "/(a{2,})+/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "invalid regex: lookahead",
+      "text": "/(?=a)/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "invalid regex: named group",
+      "text": "/(?<n>a)/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "invalid regex: backreference",
+      "text": "/(a)\\1/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "invalid regex: Unicode property escape",
+      "text": "/\\p{L}/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "invalid regex: hexadecimal escape",
+      "text": "/a\\x41/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "invalid regex: counted quantifier with m above n",
+      "text": "/a{2,1}/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "invalid regex: counted quantifier above 1000",
+      "text": "/a{1,1001}/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "invalid regex: two quantifiers",
+      "text": "/a**/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "invalid regex: quantifier without an atom",
+      "text": "/*a/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "invalid regex: empty class",
+      "text": "/[]/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "invalid regex: quoted parenthesis is part of the pattern",
+      "text": "/\"(\"/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "invalid regex: pattern longer than the limit",
+      "text": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    },
+    {
+      "name": "invalid regex: position after a code point outside the BMP",
+      "text": "😀 note:/(/",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.invalid_regex", "position": 7, "params": {}}
+    },
+    {
+      "name": "an invalid regex is reported on a free-text term too",
+      "text": "/(/",
+      "locale": "en",
+      "fields": "score",
+      "error": {"code": "filtering.invalid_regex", "position": 0, "params": {}}
+    }
+  ]
+}

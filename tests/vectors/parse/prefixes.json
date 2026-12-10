@@ -1,0 +1,534 @@
+{
+  "cases": [
+    {
+      "name": "a prefix matches every label that contains it, ignoring case",
+      "text": "NAME:novak",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "novak"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "novak"}
+              ],
+              "term": {"text": "NAME:novak", "position": 0, "fields": ["name", "surname"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a prefix matches a substring of a label",
+      "text": "sur:novak",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "surname", "kind": "text", "op": "contains", "value": "novak"}],
+              "term": {"text": "sur:novak", "position": 0, "fields": ["surname"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a prefix matches a word inside a label",
+      "text": "creat:2026",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "created", "kind": "date", "op": "eq", "value": "2026"}],
+              "term": {"text": "creat:2026", "position": 0, "fields": ["created"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a prefix that matches no field is part of the value",
+      "text": "12:30",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "12:30"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "12:30"}
+              ],
+              "term": {"text": "12:30", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "an unknown prefix with an empty value is a plain value",
+      "text": "foo:",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "foo:"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "foo:"}
+              ],
+              "term": {"text": "foo:", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a colon at the start of a term is part of the value",
+      "text": ":name",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": ":name"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": ":name"}
+              ],
+              "term": {"text": ":name", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "colons after the first are part of the value",
+      "text": "name:a:b",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "a:b"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "a:b"}
+              ],
+              "term": {"text": "name:a:b", "position": 0, "fields": ["name", "surname"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a quoted colon does not start a prefix",
+      "text": "\"name:novak\"",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "name:novak"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "name:novak"}
+              ],
+              "term": {"text": "\"name:novak\"", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a colon in a quoted run inside the token does not start a prefix",
+      "text": "name\":\"x",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "name:x"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "name:x"}
+              ],
+              "term": {"text": "name\":\"x", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a quoted semicolon is a value",
+      "text": "name:\";\"",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": ";"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": ";"}
+              ],
+              "term": {"text": "name:\";\"", "position": 0, "fields": ["name", "surname"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a prefix in quotes matches the whole label only",
+      "text": "\"name\":novak",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "name", "kind": "text", "op": "contains", "value": "novak"}],
+              "term": {"text": "\"name\":novak", "position": 0, "fields": ["name"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a prefix in quotes ignores case",
+      "text": "\"NAME\":novak",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "name", "kind": "text", "op": "contains", "value": "novak"}],
+              "term": {"text": "\"NAME\":novak", "position": 0, "fields": ["name"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a prefix in quotes may contain spaces",
+      "text": "\"date created\":2026",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "created", "kind": "date", "op": "eq", "value": "2026"}],
+              "term": {"text": "\"date created\":2026", "position": 0, "fields": ["created"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a prefix in quotes that is only part of a label is part of the value",
+      "text": "\"sur\":novak",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "sur:novak"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "sur:novak"}
+              ],
+              "term": {"text": "\"sur\":novak", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a quoted word before a prefixed term is its own term",
+      "text": "\"date\" created:2026",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "date"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "date"}
+              ],
+              "term": {"text": "\"date\"", "position": 0, "fields": null}
+            },
+            {
+              "any": [{"field": "created", "kind": "date", "op": "eq", "value": "2026"}],
+              "term": {"text": "created:2026", "position": 7, "fields": ["created"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a partly quoted prefix matches a substring",
+      "text": "da\"te cr\"eated:2026",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "created", "kind": "date", "op": "eq", "value": "2026"}],
+              "term": {"text": "da\"te cr\"eated:2026", "position": 0, "fields": ["created"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a prefix without diacritics matches a label with them",
+      "text": "stevilka:12",
+      "locale": "sl",
+      "fields": "people-sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "stevilka", "kind": "number", "op": "eq", "value": "12"}],
+              "term": {"text": "stevilka:12", "position": 0, "fields": ["stevilka"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a prefix with diacritics in upper case",
+      "text": "ŠTEV:12",
+      "locale": "sl",
+      "fields": "people-sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "stevilka", "kind": "number", "op": "eq", "value": "12"}],
+              "term": {"text": "ŠTEV:12", "position": 0, "fields": ["stevilka"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a prefix with diacritics and mixed case",
+      "text": "čLaN:2020",
+      "locale": "sl",
+      "fields": "people-sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "clan", "kind": "date", "op": "eq", "value": "2020"}],
+              "term": {"text": "čLaN:2020", "position": 0, "fields": ["clan"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a quoted prefix ignores diacritics",
+      "text": "\"clan od\":2020",
+      "locale": "sl",
+      "fields": "people-sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "clan", "kind": "date", "op": "eq", "value": "2020"}],
+              "term": {"text": "\"clan od\":2020", "position": 0, "fields": ["clan"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a decomposed prefix matches a composed label",
+      "text": "član:2020",
+      "locale": "sl",
+      "fields": "people-sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "clan", "kind": "date", "op": "eq", "value": "2020"}],
+              "term": {"text": "član:2020", "position": 0, "fields": ["clan"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "an alias matches where the label does not",
+      "text": "transfers:<=1",
+      "locale": "sl",
+      "fields": "journeys-sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "transfers", "kind": "number", "op": "lte", "value": "1"}],
+              "term": {"text": "transfers:<=1", "position": 0, "fields": ["transfers"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a prefix matches a substring of an alias",
+      "text": "trans:1",
+      "locale": "sl",
+      "fields": "journeys-sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "transfers", "kind": "number", "op": "eq", "value": "1"}],
+              "term": {"text": "trans:1", "position": 0, "fields": ["transfers"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a prefix in quotes matches a whole alias",
+      "text": "\"walk\":30",
+      "locale": "sl",
+      "fields": "journeys-sl",
+      "record": {
+        "version": 1,
+        "locale": "sl",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "walk", "kind": "duration", "op": "eq", "value": 1800}],
+              "term": {"text": "\"walk\":30", "position": 0, "fields": ["walk"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a field matched by both its label and its alias is listed once",
+      "text": "walk:1h",
+      "locale": "en",
+      "fields": "journeys-en",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "walk", "kind": "duration", "op": "eq", "value": 3600}],
+              "term": {"text": "walk:1h", "position": 0, "fields": ["walk"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a field with search false is reachable through a prefix",
+      "text": "note:secret",
+      "locale": "en",
+      "fields": "tickets",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [{"field": "note", "kind": "text", "op": "contains", "value": "secret"}],
+              "term": {"text": "note:secret", "position": 0, "fields": ["note"]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "empty value after a prefix at the colon",
+      "text": "bled name:",
+      "locale": "en",
+      "fields": "people",
+      "error": {"code": "filtering.empty_value", "position": 9, "params": {}}
+    },
+    {
+      "name": "empty alternatives after a prefix",
+      "text": "name:;;",
+      "locale": "en",
+      "fields": "people",
+      "error": {"code": "filtering.empty_value", "position": 4, "params": {}}
+    },
+    {
+      "name": "an empty phrase after a prefix",
+      "text": "name:\"\"",
+      "locale": "en",
+      "fields": "people",
+      "error": {"code": "filtering.empty_value", "position": 4, "params": {}}
+    },
+    {
+      "name": "empty value after a prefix outside the BMP",
+      "text": "😀 note:",
+      "locale": "en",
+      "fields": "note",
+      "error": {"code": "filtering.empty_value", "position": 6, "params": {}}
+    }
+  ]
+}

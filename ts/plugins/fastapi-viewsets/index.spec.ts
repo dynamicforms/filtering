@@ -1,0 +1,62 @@
+import { parse } from '../../index';
+import { stringifyRecord } from '../../record';
+import type { FieldDefinition, FilterRecord } from '../../types';
+
+import { filterParams } from './index';
+
+/** The shape of `ListParams` of `@dynamicforms/fastapi-viewsets`. */
+interface ListParams {
+  sort?: string;
+  [key: string]: string | number | boolean | null | undefined | Array<string | number>;
+}
+
+const FIELDS: FieldDefinition[] = [
+  { name: 'title', label: 'Title', kind: 'text' },
+  { name: 'year', label: 'Year', kind: 'number' },
+];
+
+describe('filterParams', () => {
+  it('gives the record of a parse result as canonical JSON under filter', () => {
+    const result = parse('year:>2000', { fields: FIELDS, locale: 'en', zone: null });
+    expect(result.error).toBeNull();
+    const params = filterParams(result);
+    expect(Object.keys(params)).toEqual(['filter']);
+    expect(params.filter).toBe(stringifyRecord(result.record!));
+  });
+
+  it('gives a record as canonical JSON, keys in format order and without a null zone', () => {
+    const record = {
+      where: { field: 'title', kind: 'text', op: 'contains', value: 'x' },
+      zone: null,
+      locale: 'en',
+      version: 1,
+    } as unknown as FilterRecord;
+    expect(filterParams(record)).toEqual({
+      filter: '{"version":1,"locale":"en","where":{"field":"title","kind":"text","op":"contains","value":"x"}}',
+    });
+  });
+
+  it('gives no parameter without a record', () => {
+    expect(filterParams(null)).toEqual({});
+    expect(filterParams(undefined)).toEqual({});
+  });
+
+  it('gives no parameter for a parse result with an error', () => {
+    const result = parse('"open', { fields: FIELDS, locale: 'en', zone: null });
+    expect(result.error).not.toBeNull();
+    expect(filterParams(result)).toEqual({});
+  });
+
+  it('gives no parameter for a record that selects every row', () => {
+    expect(filterParams(parse('  ', { fields: FIELDS, locale: 'en', zone: null }))).toEqual({});
+    expect(filterParams({ version: 1, locale: 'en', where: null })).toEqual({});
+  });
+
+  it('is assignable to the list parameters of fastapi-viewsets', () => {
+    const result = parse('year:2001', { fields: FIELDS, locale: 'en', zone: null });
+    const params: ListParams = filterParams(result);
+    const sorted: ListParams = { sort: 'year:desc', ...filterParams(result) };
+    expect(params.filter).toBe(sorted.filter);
+    expect(typeof params.filter).toBe('string');
+  });
+});

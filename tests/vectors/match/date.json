@@ -1,0 +1,364 @@
+{
+  "cases": [
+    {
+      "name": "year",
+      "fields": "persons",
+      "text": "born:2026",
+      "locale": "sl",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [1, 2, 3, 4]
+    },
+    {
+      "name": "month",
+      "fields": "persons",
+      "text": "born:8.2026",
+      "locale": "sl",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [2]
+    },
+    {
+      "name": "day",
+      "fields": "persons",
+      "text": "born:21.10.2026",
+      "locale": "sl",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [3]
+    },
+    {
+      "name": "ISO day",
+      "fields": "persons",
+      "text": "born:2026-10-21",
+      "locale": "sl",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [3]
+    },
+    {
+      "name": "quarter",
+      "fields": "persons",
+      "text": "born:Q3.2026",
+      "locale": "sl",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [2]
+    },
+    {
+      "name": "week",
+      "fields": "persons",
+      "text": "born:W43.2026",
+      "locale": "sl",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [3, 4]
+    },
+    {
+      "name": "month-first day in en",
+      "fields": "persons",
+      "text": "born:10/21/2026",
+      "locale": "en",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [3]
+    },
+    {
+      "name": "day-first day in en-GB",
+      "fields": "persons",
+      "text": "born:21/10/2026",
+      "locale": "en-GB",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [3]
+    },
+    {
+      "name": "year-first day in ja",
+      "fields": "persons",
+      "text": "born:2026/10/21",
+      "locale": "ja",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [3]
+    },
+    {
+      "name": "greater than a day is after it",
+      "fields": "persons",
+      "text": "born:>21.10.2026",
+      "locale": "sl",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [4, 5]
+    },
+    {
+      "name": "greater or equal includes the day",
+      "fields": "persons",
+      "text": "born:>=21.10.2026",
+      "locale": "sl",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [3, 4, 5]
+    },
+    {
+      "name": "less than a day is before it",
+      "fields": "persons",
+      "text": "born:<21.10.2026",
+      "locale": "sl",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [0, 1, 2]
+    },
+    {
+      "name": "less or equal includes the day",
+      "fields": "persons",
+      "text": "born:<=21.10.2026",
+      "locale": "sl",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [0, 1, 2, 3]
+    },
+    {
+      "name": "less than a year",
+      "fields": "persons",
+      "text": "born:<2026",
+      "locale": "sl",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [0]
+    },
+    {
+      "name": "greater than a year",
+      "fields": "persons",
+      "text": "born:>2026",
+      "locale": "sl",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [5]
+    },
+    {
+      "name": "range from the start of the first to the end of the last period",
+      "fields": "persons",
+      "text": "born:8.2026..21.10.2026",
+      "locale": "sl",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [2, 3]
+    },
+    {
+      "name": "range to a year",
+      "fields": "persons",
+      "text": "born:..2025",
+      "locale": "sl",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [0]
+    },
+    {
+      "name": "range from a quarter",
+      "fields": "persons",
+      "text": "born:Q4.2026..",
+      "locale": "sl",
+      "rows": [
+        {"born": "2025-12-31"},
+        {"born": "2026-01-01"},
+        {"born": "2026-08-15"},
+        {"born": "2026-10-21"},
+        {"born": "2026-10-22"},
+        {"born": "2027-01-01"}
+      ],
+      "expect": [3, 4, 5]
+    },
+    {
+      "name": "29 February of a leap year",
+      "fields": "persons",
+      "text": "born:29.2.2028",
+      "locale": "sl",
+      "rows": [{"born": "2028-02-29"}, {"born": "2028-03-01"}],
+      "expect": [0]
+    },
+    {
+      "name": "last day of a month",
+      "fields": "persons",
+      "text": "born:28.2.2026",
+      "locale": "sl",
+      "rows": [{"born": "2026-02-28"}, {"born": "2026-03-01"}],
+      "expect": [0]
+    },
+    {
+      "name": "last day of a year",
+      "fields": "persons",
+      "text": "born:31.12.2026",
+      "locale": "sl",
+      "rows": [{"born": "2026-12-31"}, {"born": "2027-01-01"}],
+      "expect": [0]
+    },
+    {
+      "name": "week 1 starts in the previous year",
+      "fields": "persons",
+      "text": "born:W1.2026",
+      "locale": "sl",
+      "rows": [{"born": "2025-12-28"}, {"born": "2025-12-29"}, {"born": "2026-01-04"}, {"born": "2026-01-05"}],
+      "expect": [1, 2]
+    },
+    {
+      "name": "week 53 ends in the next year",
+      "fields": "persons",
+      "text": "born:W53.2026",
+      "locale": "sl",
+      "rows": [{"born": "2026-12-27"}, {"born": "2026-12-28"}, {"born": "2027-01-03"}, {"born": "2027-01-04"}],
+      "expect": [1, 2]
+    },
+    {
+      "name": "week 1 starting after 1 January",
+      "fields": "persons",
+      "text": "born:W01.2021",
+      "locale": "sl",
+      "rows": [{"born": "2021-01-03"}, {"born": "2021-01-04"}, {"born": "2021-01-10"}, {"born": "2021-01-11"}],
+      "expect": [1, 2]
+    },
+    {
+      "name": "years below 100",
+      "fields": "persons",
+      "text": "born:0099",
+      "locale": "sl",
+      "rows": [{"born": "0099-06-01"}, {"born": "1999-06-01"}],
+      "expect": [0]
+    },
+    {
+      "name": "empty",
+      "fields": "persons",
+      "text": "born:=\"\"",
+      "locale": "sl",
+      "rows": [{"born": null}, {}, {"born": "2026-01-01"}],
+      "expect": [0, 1]
+    },
+    {
+      "name": "row values that are not dates never match",
+      "fields": "persons",
+      "text": "born:2026",
+      "locale": "sl",
+      "rows": [
+        {"born": "2026-10-21T10:00"},
+        {"born": "21.10.2026"},
+        {"born": "2026-02-30"},
+        {"born": "2026-10"},
+        {"born": 20261021},
+        {"born": true},
+        {"born": ""},
+        {"born": "2026-10-21"}
+      ],
+      "expect": [7],
+      "memoryOnly": true
+    },
+    {
+      "name": "a list of dates",
+      "fields": "persons",
+      "text": "born:2026",
+      "locale": "sl",
+      "rows": [{"born": ["2025-01-01", "2026-05-05"]}, {"born": ["2025-01-01"]}],
+      "expect": [0]
+    }
+  ]
+}

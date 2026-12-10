@@ -1,0 +1,158 @@
+{
+  "cases": [
+    {
+      "name": "a regex is case-insensitive",
+      "fields": "persons",
+      "text": "name:/^c/",
+      "locale": "sl",
+      "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
+      "expect": [1, 2, 3]
+    },
+    {
+      "name": "a regex finds a match anywhere",
+      "fields": "persons",
+      "text": "name:/ova/",
+      "locale": "sl",
+      "rows": [{"name": "Novak"}, {"name": "Kranjc"}],
+      "expect": [0]
+    },
+    {
+      "name": "an anchored end",
+      "fields": "persons",
+      "text": "name:/k$/",
+      "locale": "sl",
+      "rows": [{"name": "Babnik"}, {"name": "C"}, {"name": "c"}, {"name": "Car"}, {"name": "Čeh"}, {"name": "Zupan"}],
+      "expect": [0]
+    },
+    {
+      "name": "case-insensitive letters with diacritics",
+      "fields": "persons",
+      "text": "name:/^č/",
+      "locale": "sl",
+      "rows": [{"name": "Čeh"}, {"name": "čeh"}, {"name": "Ceh"}],
+      "expect": [0, 1],
+      "memoryOnly": true
+    },
+    {
+      "name": "$ does not match before a final line feed",
+      "fields": "persons",
+      "text": "name:/a$/",
+      "locale": "sl",
+      "rows": [{"name": "a\n"}, {"name": "a"}],
+      "expect": [1]
+    },
+    {
+      "name": "^ does not match after a line feed",
+      "fields": "persons",
+      "text": "name:/^a/",
+      "locale": "sl",
+      "rows": [{"name": "x\na"}, {"name": "a"}],
+      "expect": [1]
+    },
+    {
+      "name": "\\d is ASCII digits only",
+      "fields": "persons",
+      "text": "name:/^\\d+$/",
+      "locale": "sl",
+      "rows": [{"name": "123"}, {"name": "١٢٣"}, {"name": "１２３"}],
+      "expect": [0]
+    },
+    {
+      "name": "\\w is ASCII word characters only",
+      "fields": "persons",
+      "text": "name:/^\\w+$/",
+      "locale": "sl",
+      "rows": [{"name": "abc"}, {"name": "čšž"}, {"name": "a_1"}],
+      "expect": [0, 2]
+    },
+    {
+      "name": "\\s is White_Space",
+      "fields": "persons",
+      "text": "name:/a\\sb/",
+      "locale": "sl",
+      "rows": [{"name": "a b"}, {"name": "a b"}, {"name": "a\u001cb"}, {"name": "a﻿b"}, {"name": "ab"}],
+      "expect": [0, 1, 4]
+    },
+    {
+      "name": "\\b is between ASCII word and other characters",
+      "fields": "persons",
+      "text": "name:/\\bnov/",
+      "locale": "sl",
+      "rows": [{"name": "Ana Novak"}, {"name": "Janovič"}, {"name": "čnov"}],
+      "expect": [0, 2]
+    },
+    {
+      "name": ". does not match line terminators",
+      "fields": "persons",
+      "text": "name:/a.b/",
+      "locale": "sl",
+      "rows": [{"name": "a\nb"}, {"name": "a b"}, {"name": "a b"}, {"name": "a\rb"}, {"name": "a b"}, {"name": "ab"}],
+      "expect": [1, 5]
+    },
+    {
+      "name": ". matches a code point outside the BMP",
+      "fields": "persons",
+      "text": "name:/^a.b$/",
+      "locale": "sl",
+      "rows": [{"name": "a😀b"}, {"name": "ab"}],
+      "expect": [0]
+    },
+    {
+      "name": "counted quantifier",
+      "fields": "persons",
+      "text": "name:/^a{2,3}$/",
+      "locale": "sl",
+      "rows": [{"name": "a"}, {"name": "aa"}, {"name": "aaa"}, {"name": "aaaa"}],
+      "expect": [1, 2]
+    },
+    {
+      "name": "alternation in a group",
+      "fields": "persons",
+      "text": "name:/^(nov|kov)ak$/",
+      "locale": "sl",
+      "rows": [{"name": "Novak"}, {"name": "Kovak"}, {"name": "Bovak"}],
+      "expect": [0, 1]
+    },
+    {
+      "name": "negated class",
+      "fields": "persons",
+      "text": "name:/^[^0-9]+$/",
+      "locale": "sl",
+      "rows": [{"name": "abc"}, {"name": "a1"}],
+      "expect": [0]
+    },
+    {
+      "name": "escaped dot",
+      "fields": "persons",
+      "text": "name:/^a\\.b$/",
+      "locale": "sl",
+      "rows": [{"name": "a.b"}, {"name": "axb"}],
+      "expect": [0]
+    },
+    {
+      "name": "escaped slash",
+      "fields": "persons",
+      "text": "name:/a\\/b/",
+      "locale": "sl",
+      "rows": [{"name": "a/b"}, {"name": "ab"}],
+      "expect": [0]
+    },
+    {
+      "name": "a regex on a normalised row value",
+      "fields": "persons",
+      "text": "name:/č$/",
+      "locale": "sl",
+      "rows": [{"name": "Kovač"}, {"name": "Kovac"}],
+      "expect": [0],
+      "memoryOnly": true
+    },
+    {
+      "name": "a regex never matches null or missing",
+      "fields": "persons",
+      "text": "name:/^$/",
+      "locale": "sl",
+      "rows": [{"name": null}, {}, {"name": ""}],
+      "expect": [2]
+    }
+  ]
+}

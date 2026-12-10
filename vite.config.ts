@@ -7,8 +7,11 @@ import dts from 'vite-plugin-dts';
 
 const OUT_DIR = resolve(import.meta.dirname, 'dist');
 
-/** A relative module specifier in a declaration: `from './x'`, `export * from '../x'`, `import('./x')`. */
-const RELATIVE_SPECIFIER = /(\bfrom\s*|\bimport\s*\()(['"])(\.{1,2}\/[^'"]*)\2/gu;
+/**
+ * A relative module specifier in a declaration: `from './x'`, `export * from '../x'`, `import('./x')`,
+ * `import('..')`.
+ */
+const RELATIVE_SPECIFIER = /(\bfrom\s*|\bimport\s*\()(['"])(\.{1,2}(?:\/[^'"]*)?)\2/gu;
 
 function declarationFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -50,15 +53,26 @@ export default defineConfig({
     sourcemap: true,
     lib: {
       // One entry per subpath export in `package.json`.
-      entry: { index: resolve(import.meta.dirname, 'ts/index.ts') },
+      entry: {
+        index: resolve(import.meta.dirname, 'ts/index.ts'),
+        memory: resolve(import.meta.dirname, 'ts/plugins/memory/index.ts'),
+        'vue-grid': resolve(import.meta.dirname, 'ts/plugins/vue-grid/index.ts'),
+        vuetify: resolve(import.meta.dirname, 'ts/plugins/vuetify/index.ts'),
+        translatable: resolve(import.meta.dirname, 'ts/plugins/translatable/index.ts'),
+        'fastapi-viewsets': resolve(import.meta.dirname, 'ts/plugins/fastapi-viewsets/index.ts'),
+        vectors: resolve(import.meta.dirname, 'ts/vectors/index.ts'),
+      },
       formats: ['es', 'cjs'],
       fileName: (format, name) => (format === 'cjs' ? `${name}.cjs` : `${name}.js`),
     },
-    rollupOptions: { external: [/^node:/] },
+    // Node built-ins and the optional peers stay imports of the consumer.
+    rollupOptions: { external: [/^node:/, /^@dynamicforms\//, 'vue', 'vue-cached-icon', /^vuetify(\/|$)/] },
   },
   test: {
     coverage: { provider: 'v8', include: ['ts/**/*'], exclude: ['**/index.ts'] },
     globals: true,
     environment: 'node',
+    // Vuetify, which `@dynamicforms/vuetify-inputs` imports, imports CSS: Vite processes it instead of Node.
+    server: { deps: { inline: [/vuetify/] } },
   },
 });

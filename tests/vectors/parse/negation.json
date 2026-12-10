@@ -1,0 +1,182 @@
+{
+  "cases": [
+    {
+      "name": "negation of a prefixed term with alternatives",
+      "text": "!name:novak;>=m",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "not": {
+                "any": [
+                  {"field": "name", "kind": "text", "op": "contains", "value": "novak"},
+                  {"field": "name", "kind": "text", "op": "gte", "value": "m"},
+                  {"field": "surname", "kind": "text", "op": "contains", "value": "novak"},
+                  {"field": "surname", "kind": "text", "op": "gte", "value": "m"}
+                ],
+                "term": {"text": "!name:novak;>=m", "position": 0, "fields": ["name", "surname"], "negated": true}
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "negation of a free-text term",
+      "text": "bled !novak",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "bled"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "bled"}
+              ],
+              "term": {"text": "bled", "position": 0, "fields": null}
+            },
+            {
+              "not": {
+                "any": [
+                  {"field": "name", "kind": "text", "op": "contains", "value": "novak"},
+                  {"field": "surname", "kind": "text", "op": "contains", "value": "novak"}
+                ],
+                "term": {"text": "!novak", "position": 5, "fields": null, "negated": true}
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a second exclamation mark is part of the term",
+      "text": "!!x",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "not": {
+                "any": [
+                  {"field": "name", "kind": "text", "op": "contains", "value": "!x"},
+                  {"field": "surname", "kind": "text", "op": "contains", "value": "!x"}
+                ],
+                "term": {"text": "!!x", "position": 0, "fields": null, "negated": true}
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a quoted exclamation mark is text",
+      "text": "\"!x\"",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "!x"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "!x"}
+              ],
+              "term": {"text": "\"!x\"", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "an exclamation mark inside a word is text",
+      "text": "a!b",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {"field": "name", "kind": "text", "op": "contains", "value": "a!b"},
+                {"field": "surname", "kind": "text", "op": "contains", "value": "a!b"}
+              ],
+              "term": {"text": "a!b", "position": 0, "fields": null}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "negation of empty finds rows with a value",
+      "text": "!name:=\"\"",
+      "locale": "en",
+      "fields": "people",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "not": {
+                "any": [
+                  {"field": "name", "kind": "text", "op": "empty"},
+                  {"field": "surname", "kind": "text", "op": "empty"}
+                ],
+                "term": {"text": "!name:=\"\"", "position": 0, "fields": ["name", "surname"], "negated": true}
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "an exclamation mark alone",
+      "text": "!",
+      "locale": "en",
+      "fields": "people",
+      "error": {"code": "filtering.empty_negation", "position": 0, "params": {}}
+    },
+    {
+      "name": "an exclamation mark before whitespace",
+      "text": "! x",
+      "locale": "en",
+      "fields": "people",
+      "error": {"code": "filtering.empty_negation", "position": 0, "params": {}}
+    },
+    {
+      "name": "an exclamation mark at the end",
+      "text": "x !",
+      "locale": "en",
+      "fields": "people",
+      "error": {"code": "filtering.empty_negation", "position": 2, "params": {}}
+    },
+    {
+      "name": "an exclamation mark before an empty phrase",
+      "text": "!\"\"",
+      "locale": "en",
+      "fields": "people",
+      "error": {"code": "filtering.empty_negation", "position": 0, "params": {}}
+    },
+    {
+      "name": "an exclamation mark before semicolons",
+      "text": "!;;",
+      "locale": "en",
+      "fields": "people",
+      "error": {"code": "filtering.empty_negation", "position": 0, "params": {}}
+    }
+  ]
+}

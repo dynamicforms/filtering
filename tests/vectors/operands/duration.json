@@ -1,0 +1,218 @@
+{
+  "cases": [
+    {"name": "en '90min' (minutes)", "kind": "duration", "locale": "en", "text": "90min", "value": 5400},
+    {"name": "en '1h30min' (hours and minutes)", "kind": "duration", "locale": "en", "text": "1h30min", "value": 5400},
+    {"name": "en '2d' (days)", "kind": "duration", "locale": "en", "text": "2d", "value": 172800},
+    {
+      "name": "en '1h30min15s' (hours, minutes and seconds)",
+      "kind": "duration",
+      "locale": "en",
+      "text": "1h30min15s",
+      "value": 5415
+    },
+    {
+      "name": "en '1d23h59min59s' (every unit)",
+      "kind": "duration",
+      "locale": "en",
+      "text": "1d23h59min59s",
+      "value": 172799
+    },
+    {"name": "en '30s' (seconds)", "kind": "duration", "locale": "en", "text": "30s", "value": 30},
+    {"name": "en '0min' (zero)", "kind": "duration", "locale": "en", "text": "0min", "value": 0},
+    {"name": "en '1H30MIN' (upper-case units)", "kind": "duration", "locale": "en", "text": "1H30MIN", "value": 5400},
+    {"name": "en '1Min' (mixed-case unit)", "kind": "duration", "locale": "en", "text": "1Min", "value": 60},
+    {"name": "en '1d12h' (days and hours)", "kind": "duration", "locale": "en", "text": "1d12h", "value": 129600},
+    {
+      "name": "en '1d24h' (hours not below their carry after days)",
+      "kind": "duration",
+      "locale": "en",
+      "text": "1d24h",
+      "value": null
+    },
+    {
+      "name": "en '1h60min' (minutes not below their carry)",
+      "kind": "duration",
+      "locale": "en",
+      "text": "1h60min",
+      "value": null
+    },
+    {
+      "name": "en '1min60s' (seconds not below their carry)",
+      "kind": "duration",
+      "locale": "en",
+      "text": "1min60s",
+      "value": null
+    },
+    {
+      "name": "en '48h' (the first part may exceed its carry)",
+      "kind": "duration",
+      "locale": "en",
+      "text": "48h",
+      "value": 172800
+    },
+    {
+      "name": "en '30min1h' (units out of order)",
+      "kind": "duration",
+      "locale": "en",
+      "text": "30min1h",
+      "value": null
+    },
+    {"name": "en '1h1h' (a unit twice)", "kind": "duration", "locale": "en", "text": "1h1h", "value": null},
+    {"name": "en '30m' (m is not a unit)", "kind": "duration", "locale": "en", "text": "30m", "value": null},
+    {
+      "name": "en '30' (a bare number without the unit option)",
+      "kind": "duration",
+      "locale": "en",
+      "text": "30",
+      "value": null
+    },
+    {
+      "name": "en 'min30' (unit before the number)",
+      "kind": "duration",
+      "locale": "en",
+      "text": "min30",
+      "value": null
+    },
+    {"name": "en '-5min' (negative)", "kind": "duration", "locale": "en", "text": "-5min", "value": -300},
+    {"name": "en '-1h30min' (negative)", "kind": "duration", "locale": "en", "text": "-1h30min", "value": -5400},
+    {"name": "en '-1h30' (negative)", "kind": "duration", "locale": "en", "text": "-1h30", "value": -5400},
+    {"name": "sl '-1,5h' (negative)", "kind": "duration", "locale": "sl", "text": "-1,5h", "value": -5400},
+    {"name": "en '-0:45:30' (negative)", "kind": "duration", "locale": "en", "text": "-0:45:30", "value": -2730},
+    {"name": "en '-0s' (negative zero)", "kind": "duration", "locale": "en", "text": "-0s", "value": 0},
+    {"name": "en '--5min' (two signs)", "kind": "duration", "locale": "en", "text": "--5min", "value": null},
+    {"name": "en '+-5min' (two signs)", "kind": "duration", "locale": "en", "text": "+-5min", "value": null},
+    {"name": "en '-' (a sign alone)", "kind": "duration", "locale": "en", "options": {"unit": "min"}, "text": "-", "value": null},
+    {"name": "en '+5min' (plus sign)", "kind": "duration", "locale": "en", "text": "+5min", "value": null},
+    {"name": "en '1h 30min' (space inside)", "kind": "duration", "locale": "en", "text": "1h 30min", "value": null},
+    {
+      "name": "en '1h30' (hours and two-digit minutes)",
+      "kind": "duration",
+      "locale": "en",
+      "text": "1h30",
+      "value": 5400
+    },
+    {
+      "name": "en '1h05' (hours and zero-padded minutes)",
+      "kind": "duration",
+      "locale": "en",
+      "text": "1h05",
+      "value": 3900
+    },
+    {"name": "en '1h00' (hours and zero minutes)", "kind": "duration", "locale": "en", "text": "1h00", "value": 3600},
+    {
+      "name": "en '1h5' (hours and one-digit minutes)",
+      "kind": "duration",
+      "locale": "en",
+      "text": "1h5",
+      "value": null
+    },
+    {"name": "en '1h60' (hours and minute 60)", "kind": "duration", "locale": "en", "text": "1h60", "value": null},
+    {
+      "name": "en '1d1h30' (days before the hours-and-minutes form)",
+      "kind": "duration",
+      "locale": "en",
+      "text": "1d1h30",
+      "value": null
+    },
+    {"name": "en '1.5h' (decimal hours)", "kind": "duration", "locale": "en", "text": "1.5h", "value": 5400},
+    {"name": "en '1.25min' (decimal minutes)", "kind": "duration", "locale": "en", "text": "1.25min", "value": 75},
+    {"name": "en '0.1min' (a tenth of a minute)", "kind": "duration", "locale": "en", "text": "0.1min", "value": 6},
+    {"name": "en '1.5d' (decimal days)", "kind": "duration", "locale": "en", "text": "1.5d", "value": 129600},
+    {"name": "en '1.3s' (fraction of a second)", "kind": "duration", "locale": "en", "text": "1.3s", "value": null},
+    {"name": "en '0.5s' (half a second)", "kind": "duration", "locale": "en", "text": "0.5s", "value": null},
+    {
+      "name": "en '0.01min' (not a whole number of seconds)",
+      "kind": "duration",
+      "locale": "en",
+      "text": "0.01min",
+      "value": null
+    },
+    {"name": "en '1,5h' (decimal comma in en)", "kind": "duration", "locale": "en", "text": "1,5h", "value": null},
+    {
+      "name": "en '1.5h30min' (decimal part followed by another unit)",
+      "kind": "duration",
+      "locale": "en",
+      "text": "1.5h30min",
+      "value": null
+    },
+    {"name": "en '1:30' (clock hours and minutes)", "kind": "duration", "locale": "en", "text": "1:30", "value": 5400},
+    {
+      "name": "en '0:45:30' (clock with seconds)",
+      "kind": "duration",
+      "locale": "en",
+      "text": "0:45:30",
+      "value": 2730
+    },
+    {
+      "name": "en '100:00' (clock with many hours)",
+      "kind": "duration",
+      "locale": "en",
+      "text": "100:00",
+      "value": 360000
+    },
+    {"name": "en '1:60' (clock minute 60)", "kind": "duration", "locale": "en", "text": "1:60", "value": null},
+    {"name": "en '1:5' (clock one-digit minutes)", "kind": "duration", "locale": "en", "text": "1:5", "value": null},
+    {"name": "en '1:30:60' (clock second 60)", "kind": "duration", "locale": "en", "text": "1:30:60", "value": null},
+    {"name": "en ':30' (clock without hours)", "kind": "duration", "locale": "en", "text": ":30", "value": null},
+    {"name": "sl '1,5h' (decimal comma)", "kind": "duration", "locale": "sl", "text": "1,5h", "value": 5400},
+    {"name": "sl '0,5min' (half a minute)", "kind": "duration", "locale": "sl", "text": "0,5min", "value": 30},
+    {"name": "sl '1.5h' (decimal point in sl)", "kind": "duration", "locale": "sl", "text": "1.5h", "value": null},
+    {"name": "de '1,5h' (decimal comma)", "kind": "duration", "locale": "de", "text": "1,5h", "value": 5400},
+    {
+      "name": "en '30' (bare number with unit min)",
+      "kind": "duration",
+      "locale": "en",
+      "options": {"unit": "min"},
+      "text": "30",
+      "value": 1800
+    },
+    {
+      "name": "en '2' (bare number with unit h)",
+      "kind": "duration",
+      "locale": "en",
+      "options": {"unit": "h"},
+      "text": "2",
+      "value": 7200
+    },
+    {
+      "name": "en '1' (bare number with unit d)",
+      "kind": "duration",
+      "locale": "en",
+      "options": {"unit": "d"},
+      "text": "1",
+      "value": 86400
+    },
+    {
+      "name": "en '45' (bare number with unit s)",
+      "kind": "duration",
+      "locale": "en",
+      "options": {"unit": "s"},
+      "text": "45",
+      "value": 45
+    },
+    {
+      "name": "en '1h' (a unit overrides the unit option)",
+      "kind": "duration",
+      "locale": "en",
+      "options": {"unit": "min"},
+      "text": "1h",
+      "value": 3600
+    },
+    {
+      "name": "en '-30' (negative bare number)",
+      "kind": "duration",
+      "locale": "en",
+      "options": {"unit": "min"},
+      "text": "-30",
+      "value": -1800
+    },
+    {
+      "name": "en '30' (valueUnit alone does not read bare numbers)",
+      "kind": "duration",
+      "locale": "en",
+      "options": {"valueUnit": "min"},
+      "text": "30",
+      "value": null
+    }
+  ]
+}

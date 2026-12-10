@@ -1,0 +1,112 @@
+{
+  "cases": [
+    {
+      "name": "unterminated_quote",
+      "locale": "sl",
+      "error": {"code": "filtering.unterminated_quote", "position": 6, "params": {}},
+      "expect": "Narekovaj na mestu 7 ni zaprt."
+    },
+    {
+      "name": "invalid_regex",
+      "locale": "sl",
+      "error": {"code": "filtering.invalid_regex", "position": 5, "params": {}},
+      "expect": "Regularni izraz ni veljaven ali uporablja možnost, ki ni podprta."
+    },
+    {
+      "name": "invalid_regex in a record",
+      "locale": "sl",
+      "error": {"code": "filtering.invalid_regex", "path": "/where/all/0/value", "params": {}},
+      "expect": "Regularni izraz ni veljaven ali uporablja možnost, ki ni podprta."
+    },
+    {
+      "name": "missing_operand",
+      "locale": "sl",
+      "error": {"code": "filtering.missing_operand", "position": 0, "params": {}},
+      "expect": "Primerjava na mestu 1 nima vrednosti."
+    },
+    {
+      "name": "empty_range",
+      "locale": "sl",
+      "error": {"code": "filtering.empty_range", "position": 4, "params": {}},
+      "expect": "Razpon na mestu 5 nima ne začetka ne konca."
+    },
+    {
+      "name": "empty_value",
+      "locale": "sl",
+      "error": {"code": "filtering.empty_value", "position": 9, "params": {}},
+      "expect": "Za dvopičjem na mestu 10 ni vrednosti."
+    },
+    {
+      "name": "empty_negation",
+      "locale": "sl",
+      "error": {"code": "filtering.empty_negation", "position": 2, "params": {}},
+      "expect": "Za klicajem na mestu 3 ni iskalnega pojma."
+    },
+    {
+      "name": "unsupported_operator",
+      "locale": "sl",
+      "error": {"code": "filtering.unsupported_operator", "position": 6, "params": {"operator": "regex", "field": "Score"}},
+      "expect": "Polja Score ni mogoče iskati z operatorjem regex."
+    },
+    {
+      "name": "invalid_value",
+      "locale": "sl",
+      "error": {"code": "filtering.invalid_value", "position": 10, "params": {"value": "abc", "field": "Transfers"}},
+      "expect": "»abc« ni veljavna vrednost za polje Transfers."
+    },
+    {
+      "name": "invalid_record",
+      "locale": "sl",
+      "error": {"code": "filtering.invalid_record", "path": "/where", "params": {}},
+      "expect": "Filter ni veljaven."
+    },
+    {
+      "name": "unsupported_version",
+      "locale": "sl",
+      "error": {"code": "filtering.unsupported_version", "path": "/version", "params": {"version": 2}},
+      "expect": "Različica zapisa filtra 2 ni podprta."
+    },
+    {
+      "name": "unknown_field",
+      "locale": "sl",
+      "error": {"code": "filtering.unknown_field", "path": "/where/all/0/field", "params": {"field": "nope"}},
+      "expect": "Filter navaja neznano polje »nope«."
+    },
+    {
+      "name": "unsupported_kind",
+      "locale": "sl",
+      "error": {"code": "filtering.unsupported_kind", "path": "/where/all/0/kind", "params": {"kind": "text", "field": "Age"}},
+      "expect": "Polje Age ne more vsebovati vrednosti vrste text."
+    },
+    {
+      "name": "zone_required",
+      "locale": "sl",
+      "error": {"code": "filtering.zone_required", "position": 0, "params": {}},
+      "expect": "Za iskanje po datumu in času je potreben časovni pas."
+    },
+    {
+      "name": "unknown_zone",
+      "locale": "sl",
+      "error": {"code": "filtering.unknown_zone", "path": "/zone", "params": {"zone": "Mars/Olympus"}},
+      "expect": "Časovni pas »Mars/Olympus« ni znan."
+    },
+    {
+      "name": "too_long",
+      "locale": "sl",
+      "error": {"code": "filtering.too_long", "position": 1000, "params": {"limit": 1000}},
+      "expect": "Iskalno besedilo je daljše od 1000 znakov."
+    },
+    {
+      "name": "too_complex",
+      "locale": "sl",
+      "error": {"code": "filtering.too_complex", "path": "/where/all/500", "params": {"limit": 500}},
+      "expect": "Iskanje je preveč zapleteno; omejitev je 500."
+    },
+    {
+      "name": "collation_unavailable",
+      "locale": "sl",
+      "error": {"code": "filtering.collation_unavailable", "params": {"collation": "locale"}},
+      "expect": "Razvrščanje »locale« ni na voljo."
+    }
+  ]
+}

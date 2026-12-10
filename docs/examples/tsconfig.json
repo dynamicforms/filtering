@@ -1,0 +1,15 @@
+{
+  // The documentation examples, type-checked against the sources under the package's names.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@dynamicforms/filtering": ["../../ts/index.ts"],
+      "@dynamicforms/filtering/memory": ["../../ts/plugins/memory/index.ts"],
+      "@dynamicforms/filtering/vue-grid": ["../../ts/plugins/vue-grid/index.ts"],
+      "@dynamicforms/filtering/locales/*": ["../../dynamicforms_filtering/data/locales/*"]
+    }
+  },
+  "include": ["*.ts"],
+  "exclude": []
+}

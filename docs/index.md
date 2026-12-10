@@ -9,7 +9,7 @@ hero:
   tagline: A platform-agnostic JSON record for filters, a parser for filter text, human-readable descriptions and executors for Python and TypeScript.
   actions:
     - theme: brand
-      text: Get Started
+      text: Get started
       link: /guide/getting-started
     - theme: alt
       text: GitHub
@@ -21,7 +21,7 @@ features:
   - title: Text to filter
     details: A parser turns text such as walk:<30min transfers:<=1 into a filter record.
   - title: Descriptions
-    details: Every filter has a human-readable description, translated through vue-i18n-python on the backend.
+    details: Every record has a description in the user's language, the same in TypeScript and Python, from a vue-i18n catalogue shipped in English and Slovenian.
   - title: Executors as plugins
     details: In-memory filtering in Python and TypeScript, Django ORM and adorm Q objects, and fastapi-viewsets filter models, each an optional extra or entry point.
 ---

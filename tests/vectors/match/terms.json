@@ -1,0 +1,180 @@
+{
+  "cases": [
+    {
+      "name": "free text searches every field",
+      "fields": "persons",
+      "text": "bled",
+      "locale": "sl",
+      "rows": [
+        {"name": "Ana Novak", "city": "Bled", "age": 12, "tags": ["x"], "born": "2026-10-21"},
+        {"name": "Bor Kranjc", "city": "Kranj", "age": 40, "tags": ["y"], "born": "1990-01-01"}
+      ],
+      "expect": [0]
+    },
+    {
+      "name": "free text reads numbers",
+      "fields": "persons",
+      "text": "12",
+      "locale": "sl",
+      "rows": [
+        {"name": "Ana Novak", "city": "Bled", "age": 12, "tags": ["x"], "born": "2026-10-21"},
+        {"name": "Bor Kranjc", "city": "Kranj", "age": 40, "tags": ["y"], "born": "1990-01-01"}
+      ],
+      "expect": [0]
+    },
+    {
+      "name": "free text reads dates",
+      "fields": "persons",
+      "text": "21.10.2026",
+      "locale": "sl",
+      "rows": [
+        {"name": "Ana Novak", "city": "Bled", "age": 12, "tags": ["x"], "born": "2026-10-21"},
+        {"name": "Bor Kranjc", "city": "Kranj", "age": 40, "tags": ["y"], "born": "1990-01-01"}
+      ],
+      "expect": [0]
+    },
+    {
+      "name": "free text over several fields",
+      "fields": "persons",
+      "text": "kranj",
+      "locale": "sl",
+      "rows": [
+        {"name": "Ana Novak", "city": "Bled", "age": 12, "tags": ["x"], "born": "2026-10-21"},
+        {"name": "Bor Kranjc", "city": "Kranj", "age": 40, "tags": ["y"], "born": "1990-01-01"}
+      ],
+      "expect": [1]
+    },
+    {
+      "name": "every term must hold",
+      "fields": "persons",
+      "text": "ana bled",
+      "locale": "sl",
+      "rows": [
+        {"name": "Ana Novak", "city": "Bled", "age": 12, "tags": ["x"], "born": "2026-10-21"},
+        {"name": "Bor Kranjc", "city": "Kranj", "age": 40, "tags": ["y"], "born": "1990-01-01"}
+      ],
+      "expect": [0]
+    },
+    {
+      "name": "terms that hold in different rows select none",
+      "fields": "persons",
+      "text": "ana kranj",
+      "locale": "sl",
+      "rows": [
+        {"name": "Ana Novak", "city": "Bled", "age": 12, "tags": ["x"], "born": "2026-10-21"},
+        {"name": "Bor Kranjc", "city": "Kranj", "age": 40, "tags": ["y"], "born": "1990-01-01"}
+      ],
+      "expect": []
+    },
+    {
+      "name": "a prefix restricts the term to its fields",
+      "fields": "persons",
+      "text": "name:bled",
+      "locale": "sl",
+      "rows": [
+        {"name": "Ana Novak", "city": "Bled", "age": 12, "tags": ["x"], "born": "2026-10-21"},
+        {"name": "Bor Kranjc", "city": "Kranj", "age": 40, "tags": ["y"], "born": "1990-01-01"}
+      ],
+      "expect": []
+    },
+    {
+      "name": "a prefix on a number field",
+      "fields": "persons",
+      "text": "age:12",
+      "locale": "sl",
+      "rows": [
+        {"name": "Ana Novak", "city": "Bled", "age": 12, "tags": ["x"], "born": "2026-10-21"},
+        {"name": "Bor Kranjc", "city": "Kranj", "age": 40, "tags": ["y"], "born": "1990-01-01"}
+      ],
+      "expect": [0]
+    },
+    {
+      "name": "any alternative may hold",
+      "fields": "persons",
+      "text": "city:kranj;bled",
+      "locale": "sl",
+      "rows": [
+        {"name": "Ana Novak", "city": "Bled", "age": 12, "tags": ["x"], "born": "2026-10-21"},
+        {"name": "Bor Kranjc", "city": "Kranj", "age": 40, "tags": ["y"], "born": "1990-01-01"}
+      ],
+      "expect": [0, 1]
+    },
+    {
+      "name": "comparisons in alternatives",
+      "fields": "persons",
+      "text": "age:>50;<13",
+      "locale": "sl",
+      "rows": [
+        {"name": "Ana Novak", "city": "Bled", "age": 12, "tags": ["x"], "born": "2026-10-21"},
+        {"name": "Bor Kranjc", "city": "Kranj", "age": 40, "tags": ["y"], "born": "1990-01-01"}
+      ],
+      "expect": [0]
+    },
+    {
+      "name": "a free-text term that no field reads matches nothing",
+      "fields": "score",
+      "text": "abc",
+      "locale": "en",
+      "rows": [{"score": 1}, {}],
+      "expect": []
+    },
+    {
+      "name": "free text skips fields with search false",
+      "fields": "tickets",
+      "text": "secret",
+      "locale": "en",
+      "rows": [{"subject": "x", "note": "secret"}, {"subject": "secret", "note": "x"}],
+      "expect": [1]
+    },
+    {
+      "name": "a prefix reaches a field with search false",
+      "fields": "tickets",
+      "text": "note:secret",
+      "locale": "en",
+      "rows": [{"subject": "x", "note": "secret"}, {"subject": "secret", "note": "x"}],
+      "expect": [0]
+    },
+    {
+      "name": "a negated free-text term",
+      "fields": "persons",
+      "text": "!bled",
+      "locale": "sl",
+      "rows": [
+        {"name": "Ana Novak", "city": "Bled", "age": 12, "tags": ["x"], "born": "2026-10-21"},
+        {"name": "Bor Kranjc", "city": "Kranj", "age": 40, "tags": ["y"], "born": "1990-01-01"}
+      ],
+      "expect": [1]
+    },
+    {
+      "name": "a multi-kind field matches a date",
+      "fields": "trips",
+      "text": "departure:21.10.2026",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [{"departure": "2026-10-21T07:30:00Z"}, {"departure": "2026-10-22T07:30:00Z"}],
+      "expect": [0]
+    },
+    {
+      "name": "a multi-kind field matches a time of day",
+      "fields": "trips",
+      "text": "departure:<9:00",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [{"departure": "2026-10-21T06:30:00Z"}, {"departure": "2026-10-22T07:30:00Z"}],
+      "expect": [0]
+    },
+    {
+      "name": "a multi-kind field matches either kind",
+      "fields": "trips",
+      "text": "departure:9:00;2026",
+      "locale": "sl",
+      "zone": "Europe/Ljubljana",
+      "rows": [
+        {"departure": "2026-10-21T07:30:00Z"},
+        {"departure": "2025-10-22T07:00:00Z"},
+        {"departure": "2025-10-22T08:00:00Z"}
+      ],
+      "expect": [0, 1]
+    }
+  ]
+}

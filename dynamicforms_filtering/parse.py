@@ -194,6 +194,11 @@ class _Parser:
         kinds = (kind for definition in self.prefix_fields(body[:colon]) for kind in definition.kinds)
         return any(kind in _UNIT_KINDS for kind in kinds)
 
+    @staticmethod
+    def plain(tokens: list[_Token], index: int) -> bool:
+        """Whether `tokens[index]` exists and has no quoted or quote characters."""
+        return index < len(tokens) and not any(c.quoted or c.mark for c in tokens[index].chars)
+
     def join_units(self, tokens: list[_Token]) -> list[_Token]:
         """`tokens` with the spaces inside a unit sequence of a prefixed duration or relative term removed: a number
         and its unit (`walk:<5 min`), and the next number of a sequence after a larger unit (`walk:<1 h 30 min`)."""
@@ -209,13 +214,13 @@ class _Parser:
             while index + 1 < len(tokens):
                 following = tokens[index + 1]
                 last = chars[-1]
-                if last.quoted or last.mark or any(c.quoted or c.mark for c in following.chars):
+                if last.quoted or last.mark or not self.plain(tokens, index + 1):
                     break
                 text = _text(following.chars)
                 tail = "".join(c.ch for c in chars[-4:])
                 after_number = last.ch in "0123456789" and _UNIT_LEAD.match(text) is not None
                 if _DIGITS.fullmatch(text) is not None:
-                    unit = _UNIT_LEAD.match(_text(tokens[index + 2].chars)) if index + 2 < len(tokens) else None
+                    unit = _UNIT_LEAD.match(_text(tokens[index + 2].chars)) if self.plain(tokens, index + 2) else None
                 else:
                     unit = _NUMBER_LEAD.match(text)
                 after_unit = _follows(_ENDS_WITH_UNIT.search(tail), unit)

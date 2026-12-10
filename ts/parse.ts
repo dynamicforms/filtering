@@ -180,6 +180,11 @@ function follows(last: string | undefined, next: string | undefined): boolean {
   return UNIT_ORDER.indexOf(next.toLowerCase()) > UNIT_ORDER.indexOf(last.toLowerCase());
 }
 
+/** Whether the token has no quoted or quote characters. */
+function isPlain(token: Token): boolean {
+  return !token.entries.some((entry) => entry.quoted || entry.mark);
+}
+
 /** Whether the token is a term with a prefix that names a field of a kind in `UNIT_KINDS`. */
 function hasUnitPrefix(token: Token, context: TermContext): boolean {
   const body = syntaxAt(token.entries, 0, '!') ? token.entries.slice(1) : token.entries;
@@ -203,7 +208,7 @@ function joinUnits(tokens: readonly Token[], context: TermContext): Token[] {
     let end = token.end;
     while (index + 1 < tokens.length) {
       const next = tokens[index + 1];
-      if (next.entries.some((entry) => entry.quoted || entry.mark)) break;
+      if (!isPlain(next)) break;
       const last = entries[entries.length - 1];
       if (last.quoted || last.mark) break;
       const nextText = textOf(next.entries);
@@ -211,7 +216,7 @@ function joinUnits(tokens: readonly Token[], context: TermContext): Token[] {
       const afterNumber = /\d/u.test(last.ch) && UNIT_LEAD.test(nextText);
       const lastUnit = ENDS_WITH_UNIT.exec(tail)?.[1];
       const nextUnit = DIGITS.test(nextText)
-        ? index + 2 < tokens.length
+        ? index + 2 < tokens.length && isPlain(tokens[index + 2])
           ? UNIT_LEAD.exec(textOf(tokens[index + 2].entries))?.[1]
           : undefined
         : NUMBER_LEAD.exec(nextText)?.[1];

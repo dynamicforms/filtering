@@ -527,6 +527,210 @@
       }
     },
     {
+      "name": "a quoted unit after a number of a sequence is a word",
+      "text": "walk:1 h 30 \"min\"",
+      "locale": "en",
+      "fields": "unit-spaces",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {
+                  "field": "walk",
+                  "kind": "duration",
+                  "op": "eq",
+                  "value": 3600
+                }
+              ],
+              "term": {
+                "text": "walk:1 h",
+                "position": 0,
+                "fields": [
+                  "walk"
+                ]
+              }
+            },
+            {
+              "any": [
+                {
+                  "field": "walk",
+                  "kind": "duration",
+                  "op": "eq",
+                  "value": 1800
+                },
+                {
+                  "field": "name",
+                  "kind": "text",
+                  "op": "contains",
+                  "value": "30"
+                }
+              ],
+              "term": {
+                "text": "30",
+                "position": 9,
+                "fields": null
+              }
+            },
+            {
+              "any": [
+                {
+                  "field": "name",
+                  "kind": "text",
+                  "op": "contains",
+                  "value": "min"
+                }
+              ],
+              "term": {
+                "text": "\"min\"",
+                "position": 12,
+                "fields": null
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a quoted unit after a number of a sequence is a word (days and hours)",
+      "text": "walk:10 d 30 \"h\"",
+      "locale": "en",
+      "fields": "unit-spaces",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "any": [
+                {
+                  "field": "walk",
+                  "kind": "duration",
+                  "op": "eq",
+                  "value": 864000
+                }
+              ],
+              "term": {
+                "text": "walk:10 d",
+                "position": 0,
+                "fields": [
+                  "walk"
+                ]
+              }
+            },
+            {
+              "any": [
+                {
+                  "field": "walk",
+                  "kind": "duration",
+                  "op": "eq",
+                  "value": 1800
+                },
+                {
+                  "field": "name",
+                  "kind": "text",
+                  "op": "contains",
+                  "value": "30"
+                }
+              ],
+              "term": {
+                "text": "30",
+                "position": 10,
+                "fields": null
+              }
+            },
+            {
+              "any": [
+                {
+                  "field": "name",
+                  "kind": "text",
+                  "op": "contains",
+                  "value": "h"
+                }
+              ],
+              "term": {
+                "text": "\"h\"",
+                "position": 13,
+                "fields": null
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a unit in typographic quotes after a number of a sequence is a word",
+      "text": "!walk:<5 h 5 «min»",
+      "locale": "en",
+      "fields": "unit-spaces",
+      "record": {
+        "version": 1,
+        "locale": "en",
+        "where": {
+          "all": [
+            {
+              "not": {
+                "any": [
+                  {
+                    "field": "walk",
+                    "kind": "duration",
+                    "op": "lt",
+                    "value": 18000
+                  }
+                ],
+                "term": {
+                  "text": "!walk:<5 h",
+                  "position": 0,
+                  "fields": [
+                    "walk"
+                  ],
+                  "negated": true
+                }
+              }
+            },
+            {
+              "any": [
+                {
+                  "field": "walk",
+                  "kind": "duration",
+                  "op": "eq",
+                  "value": 300
+                },
+                {
+                  "field": "name",
+                  "kind": "text",
+                  "op": "contains",
+                  "value": "5"
+                }
+              ],
+              "term": {
+                "text": "5",
+                "position": 11,
+                "fields": null
+              }
+            },
+            {
+              "any": [
+                {
+                  "field": "name",
+                  "kind": "text",
+                  "op": "contains",
+                  "value": "min"
+                }
+              ],
+              "term": {
+                "text": "«min»",
+                "position": 13,
+                "fields": null
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
       "name": "an invalid unit sequence",
       "text": "walk:<5 min 70 s",
       "locale": "en",

@@ -51,7 +51,7 @@ describe('translatable', () => {
   });
 
   it('describes a record, an error and the help in English before translateStrings is called', () => {
-    expect(describeText('walk:<30 line:bus')).toBe('Walk < 30min and Line contains “bus”');
+    expect(describeText('walk:<30 line:bus')).toBe('Walk < 30 min and Line contains “bus”');
     const { error } = filtering.parse('walk:soon', { fields: FIELDS, locale: 'en-GB', zone: null });
     expect(filtering.errorText(error!, translate)).toBe('“soon” is not a valid value for Walk.');
     expect(filtering.help(FIELDS, translate)[2].items.at(-1)).toBe('Walk: a number without a unit is minutes.');
@@ -60,20 +60,20 @@ describe('translatable', () => {
   it('looks up the catalogue keys under the namespace', () => {
     translateStrings(dictionaryFunction(flatten(sl)), 'filtering');
 
-    expect(describeText('walk:<30 line:bus')).toBe('Walk < 30min in Line vsebuje »bus«');
+    expect(describeText('walk:<30 line:bus')).toBe('Walk < 30 min in Line vsebuje »bus«');
     expect(filtering.help(FIELDS, translate)[2].items.at(-1)).toBe('Walk: število brez enote pomeni minute.');
   });
 
   it('looks up the catalogue keys without the filtering prefix when there is no namespace', () => {
     translateStrings(dictionaryFunction({ 'describe.and': ' & ' }));
 
-    expect(describeText('walk:<30 line:bus')).toBe('Walk < 30min & Line contains “bus”');
+    expect(describeText('walk:<30 line:bus')).toBe('Walk < 30 min & Line contains “bus”');
   });
 
   it('falls back to the English text for a key the translation function does not have', () => {
     translateStrings(dictionaryFunction({ 'filtering.describe.and': ' in ' }), 'filtering');
 
-    expect(describeText('walk:<30 line:bus')).toBe('Walk < 30min in Line contains “bus”');
+    expect(describeText('walk:<30 line:bus')).toBe('Walk < 30 min in Line contains “bus”');
   });
 
   it('looks up a key of another namespace as it is', () => {
@@ -97,10 +97,10 @@ describe('translatable', () => {
     const dictionaries: Record<string, Record<string, string>> = { en: {}, sl: flatten(sl) };
     translateStrings((key, named) => dictionaryFunction(dictionaries[locale.value])(key, named), 'filtering');
     const description = computed(() => describeText('walk:<30 line:bus'));
-    expect(description.value).toBe('Walk < 30min and Line contains “bus”');
+    expect(description.value).toBe('Walk < 30 min and Line contains “bus”');
 
     locale.value = 'sl';
 
-    expect(description.value).toBe('Walk < 30min in Line vsebuje »bus«');
+    expect(description.value).toBe('Walk < 30 min in Line vsebuje »bus«');
   });
 });

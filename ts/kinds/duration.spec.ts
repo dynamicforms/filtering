@@ -2,7 +2,7 @@ import { Filtering } from '../filtering';
 import type { Condition, FieldDefinition, MatchContext } from '../types';
 import { foldCollation } from '../unicode';
 
-import { durationKind, formatDuration, parseDuration } from './duration';
+import { describeDuration, durationKind, formatDuration, parseDuration } from './duration';
 
 const filtering = new Filtering();
 
@@ -73,6 +73,18 @@ describe('formatDuration', () => {
   ])('%d s is %s and parses back', (seconds, text) => {
     expect(formatDuration(seconds)).toBe(text);
     expect(parseDuration(text, '.')).toBe(seconds);
+  });
+});
+
+describe('describeDuration', () => {
+  it.each([
+    [5400, undefined, '1 h 30 min'],
+    [90_061, undefined, '1 d 1 h 1 min 1 s'],
+    [-120, undefined, '-2 min'],
+    [0, undefined, '0 s'],
+    [0, 'min', '0 min'],
+  ])('%d s is %s', (seconds, zeroUnit, text) => {
+    expect(describeDuration(seconds, zeroUnit)).toBe(text);
   });
 });
 

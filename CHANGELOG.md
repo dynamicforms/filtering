@@ -6,6 +6,19 @@ file. One version number covers both packages.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.2] - 2026-12-10
+
+### Changed
+
+- Descriptions write a duration with a space between each number and its unit (`Walk ≥ 5 min`, `1 h 30 min from
+  now`) and zero in the field's `unit` (`Bus > 0 min`), without one in seconds (`0 s`). `format` keeps the filter text
+  form (`1h30min`). The help item `filtering.help.kinds.duration.items.units` mentions the spaced form.
+
+### Added
+
+- After the column name of a `duration`, `date`, `datetime` or `time` field, spaces may separate a number from its
+  unit and a unit from the next number: `walk:<5 min`, `walk:<1 h 30 min`, `arrival:>-10 min`.
+
 ## [0.0.1] - 2026-12-09
 
 ### Added

@@ -5,7 +5,7 @@ from decimal import Decimal
 import pytest
 
 from ..filtering import DEFAULT
-from .duration import format_duration, read_duration, row_seconds, whole_seconds
+from .duration import describe_duration, format_duration, read_duration, row_seconds, whole_seconds
 
 
 @pytest.mark.parametrize(
@@ -71,6 +71,14 @@ def test_format_is_the_unit_sequence_without_zero_parts():
     assert format_duration(-5400) == "-1h30min"
     assert DEFAULT.read("duration", format_duration(-120), "sl") == -120
     assert DEFAULT.read("duration", format_duration(90000), "sl") == 90000
+
+
+def test_description_has_a_space_between_number_and_unit():
+    assert describe_duration(5400) == "1 h 30 min"
+    assert describe_duration(90061) == "1 d 1 h 1 min 1 s"
+    assert describe_duration(-120) == "-2 min"
+    assert describe_duration(0) == "0 s"
+    assert describe_duration(0, "min") == "0 min"
 
 
 def test_row_seconds():

@@ -162,16 +162,25 @@
       "fields": "length",
       "locale": "en",
       "text": "length:1h30;90min",
-      "expect": "Length is 1h30min"
+      "expect": "Length is 1 h 30 min"
     },
-    {"name": "days", "fields": "length", "locale": "en", "text": "length:>48h", "expect": "Length > 2d"},
-    {"name": "a negative duration", "fields": "length", "locale": "en", "text": "length:<-90s", "expect": "Length < -1min30s"},
+    {"name": "days", "fields": "length", "locale": "en", "text": "length:>48h", "expect": "Length > 2 d"},
+    {"name": "a negative duration", "fields": "length", "locale": "en", "text": "length:<-90s", "expect": "Length < -1 min 30 s"},
+    {"name": "zero in the field's unit", "fields": "length-min", "locale": "en", "text": "walk:>0", "expect": "Walk > 0 min"},
+    {"name": "zero without a field unit", "fields": "length", "locale": "en", "text": "length:>0min", "expect": "Length > 0 s"},
+    {
+      "name": "spaced units",
+      "fields": "length-min",
+      "locale": "en",
+      "text": "walk:1 h 30 min..2 h",
+      "expect": "Walk is between 1 h 30 min and 2 h"
+    },
     {
       "name": "a range of signed durations",
       "fields": "length",
       "locale": "en",
       "text": "length:-5min..5min",
-      "expect": "Length is between -5min and 5min"
+      "expect": "Length is between -5 min and 5 min"
     },
     {
       "name": "the journey example in en",
@@ -198,7 +207,7 @@
           ]
         }
       },
-      "expect": "Walking time < 30min and Transfers ≤ 1 and Arrival < 9:00am"
+      "expect": "Walking time < 30 min and Transfers ≤ 1 and Arrival < 9:00am"
     },
     {
       "name": "12-hour times",

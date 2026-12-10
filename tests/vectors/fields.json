@@ -148,5 +148,10 @@
     {"name": "f24", "label": "Field 24", "kind": "text"},
     {"name": "f25", "label": "Field 25", "kind": "text"},
     {"name": "f26", "label": "Field 26", "kind": "text"}
+  ],
+  "unit-spaces": [
+    {"name": "walk", "label": "Walk", "kind": "duration", "options": {"unit": "min"}},
+    {"name": "at", "label": "At", "kind": "datetime"},
+    {"name": "name", "label": "Name", "kind": "text"}
   ]
 }

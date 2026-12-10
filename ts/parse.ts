@@ -166,6 +166,66 @@ function needsZone(node: FilterNode, filtering: Filtering): boolean {
   return ('all' in node ? node.all : node.any).some((child) => needsZone(child, filtering));
 }
 
+/** Kinds whose operands are unit sequences: durations and relative offsets. */
+const UNIT_KINDS: ReadonlySet<string> = new Set(['duration', 'date', 'datetime', 'time']);
+const UNIT_LEAD = /^([mM][iI][nN]|[dDhHsS])(?![A-Za-z])/u;
+const NUMBER_LEAD = /^\d+([mM][iI][nN]|[dDhHsS])(?![A-Za-z])/u;
+const ENDS_WITH_UNIT = /\d([mM][iI][nN]|[dDhHsS])$/u;
+const DIGITS = /^\d+$/u;
+const UNIT_ORDER = ['d', 'h', 'min', 's'];
+
+/** Whether unit `next` comes after unit `last` in a sequence (`h` after `d`); undefined units never do. */
+function follows(last: string | undefined, next: string | undefined): boolean {
+  if (last === undefined || next === undefined) return false;
+  return UNIT_ORDER.indexOf(next.toLowerCase()) > UNIT_ORDER.indexOf(last.toLowerCase());
+}
+
+/** Whether the token is a term with a prefix that names a field of a kind in `UNIT_KINDS`. */
+function hasUnitPrefix(token: Token, context: TermContext): boolean {
+  const body = syntaxAt(token.entries, 0, '!') ? token.entries.slice(1) : token.entries;
+  const prefix = matchPrefix(body, context);
+  return prefix !== null && prefix.fields.some((field) => kindsOf(field).some((kind) => UNIT_KINDS.has(kind)));
+}
+
+/**
+ * The tokens with the spaces inside a unit sequence of a prefixed duration or relative term removed: a number and its
+ * unit (`walk:<5 min`), and the next number of a sequence after a larger unit (`walk:<1 h 30 min`).
+ */
+function joinUnits(tokens: readonly Token[], context: TermContext): Token[] {
+  const joined: Token[] = [];
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index];
+    if (!hasUnitPrefix(token, context)) {
+      joined.push(token);
+      continue;
+    }
+    let entries = token.entries;
+    let end = token.end;
+    while (index + 1 < tokens.length) {
+      const next = tokens[index + 1];
+      if (next.entries.some((entry) => entry.quoted || entry.mark)) break;
+      const last = entries[entries.length - 1];
+      if (last.quoted || last.mark) break;
+      const nextText = textOf(next.entries);
+      const tail = textOf(entries.slice(-4));
+      const afterNumber = /\d/u.test(last.ch) && UNIT_LEAD.test(nextText);
+      const lastUnit = ENDS_WITH_UNIT.exec(tail)?.[1];
+      const nextUnit = DIGITS.test(nextText)
+        ? index + 2 < tokens.length
+          ? UNIT_LEAD.exec(textOf(tokens[index + 2].entries))?.[1]
+          : undefined
+        : NUMBER_LEAD.exec(nextText)?.[1];
+      const afterUnit = follows(lastUnit, nextUnit);
+      if (!afterNumber && !afterUnit) break;
+      entries = [...entries, ...next.entries];
+      end = next.end;
+      index++;
+    }
+    joined.push({ entries, start: token.start, end });
+  }
+  return joined;
+}
+
 interface Candidate {
   error: FilteringErrorObject;
   position: number;
@@ -286,7 +346,7 @@ export function parseText(
     kindContext: { locale, conventions: filtering.conventions(locale), zone, filtering },
   };
   const { tokens, unterminated } = tokenize(cps);
-  const complete = unterminated === null ? tokens : tokens.slice(0, -1);
+  const complete = joinUnits(unterminated === null ? tokens : tokens.slice(0, -1), context);
   const terms: FilterNode[] = [];
   let conditions = 0;
   try {

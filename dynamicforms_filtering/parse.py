@@ -1,5 +1,7 @@
 """The text-to-record parser of the search syntax (docs/guide/syntax.md)."""
 
+import re
+
 from dataclasses import dataclass
 from typing import Any, NamedTuple, TYPE_CHECKING
 
@@ -101,6 +103,22 @@ def _split(chars: list[_Char]) -> list[list[_Char]]:
     return [part for part in parts if _content(part)]
 
 
+# Kinds whose operands are unit sequences: durations and relative offsets.
+_UNIT_KINDS = frozenset(("duration", "date", "datetime", "time"))
+_UNIT_LEAD = re.compile(r"(min|[dhs])(?![a-z])", re.IGNORECASE | re.ASCII)
+_NUMBER_LEAD = re.compile(r"[0-9]+(min|[dhs])(?![a-z])", re.IGNORECASE | re.ASCII)
+_ENDS_WITH_UNIT = re.compile(r"[0-9](min|[dhs])$", re.IGNORECASE | re.ASCII)
+_DIGITS = re.compile(r"[0-9]+")
+_UNIT_ORDER = ("d", "h", "min", "s")
+
+
+def _follows(last: re.Match | None, following: re.Match | None) -> bool:
+    """Whether the unit of `following` comes after the unit of `last` in a sequence (`h` after `d`)."""
+    if last is None or following is None:
+        return False
+    return _UNIT_ORDER.index(following[1].lower()) > _UNIT_ORDER.index(last[1].lower())
+
+
 class _Parser:
     def __init__(self, filtering: "Filtering", text: str, fields: tuple[FieldDefinition, ...], context: KindContext):
         self.filtering = filtering
@@ -165,6 +183,49 @@ class _Parser:
             for definition in self.fields
             if definition.label and any(matches(name) for name in (definition.label, *definition.aliases) if name)
         ]
+
+    def has_unit_prefix(self, token: _Token) -> bool:
+        """Whether `token` is a term with a prefix that names a field of a kind in `_UNIT_KINDS`."""
+        chars = token.chars
+        body = chars[1:] if chars and chars[0].syntax("!") else chars
+        colon = self.colon(body)
+        if colon is None:
+            return False
+        kinds = (kind for definition in self.prefix_fields(body[:colon]) for kind in definition.kinds)
+        return any(kind in _UNIT_KINDS for kind in kinds)
+
+    def join_units(self, tokens: list[_Token]) -> list[_Token]:
+        """`tokens` with the spaces inside a unit sequence of a prefixed duration or relative term removed: a number
+        and its unit (`walk:<5 min`), and the next number of a sequence after a larger unit (`walk:<1 h 30 min`)."""
+        joined: list[_Token] = []
+        index = 0
+        while index < len(tokens):
+            token = tokens[index]
+            if not self.has_unit_prefix(token):
+                joined.append(token)
+                index += 1
+                continue
+            chars, end = token.chars, token.end
+            while index + 1 < len(tokens):
+                following = tokens[index + 1]
+                last = chars[-1]
+                if last.quoted or last.mark or any(c.quoted or c.mark for c in following.chars):
+                    break
+                text = _text(following.chars)
+                tail = "".join(c.ch for c in chars[-4:])
+                after_number = last.ch in "0123456789" and _UNIT_LEAD.match(text) is not None
+                if _DIGITS.fullmatch(text) is not None:
+                    unit = _UNIT_LEAD.match(_text(tokens[index + 2].chars)) if index + 2 < len(tokens) else None
+                else:
+                    unit = _NUMBER_LEAD.match(text)
+                after_unit = _follows(_ENDS_WITH_UNIT.search(tail), unit)
+                if not after_number and not after_unit:
+                    break
+                chars, end = [*chars, *following.chars], following.end
+                index += 1
+            joined.append(_Token(chars, token.start, end))
+            index += 1
+        return joined
 
     def term(self, token: _Token) -> Node | None:
         chars = token.chars
@@ -302,7 +363,7 @@ def parse_text(
     nodes: list[Node] = []
     conditions = 0
     try:
-        for token in tokens:
+        for token in parser.join_units(tokens):
             node = parser.term(token)
             if node is None:
                 continue

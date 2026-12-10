@@ -95,7 +95,12 @@ Each section is a heading (`<h3>`, or the level of `helpHeadingLevel`) followed 
 ## Accessibility and keyboard
 
 - The input is labelled by `label` and described by the message row (`aria-describedby`); it has
-  `aria-invalid="true"` while the text has an error.
+  `aria-invalid="true"` while the text has an error. The message row is not a live region: its description changes
+  with every keystroke, and a screen reader reads it with the input.
+- Enter announces the applied text once through a polite status region (`role="status"`, visually hidden): the
+  description of the applied record, or the error text of a text with an error. Enter announces it again when the
+  text is applied unchanged. An empty text, the `live` debounce and the clear button announce nothing; a change of the
+  text empties the status region.
 - The help button is a button in the tab order, named `filtering.input.help`; Enter and Space on it open the help
   and do not apply the text.
 - Enter in the input applies the text; Enter while an input method composes text does not.

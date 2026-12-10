@@ -6,7 +6,19 @@ import {
   vuetifyInputsSettingsKey,
 } from '@dynamicforms/vuetify-inputs';
 import { modal } from '@dynamicforms/vuetify-modal-form-kit';
-import { computed, defineComponent, h, inject, onBeforeUnmount, type PropType, ref, watch } from 'vue';
+import {
+  type ComponentPublicInstance,
+  computed,
+  defineComponent,
+  h,
+  inject,
+  onBeforeUnmount,
+  onMounted,
+  onUpdated,
+  type PropType,
+  ref,
+  watch,
+} from 'vue';
 import { CachedIcon } from 'vue-cached-icon';
 import { VBtn, VTextField } from 'vuetify/components';
 
@@ -37,6 +49,14 @@ function vuetifyDensity(density: FieldDensity | undefined) {
 function recordKey(record: FilterRecord | null | undefined): string {
   return record ? stringifyRecord(record) : '';
 }
+
+/** Hidden from view, kept in the accessibility tree. */
+const VISUALLY_HIDDEN =
+  'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);' +
+  'white-space:nowrap;border:0';
+
+/** Milliseconds between emptying the status and writing the announcement, so a repeated text is announced again. */
+const ANNOUNCE_DELAY = 100;
 
 /**
  * A text input for filter text. It parses the text against `fields`, shows the description of the
@@ -147,26 +167,62 @@ export const DfFilterInput = defineComponent({
       emitRecord(null);
     }
 
-    function onKeydown(event: KeyboardEvent) {
-      // Enter on the help button bubbles here; it stays the button's.
-      if (event.key !== 'Enter' || event.isComposing || !(event.target instanceof HTMLInputElement)) return;
-      event.preventDefault();
-      applyText(true);
-    }
-
     const errorMessage = computed(() => {
       const { error } = parsed.value;
       return error ? instance.value.errorText(error, t) : undefined;
+    });
+
+    const description = computed(() => {
+      const { record } = parsed.value;
+      return record ? instance.value.describe(record, props.fields, t) : undefined;
     });
 
     const message = computed(() => {
       const { record } = parsed.value;
       if (!text.value.trim()) return props.hint ?? t('filtering.input.hint');
       if (!record) return undefined;
-      const description = instance.value.describe(record, props.fields, t);
       const pending = props.apply === 'enter' && recordKey(record) !== recordKey(applied.value);
-      return pending ? t('filtering.input.pressEnter', { description }) : description;
+      return pending ? t('filtering.input.pressEnter', { description: description.value }) : description.value;
     });
+
+    const announcement = ref('');
+    let announceTimer: ReturnType<typeof setTimeout> | undefined;
+
+    /** Writes `content` into the status region; emptied first, so the same content is announced again. */
+    function announce(content: string | undefined) {
+      clearTimeout(announceTimer);
+      announcement.value = '';
+      if (!content) return;
+      announceTimer = setTimeout(() => {
+        announcement.value = content;
+      }, ANNOUNCE_DELAY);
+    }
+    onBeforeUnmount(() => clearTimeout(announceTimer));
+    watch(text, () => announce(undefined));
+
+    /** Applies the text as Enter does and announces the applied description or the error. */
+    function submit() {
+      applyText(true);
+      announce(errorMessage.value ?? description.value);
+    }
+
+    function onKeydown(event: KeyboardEvent) {
+      // Enter on the help button bubbles here; it stays the button's.
+      if (event.key !== 'Enter' || event.isComposing || !(event.target instanceof HTMLInputElement)) return;
+      event.preventDefault();
+      submit();
+    }
+
+    // The message row describes the input (aria-describedby) and changes on every keystroke, so it is no live region:
+    // `announce` reports an applied text once.
+    const field = ref<ComponentPublicInstance | null>(null);
+    function silenceMessages() {
+      const details = (field.value?.$el as Element | undefined)?.querySelector('.v-input__details');
+      details?.removeAttribute('role');
+      details?.removeAttribute('aria-live');
+    }
+    onMounted(silenceMessages);
+    onUpdated(silenceMessages);
 
     function showHelp() {
       const html = filterInputHelpHtml(props.fields, t, instance.value, props.helpHeadingLevel);
@@ -177,6 +233,7 @@ export const DfFilterInput = defineComponent({
       h(
         VTextField,
         {
+          ref: field,
           class: 'df-component df-filter-input',
           modelValue: text.value,
           label: props.label ?? t('filtering.input.label'),
@@ -196,7 +253,12 @@ export const DfFilterInput = defineComponent({
         },
         {
           'prepend-inner': () => h(CachedIcon, { name: 'mdi-magnify' }),
-          'append-inner': () =>
+          'append-inner': () => [
+            h(
+              'span',
+              { class: 'df-filter-input-status', role: 'status', 'aria-live': 'polite', style: VISUALLY_HIDDEN },
+              announcement.value,
+            ),
             h(
               VBtn,
               {
@@ -212,6 +274,7 @@ export const DfFilterInput = defineComponent({
               },
               () => h(CachedIcon, { name: 'mdi-help-circle-outline' }),
             ),
+          ],
         },
       );
   },

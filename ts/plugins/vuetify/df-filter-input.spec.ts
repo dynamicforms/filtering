@@ -93,6 +93,67 @@ describe('DfFilterInput', () => {
     wrapper.unmount();
   });
 
+  it('keeps the message row out of live regions', async () => {
+    const wrapper = mountInput();
+    const row = document.getElementById(wrapper.find('input').attributes('aria-describedby')!)!;
+
+    await type(wrapper, 'who:ana');
+    await type(wrapper, 'age:>soon');
+    expect(row.getAttribute('role')).toBeNull();
+    expect(row.getAttribute('aria-live')).toBeNull();
+    expect(row.closest('[aria-live], [role="alert"], [role="status"]')).toBeNull();
+    wrapper.unmount();
+  });
+
+  it('announces the applied description or the error once after Enter', async () => {
+    vi.useFakeTimers();
+    const wrapper = mountInput();
+    const status = () => wrapper.find('[role="status"]');
+
+    expect(status().attributes('aria-live')).toBe('polite');
+    await type(wrapper, 'who:ana');
+    await vi.runAllTimersAsync();
+    expect(status().text()).toBe('');
+
+    await pressEnter(wrapper);
+    expect(status().text()).toBe('');
+    await vi.runAllTimersAsync();
+    expect(status().text()).toBe(describeRecord(recordOf('who:ana'), FIELDS, t));
+
+    await type(wrapper, 'who:anabel');
+    await vi.runAllTimersAsync();
+    expect(status().text()).toBe('');
+
+    await type(wrapper, 'age:>soon');
+    await pressEnter(wrapper);
+    await vi.runAllTimersAsync();
+    const { error } = parse('age:>soon', { fields: FIELDS, locale: LOCALE, zone: null });
+    expect(status().text()).toBe(errorText(error!, t));
+
+    await pressEnter(wrapper);
+    await nextTick();
+    expect(status().text()).toBe('');
+    await vi.runAllTimersAsync();
+    expect(status().text()).toBe(errorText(error!, t));
+
+    await type(wrapper, '');
+    await pressEnter(wrapper);
+    await vi.runAllTimersAsync();
+    expect(status().text()).toBe('');
+    wrapper.unmount();
+  });
+
+  it('announces nothing when the live debounce applies the text', async () => {
+    vi.useFakeTimers();
+    const wrapper = mountInput({ apply: 'live', debounce: 10 });
+
+    await type(wrapper, 'who:ana');
+    await vi.runAllTimersAsync();
+    expect(emittedRecords(wrapper)).toEqual([recordOf('who:ana')]);
+    expect(wrapper.find('[role="status"]').text()).toBe('');
+    wrapper.unmount();
+  });
+
   it('describes a parsed text and applies it on Enter', async () => {
     const wrapper = mountInput();
     const description = describeRecord(recordOf('who:ana age:>30'), FIELDS, t);

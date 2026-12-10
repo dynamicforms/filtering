@@ -71,43 +71,51 @@ the viewset answers 500. Install the extra or pass `collation="fold"`. `query.fl
 
 ## Errors while the query runs
 
-A database executor builds the query; the database runs it later, when the viewset reads the page or the count. An
-error the database raises then (a regular expression PostgreSQL refuses, re-raised by `regex_errors()` of
-[adorm](./adorm.md) or [Django](./django.md) as `FilteringError` `invalid_regex`) is outside `apply_filtering`. The
-context manager `filtering_errors(query)` re-raises a `FilteringError` of its block as the same 422 response
-`apply_filtering` gives: the error under the parameter of `query.fltr` it belongs to, with that parameter's value as
-`input` of the `RequestValidationError`. `filtering.invalid_regex` belongs to the first record (`filter`, then `q`)
-with a `regex` condition, any other error to the first record with conditions. `filtering.collation_unavailable` and
-an error of a request without such a record propagate unchanged.
+A database executor builds the query; the database runs it later, where the viewset reads the records: `take_page` and
+`count_records` of a paginated list, the cursor page, `land()` of a plain list (and of a stage that sorts or filters
+in memory), `land_lookup` of a lookup. An error the database raises then (a regular expression PostgreSQL refuses,
+re-raised by `regex_errors()` of [adorm](./adorm.md) or [Django](./django.md) as `FilteringError` `invalid_regex`) is
+outside `apply_filtering`. The context manager `filtering_errors(query)` re-raises a `FilteringError` of its block as
+the same 422 response `apply_filtering` gives: the error under the parameter of `query.fltr` it belongs to, with that
+parameter's value as `input` of the `RequestValidationError`. `filtering.invalid_regex` belongs to the first record
+(`filter`, then `q`) with a `regex` condition, any other error to the first record with conditions.
+`filtering.collation_unavailable` and an error of a request without such a record propagate unchanged.
+
+`get_list(context, query)` runs the whole list pipeline of every shape and `get_lookup(context, query)` the whole
+lookup pipeline, so a block around each covers every read:
 
 ```python
 from adorm import atomic
 from dynamicforms_filtering.adorm import regex_errors
 from dynamicforms_filtering.fastapi_viewsets import apply_filtering, filtering_errors, filtering_params
 from fastapi_viewsets.backends.adorm import AdormViewSet
-from fastapi_viewsets.mixins import PaginatedListMixin
+from fastapi_viewsets.mixins import LookupMixin, PaginatedListMixin
 
 Params = filtering_params(FIELDS, text=True)
 
 
-class JourneyViewSet(AdormViewSet[int, Journey], PaginatedListMixin[Journey, Params]):
+class JourneyViewSet(AdormViewSet[int, Journey], PaginatedListMixin[Journey, Params], LookupMixin[Params, Journey]):
     async def apply_filter(self, context, query, records):
         records = await apply_filtering(query, records, FIELDS, BINDINGS)
         return await super().apply_filter(context, query, records)
 
-    async def take_page(self, query, records):
-        with filtering_errors(query), regex_errors():
-            async with atomic():
-                return await super().take_page(query, records)
+    async def apply_lookup_filter(self, context, query, records):
+        return await apply_filtering(query, records, FIELDS, BINDINGS)
 
-    async def count_records(self, context, query, records):
+    async def get_list(self, context, query):
         with filtering_errors(query), regex_errors():
             async with atomic():
-                return await super().count_records(context, query, records)
+                return await super().get_list(context, query)
+
+    async def get_lookup(self, context, query):
+        with filtering_errors(query), regex_errors():
+            async with atomic():
+                return await super().get_lookup(context, query)
 ```
 
 `regex_errors()` sits inside `filtering_errors(query)`, so the `FilteringError` it raises reaches `filtering_errors`;
-`atomic()` keeps the failed statement from aborting the request's transaction on PostgreSQL.
+`atomic()` keeps the failed statement from aborting the request's transaction on PostgreSQL. A lookup filtered by
+`apply_filtering` takes the model of `filtering_params` as its filter model.
 
 ## Client
 

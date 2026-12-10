@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - fastapi-viewsets plugin: `filtering_errors(query)`, a context manager that turns a `FilteringError` raised while the
-  filtered query runs (`regex_errors()` in `take_page` or `count_records`) into the 422 response of `apply_filtering`
+  filtered query runs (`regex_errors()` around `get_list` or `get_lookup`) into the 422 response of `apply_filtering`
   at the parameter the error belongs to.
 - `DfFilterInput` announces an applied text once, after Enter, through a polite status region: the description of
   the applied record or the error text.

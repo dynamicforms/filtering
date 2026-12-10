@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from fastapi_viewsets.collection_viewset import CollectionViewSet
 from fastapi_viewsets.decorators import route_viewset
 from fastapi_viewsets.list_query import ListQuery
-from fastapi_viewsets.mixins import ListMixin, PaginatedListMixin
+from fastapi_viewsets.mixins import ListMixin, LookupMixin, PaginatedListMixin
 from pydantic import BaseModel, Field
 
 from .errors import error, FilteringError
@@ -294,9 +294,9 @@ def _refuse_regex(query: ListQuery) -> None:
         raise FilteringError(error("invalid_regex"))
 
 
-class RefusingTrackViewSet(CollectionViewSet[int, Track], PaginatedListMixin[Track, Params]):
-    """Reads the page and the count through a database that refuses every regular expression, as `regex_errors()`
-    reports it."""
+class RefusingViewSet(CollectionViewSet[int, Track]):
+    """Reads the records through a database that refuses every regular expression, as `regex_errors()` reports it:
+    the page, the count, the landed list and the landed lookup."""
 
     def __init__(self):
         super().__init__(container=dict(TRACKS), pk_field="id")
@@ -305,35 +305,73 @@ class RefusingTrackViewSet(CollectionViewSet[int, Track], PaginatedListMixin[Tra
         records = await apply_filtering(query, records, FIELDS)
         return await super().apply_filter(context, query, records)
 
-    async def take_page(self, query, records):
+    async def get_list(self, context, query):
         with filtering_errors(query):
-            _refuse_regex(query)
-            return await super().take_page(query, records)
+            return await super().get_list(context, query)
+
+    async def take_page(self, query, records):
+        _refuse_regex(query)
+        return await super().take_page(query, records)
 
     async def count_records(self, context, query, records):
+        _refuse_regex(query)
+        return await super().count_records(context, query, records)
+
+    async def land(self, query, records):
+        _refuse_regex(query)
+        return await super().land(query, records)
+
+
+class RefusingPaginatedViewSet(RefusingViewSet, PaginatedListMixin[Track, Params]):
+    pass
+
+
+class RefusingPlainViewSet(RefusingViewSet, ListMixin[Track, Params]):
+    pass
+
+
+class RefusingLookupViewSet(CollectionViewSet[int, Track], LookupMixin[Params, Track]):
+    def __init__(self):
+        super().__init__(container=dict(TRACKS), pk_field="id")
+
+    async def perform_lookup(self, _context):
+        return list(TRACKS.values())
+
+    async def apply_lookup_filter(self, _context, query, records):
+        return await apply_filtering(query, records, FIELDS)
+
+    async def get_lookup(self, context, query):
         with filtering_errors(query):
-            _refuse_regex(query)
-            return await super().count_records(context, query, records)
+            return await super().get_lookup(context, query)
+
+    async def land_lookup(self, query, records):
+        _refuse_regex(query)
+        return await super().land_lookup(query, records)
 
 
 def refusing_client() -> TestClient:
     app = FastAPI()
     router = APIRouter()
-    route_viewset(router, base_path="/refusing-tracks", pk_field_name="id")(RefusingTrackViewSet)
+    route_viewset(router, base_path="/paginated", pk_field_name="id")(RefusingPaginatedViewSet)
+    route_viewset(router, base_path="/plain", pk_field_name="id")(RefusingPlainViewSet)
+    route_viewset(router, base_path="/choices", pk_field_name="id")(RefusingLookupViewSet)
     app.include_router(router)
     return TestClient(app)
 
 
-def test_an_error_while_the_query_runs_is_a_field_error_on_its_parameter():
+@pytest.mark.parametrize("path", ["/paginated", "/plain", "/choices/lookup"])
+def test_an_error_while_the_query_runs_is_a_field_error_on_its_parameter(path):
     tracks = refusing_client()
     where = {"field": "title", "kind": "text", "op": "regex", "value": "^blue"}
-    found = field_error(tracks.get("/refusing-tracks", params={"filter": record(where)}), "filter")
+    found = field_error(tracks.get(path, params={"filter": record(where)}), "filter")
     assert found["code"] == "filtering.invalid_regex"
     assert found["detail"]
-    response = tracks.get("/refusing-tracks", params={"filter": record(None), "q": "title:/^blue/", "locale": "en"})
+    response = tracks.get(path, params={"filter": record(None), "q": "title:/^blue/", "locale": "en"})
     assert field_error(response, "q")["code"] == "filtering.invalid_regex"
-    response = tracks.get("/refusing-tracks", params={"q": "blue", "locale": "en"})
+    response = tracks.get(path, params={"q": "blue", "locale": "en"})
     assert response.status_code == 200, response.json()
+    rows = response.json()
+    assert [row["id"] for row in (rows["results"] if path == "/paginated" else rows)] == [1, 2]
 
 
 def _raised_by(query: ListQuery, code: str, **params) -> BaseException:

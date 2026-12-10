@@ -367,11 +367,9 @@ def _error_parameter(params: FilteringParams, found: ErrorObject) -> str | None:
 
 @contextmanager
 def filtering_errors(query: ListQuery) -> Iterator[None]:
-    """Re-raises a `FilteringError` of the block as the `RequestValidationError` `apply_filtering` raises: 422 at the
-    parameter of `query.fltr` the error belongs to, with that parameter's value as input. For errors the database
-    raises while the filtered query runs (`regex_errors()` in `take_page` or `count_records`). `invalid_regex` belongs
-    to the first record with a `regex` condition, any other error to the first record with conditions. The
-    `FilteringError` propagates unchanged for `collation_unavailable` and when `query.fltr` has no such record."""
+    """Re-raises a `FilteringError` of the block as a 422 `RequestValidationError` at a parameter of `query.fltr`,
+    with that parameter's value as input: `invalid_regex` at the first record with a `regex` condition, any other code
+    at the first record with conditions. `collation_unavailable` and an error without such a record propagate."""
     try:
         yield
     except FilteringError as failure:
@@ -381,7 +379,7 @@ def filtering_errors(query: ListQuery) -> Iterator[None]:
         parameter = _error_parameter(params, failure.error)
         if parameter is None:
             raise
-        raise RequestValidationError([_request_error(parameter, getattr(params, parameter), failure)]) from failure
+        raise RequestValidationError([_request_error(parameter, getattr(params, parameter), failure)]) from None
 
 
 def _request_error(parameter: str, value: Any, failure: FilteringError) -> dict[str, Any]:

@@ -42,7 +42,7 @@ packages, not the record format.
 | **canonical value** | The JSON value a condition carries for its kind; one value has exactly one canonical form. |
 | **period** | A canonical value that denotes a half-open interval `[start, end)`: a date pattern (`2026-08`) or a time of day (`09:00`). |
 | **filter text** | The text a user types ([Search syntax](docs/guide/syntax.md)). |
-| **term** | One word of filter text, parsed: optional negation, optional field prefix, one or more alternatives. |
+| **term** | One word of filter text, parsed: optional negation, optional field prefix, one or more alternatives. Spaces separate words, except after the prefix of a `duration`, `date`, `datetime` or `time` field: there spaces may separate a number from its unit and a unit from the next number of a unit sequence, and the term spans them (`walk:<1 h 30 min`, [Search syntax](docs/guide/syntax.md#values)). |
 | **alternative** | One operand of a term with its syntax operator. |
 | **syntax operator** | The operator an alternative is written with: `plain`, `eq`, `gt`, `gte`, `lt`, `lte`, `range`, `regex`, `empty`, or an extension's. |
 | **record operator** | The `op` of a condition: `contains`, `eq`, `gt`, `gte`, `lt`, `lte`, `regex`, `in`, `empty`, or an extension's. |
@@ -101,9 +101,10 @@ Node, one of:
 | any | `any`: array of nodes; optional `term` | At least one node holds. An empty array holds for no row. |
 | not | `not`: one node | The node does not hold. |
 
-`term` is the annotation of a group parsed from one term: `text` (the token as typed, quotes included), `position`
-(of the token's first character), `fields` (field names of the term's prefix, `null` for a term without a prefix),
-and `negated` (`true` when the term starts with `!`; absent otherwise). Executors ignore `term`; descriptions use it
+`term` is the annotation of a group parsed from one term: `text` (the token as typed, quotes included; for a term that
+spans spaces, the text from its first to its last character, spaces included: `walk:<1 h 30 min`), `position` (of the
+token's first character), `fields` (field names of the term's prefix, `null` for a term without a prefix), and `negated`
+(`true` when the term starts with `!`; absent otherwise). Executors ignore `term`; descriptions use it
 ([Descriptions](docs/guide/translations.md#descriptions)).
 
 ### 2.2 JSON Schema

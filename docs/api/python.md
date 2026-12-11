@@ -136,6 +136,7 @@ See [Databases](../plugins/database.md).
 | `filtering_params(fields, *, text=False, filtering=None, name="FilteringParams") -> type[FilteringParams]` | The filter model of a viewset. |
 | `FilteringParams` | Base of those models; `filter_records` is the validated records as `(parameter, record)` pairs. |
 | `async apply_filtering(query, records, fields, bindings=None, *, value=None, collation="locale", now=None)` | `records` narrowed by the records of `query.fltr`; relative values count from `now`. |
+| `filtering_errors(query)` | Context manager: a `FilteringError` of the block (the database's, while the query runs) becomes the 422 `RequestValidationError` of `apply_filtering` at its parameter. |
 | `record_description(fields, filtering=None)`, `text_description(fields, filtering=None)` | The OpenAPI descriptions of `filter` and `q`. |
 
 See [fastapi-viewsets](../plugins/fastapi-viewsets.md).

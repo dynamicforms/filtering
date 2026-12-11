@@ -8,7 +8,7 @@ import { quickStart } from './quick-start';
 
 describe('documentation examples', () => {
   it('quick start', () => {
-    expect(quickStart()).toEqual({ ids: [1, 4], description: 'Walking time < 30min and Transfers ≤ 1' });
+    expect(quickStart()).toEqual({ ids: [1, 4], description: 'Walking time < 30 min and Transfers ≤ 1' });
   });
 
   it.each([

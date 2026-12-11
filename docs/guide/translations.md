@@ -87,12 +87,12 @@ record locale. A parsed record is described term by term, as the user wrote it:
 
 | Text (`en-GB`) | Description |
 | --- | --- |
-| `walk:<30min transfers:<=1 arrival:<9:00` | Walking time < 30min and Transfers ≤ 1 and Arrival < 9:00 |
+| `walk:<30min transfers:<=1 arrival:<9:00` | Walking time < 30 min and Transfers ≤ 1 and Arrival < 9:00 |
 | `bus;tram` | Any field contains “bus” or contains “tram” |
 | `!status:late` | Not (Status is Late) |
 | `arrival:Q1.2026..Q2.2026` | Arrival is between Q1.2026 and Q2.2026 |
 | `line:=""` | Line is empty |
-| `arrival:-10min..+1h` | Arrival is between 10min ago and 1h from now |
+| `arrival:-10min..+1h` | Arrival is between 10 min ago and 1 h from now |
 | `xyz` (no field reads it) | “xyz” matches nothing |
 
 A record without `term` annotations (built by code) is described condition by condition, with nested groups and the
@@ -136,7 +136,11 @@ application's messages.
   `filtering.describe.everyRow`, an `any` without children `filtering.describe.noRow`.
 - A relative value of a `date`, `datetime` or `time` condition is `filtering.describe.relative.future {offset}` for
   `n` > 0, `filtering.describe.relative.past {offset}` for `n` < 0 and `filtering.describe.relative.now` for `n` = 0,
-  with `offset` the shortest unit sequence of |n| (`Departure < 30min from now`, `Day > 7d ago`).
+  with `offset` the shortest unit sequence of |n| with a space between each number and its unit
+  (`Departure < 30 min from now`, `Day > 7 d ago`).
+- A `duration` value is its shortest unit sequence with a space between each number and its unit (`1 h 30 min`,
+  `-2 min`); zero is written in the field's `unit` option (`Bus > 0 min`), without one in seconds (`0 s`). `format`
+  writes the same value without spaces (`1h30min`), as filter text.
 
 ## Formatting values
 

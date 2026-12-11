@@ -14,7 +14,7 @@
           ]
         }
       },
-      "expect": "At < 30min from now"
+      "expect": "At < 30 min from now"
     },
     {
       "name": "en a moment back",
@@ -30,7 +30,7 @@
           ]
         }
       },
-      "expect": "Day > 7d ago"
+      "expect": "Day > 7 d ago"
     },
     {
       "name": "en now",
@@ -78,7 +78,7 @@
           ]
         }
       },
-      "expect": "At > 1h30min ago"
+      "expect": "At > 1 h 30 min ago"
     },
     {
       "name": "en a duration as a number with a zero fraction",
@@ -93,7 +93,7 @@
           ]
         }
       },
-      "expect": "Length < -1min"
+      "expect": "Length < -1 min"
     },
     {
       "name": "en a range around now",
@@ -109,7 +109,7 @@
           ]
         }
       },
-      "expect": "At is between 10min ago and 1h30min from now"
+      "expect": "At is between 10 min ago and 1 h 30 min from now"
     },
     {
       "name": "en merged relative and absolute values",
@@ -125,7 +125,7 @@
           ]
         }
       },
-      "expect": "Clock < 30min from now or 9:00am"
+      "expect": "Clock < 30 min from now or 9:00am"
     },
     {
       "name": "sl a moment ahead",
@@ -141,7 +141,7 @@
           ]
         }
       },
-      "expect": "At < čez 30min"
+      "expect": "At < čez 30 min"
     },
     {
       "name": "sl a moment back",
@@ -157,7 +157,7 @@
           ]
         }
       },
-      "expect": "Day > pred 7d"
+      "expect": "Day > pred 7 d"
     },
     {
       "name": "sl now",
@@ -189,7 +189,7 @@
           ]
         }
       },
-      "expect": "At je med pred 10min in čez 1h"
+      "expect": "At je med pred 10 min in čez 1 h"
     }
   ]
 }

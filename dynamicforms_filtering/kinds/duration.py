@@ -76,16 +76,28 @@ def _read_duration(text: str, decimal: str, unit: str | None) -> int | None:
     return None
 
 
-def format_duration(seconds: int) -> str:
-    """`seconds` as `-` for a negative value and a unit sequence without zero parts (`1h30min`, `-2min`); `0s` for
-    zero."""
+def _unit_parts(seconds: int) -> list[tuple[int, str]]:
     parts = []
     rest = abs(seconds)
     for unit, size in UNITS.items():
         count, rest = divmod(rest, size)
         if count:
-            parts.append(f"{count}{unit}")
-    return ("-" if seconds < 0 else "") + ("".join(parts) or "0s")
+            parts.append((count, unit))
+    return parts
+
+
+def format_duration(seconds: int) -> str:
+    """`seconds` as `-` for a negative value and a unit sequence without zero parts (`1h30min`, `-2min`); `0s` for
+    zero."""
+    text = "".join(f"{count}{unit}" for count, unit in _unit_parts(seconds))
+    return ("-" if seconds < 0 else "") + (text or "0s")
+
+
+def describe_duration(seconds: int, zero_unit: str = "s") -> str:
+    """`seconds` as a description shows them: a space between each number and its unit (`1 h 30 min`, `-2 min`);
+    zero in `zero_unit` (`0 min`)."""
+    text = " ".join(f"{count} {unit}" for count, unit in _unit_parts(seconds))
+    return ("-" if seconds < 0 else "") + (text or f"0 {zero_unit}")
 
 
 def row_seconds(value: Any, value_unit: str = "s") -> Fraction | None:

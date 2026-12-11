@@ -57,21 +57,42 @@ export function parseMagnitude(text: string, decimal: string, unit?: string): nu
   return null;
 }
 
-/** Seconds as `-` for a negative value and the shortest unit sequence (`1h30min`, `-2min`, `0s`). */
-export function formatDuration(seconds: number): string {
+const UNITS = [
+  ['d', 86_400],
+  ['h', 3600],
+  ['min', 60],
+  ['s', 1],
+] as const;
+
+/** The non-zero `count unit` parts of `seconds`, largest unit first. */
+function unitParts(seconds: number): string[][] {
   let rest = Math.abs(seconds);
-  let text = '';
-  for (const [unit, size] of [
-    ['d', 86_400],
-    ['h', 3600],
-    ['min', 60],
-    ['s', 1],
-  ] as const) {
+  const parts: string[][] = [];
+  for (const [unit, size] of UNITS) {
     const count = Math.floor(rest / size);
     rest -= count * size;
-    if (count) text += `${count}${unit}`;
+    if (count) parts.push([String(count), unit]);
   }
+  return parts;
+}
+
+/** Seconds as `-` for a negative value and the shortest unit sequence (`1h30min`, `-2min`, `0s`). */
+export function formatDuration(seconds: number): string {
+  const text = unitParts(seconds)
+    .map((part) => part.join(''))
+    .join('');
   return `${seconds < 0 ? '-' : ''}${text || '0s'}`;
+}
+
+/**
+ * Seconds as a description shows them: a space between each number and its unit (`1 h 30 min`, `-2 min`); zero in
+ * `zeroUnit` (`0 min`).
+ */
+export function describeDuration(seconds: number, zeroUnit: string = 's'): string {
+  const text = unitParts(seconds)
+    .map((part) => part.join(' '))
+    .join(' ');
+  return `${seconds < 0 ? '-' : ''}${text || `0 ${zeroUnit}`}`;
 }
 
 const fieldUnit = (field: FieldDefinition | undefined, option: string) => {

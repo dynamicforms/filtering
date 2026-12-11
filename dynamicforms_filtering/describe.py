@@ -7,7 +7,7 @@ from .errors import ERROR_NAMESPACE, ErrorObject
 from .fields import FieldDefinition
 from .kinds.base import KindContext, Node
 from .kinds.choice import choice_list
-from .kinds.duration import format_duration
+from .kinds.duration import describe_duration, DurationKind, UNITS, whole_seconds
 from .kinds.relative import is_relative, RELATIVE_KINDS, relative_seconds
 
 if TYPE_CHECKING:
@@ -76,10 +76,15 @@ class _Describer:
             if seconds == 0:
                 return _t(self.t, f"{KEY}.relative.now")
             direction = "future" if seconds > 0 else "past"
-            return _t(self.t, f"{KEY}.relative.{direction}", {"offset": format_duration(abs(seconds))})
+            return _t(self.t, f"{KEY}.relative.{direction}", {"offset": describe_duration(abs(seconds))})
         if not self.filtering.has_kind(condition["kind"]):
             return str(value)
-        return self.filtering.format_value(condition["kind"], value, self.context, self.fields.get(condition["field"]))
+        definition = self.fields.get(condition["field"])
+        seconds = whole_seconds(value)
+        if type(self.filtering.kind(condition["kind"])) is DurationKind and seconds is not None:
+            unit = definition.options.get("unit") if definition is not None else None
+            return describe_duration(seconds, unit if isinstance(unit, str) and unit in UNITS else "s")
+        return self.filtering.format_value(condition["kind"], value, self.context, definition)
 
     def own_phrase(self, condition: Node) -> str | None:
         """The phrase a kind supplies for `condition`, else None."""

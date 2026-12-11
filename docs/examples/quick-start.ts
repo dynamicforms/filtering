@@ -28,6 +28,6 @@ export function quickStart() {
   const matching = filterRows(record, fields, journeys);
   return {
     ids: matching.map((journey) => journey.id), // [1, 4]
-    description: describe(record, fields, t), // 'Walking time < 30min and Transfers ≤ 1'
+    description: describe(record, fields, t), // 'Walking time < 30 min and Transfers ≤ 1'
   };
 }

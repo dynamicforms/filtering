@@ -1,9 +1,10 @@
 import { ERROR_NAMESPACE, type FilteringErrorObject } from './errors';
 import type { Filtering } from './filtering';
 import { choicesOf } from './kinds/choice';
-import { formatDuration } from './kinds/duration';
+import { describeDuration, durationKind } from './kinds/duration';
 import { isRelative, RELATIVE_KINDS } from './kinds/relative';
 import { kindsOf } from './parse';
+import { UNIT_SECONDS } from './row-values';
 import type {
   Condition,
   FieldDefinition,
@@ -62,12 +63,17 @@ class Describer {
   private formatValue(condition: Condition, value: unknown): string {
     if (RELATIVE_KINDS.has(condition.kind) && isRelative(value)) {
       if (value.relative === 0) return this.t(`${KEY}.relative.now`);
-      const offset = formatDuration(Math.abs(value.relative));
+      const offset = describeDuration(Math.abs(value.relative));
       return this.t(`${KEY}.relative.${value.relative > 0 ? 'future' : 'past'}`, { offset });
     }
     const kind = this.filtering.kind(condition.kind);
     if (!kind) return String(value);
-    return kind.format(value, this.context, this.fields.get(condition.field));
+    const field = this.fields.get(condition.field);
+    if (kind === durationKind && typeof value === 'number') {
+      const unit = field?.options?.unit;
+      return describeDuration(value, typeof unit === 'string' && Object.hasOwn(UNIT_SECONDS, unit) ? unit : 's');
+    }
+    return kind.format(value, this.context, field);
   }
 
   /** The phrase a kind supplies for `condition`, else null. */

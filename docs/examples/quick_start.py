@@ -24,5 +24,5 @@ def quick_start() -> dict:
     matching = filter_rows(result.record, FIELDS, JOURNEYS)
     return {
         "ids": [journey["id"] for journey in matching],  # [1, 4]
-        "description": describe(result.record, FIELDS, t),  # "Walking time < 30min and Transfers ≤ 1"
+        "description": describe(result.record, FIELDS, t),  # "Walking time < 30 min and Transfers ≤ 1"
     }

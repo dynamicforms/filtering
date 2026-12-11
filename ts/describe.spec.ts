@@ -51,7 +51,7 @@ describe('describe parsed terms', () => {
     ['status:o', 'Status is Open or Closed'],
     ['status:=""', 'Status is empty'],
     ['name:/^nov/', 'Name or Surname matches /^nov/'],
-    ['walk:<90', 'Walk < 1h30min'],
+    ['walk:<90', 'Walk < 1 h 30 min'],
     ['created:08.2026', 'Created is 8.2026'],
   ])('%s', (text, expected) => {
     const locale = text.startsWith('created') ? 'sl' : 'en';
@@ -224,7 +224,7 @@ describe('help', () => {
       heading: 'Durations',
       items: [
         'Write a duration with the units d (days), h (hours), min (minutes) and s (seconds): 90min, 1h30min, 2d, ' +
-          '1h30min15s.',
+          '1h30min15s. After a column name, spaces may separate the numbers and units: delay:>1 h 30 min.',
         '1h30 is 1 hour 30 minutes; 1.5h is the same duration with a decimal fraction.',
         '1:30 and 0:45:30: hours, minutes and seconds as on a clock.',
         'A negative value is earlier or less: delay:<-2min finds arrivals more than 2 minutes early.',
@@ -283,7 +283,7 @@ describe('help', () => {
     ]);
     expect(filtering.help(fields.slice(1, 2), en)[2].items.slice(3)).toEqual([
       'Arrival: +30min, -1h: a moment counted from now, not a time of day: -10min..+1h finds the last 10 minutes ' +
-        'and the next hour.',
+        'and the next hour. After the column name, spaces may separate the numbers and units: >-1 h 30 min.',
     ]);
   });
 

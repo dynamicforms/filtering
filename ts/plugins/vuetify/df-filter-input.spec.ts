@@ -93,6 +93,67 @@ describe('DfFilterInput', () => {
     wrapper.unmount();
   });
 
+  it('keeps the message row out of live regions', async () => {
+    const wrapper = mountInput();
+    const row = document.getElementById(wrapper.find('input').attributes('aria-describedby')!)!;
+
+    await type(wrapper, 'who:ana');
+    await type(wrapper, 'age:>soon');
+    expect(row.getAttribute('role')).toBeNull();
+    expect(row.getAttribute('aria-live')).toBeNull();
+    expect(row.closest('[aria-live], [role="alert"], [role="status"]')).toBeNull();
+    wrapper.unmount();
+  });
+
+  it('announces the applied description or the error once after Enter', async () => {
+    vi.useFakeTimers();
+    const wrapper = mountInput();
+    const status = () => wrapper.find('[role="status"]');
+
+    expect(status().attributes('aria-live')).toBe('polite');
+    await type(wrapper, 'who:ana');
+    await vi.runAllTimersAsync();
+    expect(status().text()).toBe('');
+
+    await pressEnter(wrapper);
+    expect(status().text()).toBe('');
+    await vi.runAllTimersAsync();
+    expect(status().text()).toBe(describeRecord(recordOf('who:ana'), FIELDS, t));
+
+    await type(wrapper, 'who:anabel');
+    await vi.runAllTimersAsync();
+    expect(status().text()).toBe('');
+
+    await type(wrapper, 'age:>soon');
+    await pressEnter(wrapper);
+    await vi.runAllTimersAsync();
+    const { error } = parse('age:>soon', { fields: FIELDS, locale: LOCALE, zone: null });
+    expect(status().text()).toBe(errorText(error!, t));
+
+    await pressEnter(wrapper);
+    await nextTick();
+    expect(status().text()).toBe('');
+    await vi.runAllTimersAsync();
+    expect(status().text()).toBe(errorText(error!, t));
+
+    await type(wrapper, '');
+    await pressEnter(wrapper);
+    await vi.runAllTimersAsync();
+    expect(status().text()).toBe('');
+    wrapper.unmount();
+  });
+
+  it('announces nothing when the live debounce applies the text', async () => {
+    vi.useFakeTimers();
+    const wrapper = mountInput({ apply: 'live', debounce: 10 });
+
+    await type(wrapper, 'who:ana');
+    await vi.runAllTimersAsync();
+    expect(emittedRecords(wrapper)).toEqual([recordOf('who:ana')]);
+    expect(wrapper.find('[role="status"]').text()).toBe('');
+    wrapper.unmount();
+  });
+
   it('describes a parsed text and applies it on Enter', async () => {
     const wrapper = mountInput();
     const description = describeRecord(recordOf('who:ana age:>30'), FIELDS, t);
@@ -217,6 +278,54 @@ describe('DfFilterInput', () => {
     wrapper.find('input').element.dispatchEvent(inputEvent);
     expect(inputEvent.defaultPrevented).toBe(true);
     expect(emittedRecords(wrapper)).toEqual([recordOf('ana')]);
+    wrapper.unmount();
+  });
+
+  it('applies the text with the search button as Enter does', async () => {
+    vi.useFakeTimers();
+    const wrapper = mountInput({ modelValue: recordOf('ana'), text: 'ana' });
+    const search = wrapper.find('button.df-filter-input-search');
+
+    expect(search.attributes('aria-label')).toBe('Search');
+    expect(search.attributes('title')).toBe('Search');
+    expect(search.find('[data-icon="mdi-magnify"]').exists()).toBe(true);
+    await search.trigger('click');
+    await search.trigger('click');
+    expect(emittedRecords(wrapper)).toEqual([recordOf('ana'), recordOf('ana')]);
+    await vi.runAllTimersAsync();
+    expect(wrapper.find('[role="status"]').text()).toBe(describeRecord(recordOf('ana'), FIELDS, t));
+    wrapper.unmount();
+  });
+
+  it('applies nothing with the search button while the text has an error', async () => {
+    const wrapper = mountInput({ modelValue: recordOf('ana'), text: 'age:>soon' });
+
+    await wrapper.find('button.df-filter-input-search').trigger('click');
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('disables the search and help buttons with the input', () => {
+    const wrapper = mountInput({ disabled: true });
+
+    expect(wrapper.find('button.df-filter-input-search').attributes('disabled')).toBeDefined();
+    expect(wrapper.find('button.df-filter-input-help').attributes('disabled')).toBeDefined();
+    wrapper.unmount();
+  });
+
+  it('puts the search button after the input and before the help button', () => {
+    const wrapper = mountInput();
+    const focusable = [...wrapper.element.querySelectorAll('input, button')].filter(
+      (element) => (element as HTMLElement).tabIndex >= 0,
+    );
+
+    expect(focusable.map((element) => element.className.split(' ')[0] || element.tagName.toLowerCase())).toEqual([
+      'v-field__input',
+      'v-btn',
+      'v-btn',
+    ]);
+    expect(focusable[1].classList).toContain('df-filter-input-search');
+    expect(focusable[2].classList).toContain('df-filter-input-help');
     wrapper.unmount();
   });
 

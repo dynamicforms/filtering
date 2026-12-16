@@ -193,18 +193,21 @@ def record_description(fields: Fields, filtering: Filtering | None = None) -> st
 
 def schema_fields(fields: Fields, filtering: Filtering | None = None) -> list[dict[str, Any]]:
     """The fields as the `x-filtering-fields` extension of the `filter` parameter's schema: per field `name`, `kind`,
-    `search`, `options` without `choices`, and for a field with the kind `choice` its codes as `choices`. Labels,
-    aliases and choice labels are left out."""
+    `search` and `options`; a field with the kind `choice` has its codes as `choices` and `options` without
+    `choices`. Labels, aliases and choice labels are left out."""
     filtering = filtering or DEFAULT
     described = []
     for definition in filtering.fields(fields):
+        is_choice = "choice" in definition.kinds
         entry: dict[str, Any] = {
             "name": definition.name,
             "kind": definition.kind if isinstance(definition.kind, str) else list(definition.kind),
             "search": definition.search,
-            "options": {key: value for key, value in definition.options.items() if key != "choices"},
+            "options": {
+                key: value for key, value in definition.options.items() if not (is_choice and key == "choices")
+            },
         }
-        if "choice" in definition.kinds:
+        if is_choice:
             entry["choices"] = [choice["value"] for choice in definition.options["choices"]]
         described.append(entry)
     return described

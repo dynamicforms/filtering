@@ -52,6 +52,17 @@
       ],
       "search": true,
       "options": {}
+    },
+    {
+      "name": "tags",
+      "kind": "app.tag",
+      "search": true,
+      "options": {
+        "choices": [
+          "red",
+          "blue"
+        ]
+      }
     }
   ]
 }

@@ -12,8 +12,24 @@ from fastapi_viewsets.decorators import route_viewset
 from fastapi_viewsets.mixins import ListMixin
 from pydantic import BaseModel
 
-from dynamicforms_filtering import FieldDefinition
+from dynamicforms_filtering import FieldDefinition, Filtering
 from dynamicforms_filtering.fastapi_viewsets import filtering_params
+from dynamicforms_filtering.kinds.base import BaseKind
+
+
+class TagKind(BaseKind):
+    """An extension kind with its own `choices` option."""
+
+    name = "app.tag"
+
+    def read(self, text, _field, _context):
+        return text
+
+    def match(self, _condition, _value, _context):
+        return True
+
+
+FILTERING = Filtering(kinds=[TagKind()])
 
 CHANNEL_CODES = [f"{channel}:{state}" for channel in ("EMail", "SMS") for state in ("sent", "failed", "pending")]
 
@@ -32,6 +48,7 @@ FIELDS = (
     FieldDefinition("created_at", "Created", "datetime", aliases=("times",)),
     FieldDefinition("walk", "Walking time", "duration", aliases=("walk",), options={"unit": "min"}),
     FieldDefinition("arrival", "Arrival", ("datetime", "time")),
+    FieldDefinition("tags", "Tags", "app.tag", options={"choices": ["red", "blue"]}),
 )
 
 
@@ -39,7 +56,7 @@ class Row(BaseModel):
     id: int
 
 
-class RowViewSet(CollectionViewSet[int, Row], ListMixin[Row, filtering_params(FIELDS)]):
+class RowViewSet(CollectionViewSet[int, Row], ListMixin[Row, filtering_params(FIELDS, filtering=FILTERING)]):
     def __init__(self):
         super().__init__(container={}, pk_field="id")
 

@@ -17,6 +17,7 @@ const LABELS: Record<string, string> = {
   created_at: 'Ustvarjeno',
   walk: 'Hoja',
   arrival: 'Prihod',
+  tags: 'Oznake',
 };
 const CHANNELS: Record<string, string> = { EMail: 'E-pošta', SMS: 'SMS' };
 const STATES: Record<string, string> = { sent: '✔', failed: '✘', pending: '…' };
@@ -58,6 +59,7 @@ const HAND_WRITTEN: FieldDefinition[] = [
   { name: 'created_at', label: 'Ustvarjeno', aliases: ['Časi'], kind: 'datetime' },
   { name: 'walk', label: 'Hoja', aliases: ['hoja'], kind: 'duration', options: { unit: 'min' } },
   { name: 'arrival', label: 'Prihod', kind: ['datetime', 'time'] },
+  { name: 'tags', label: 'Oznake', kind: 'app.tag', options: { choices: ['red', 'blue'] } },
 ];
 
 const ALIASES: Record<string, string[]> = { created_at: ['Časi'], walk: ['hoja'] };

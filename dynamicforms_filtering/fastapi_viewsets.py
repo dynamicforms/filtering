@@ -191,6 +191,25 @@ def record_description(fields: Fields, filtering: Filtering | None = None) -> st
     return "\n".join(lines)
 
 
+def schema_fields(fields: Fields, filtering: Filtering | None = None) -> list[dict[str, Any]]:
+    """The fields as the `x-filtering-fields` extension of the `filter` parameter's schema: per field `name`, `kind`,
+    `search`, `options` without `choices`, and for a field with the kind `choice` its codes as `choices`. Labels,
+    aliases and choice labels are left out."""
+    filtering = filtering or DEFAULT
+    described = []
+    for definition in filtering.fields(fields):
+        entry: dict[str, Any] = {
+            "name": definition.name,
+            "kind": definition.kind if isinstance(definition.kind, str) else list(definition.kind),
+            "search": definition.search,
+            "options": {key: value for key, value in definition.options.items() if key != "choices"},
+        }
+        if "choice" in definition.kinds:
+            entry["choices"] = [choice["value"] for choice in definition.options["choices"]]
+        described.append(entry)
+    return described
+
+
 def text_description(fields: Fields, filtering: Filtering | None = None) -> str:
     """The OpenAPI description of the `q` parameter: the text syntax, then each field's prefixes, kinds and
     operator forms."""
@@ -241,14 +260,22 @@ def filtering_params(
     fields: Fields, *, text: bool = False, filtering: Filtering | None = None, name: str = "FilteringParams"
 ) -> type[FilteringParams]:
     """The filter model of a viewset: the query parameter `filter` (a record as JSON) and, with `text`,
-    `q` (filter text), `locale` and `zone`. Raises `ValueError` for an invalid field list.
+    `q` (filter text), `locale` and `zone`. Raises `ValueError` for an invalid field list. The schema of `filter`
+    carries the fields as `x-filtering-fields` (`schema_fields`).
 
     A record or text in error is a `ValidationError` of type `filtering.<code>` with the error's params at its
     parameter; `q` without `locale` is pydantic's `missing` at `locale`."""
     filtering = filtering or DEFAULT
     definitions = filtering.fields(fields)
     parameters: dict[str, Any] = {
-        "filter": (str | None, Field(None, description=record_description(definitions, filtering))),
+        "filter": (
+            str | None,
+            Field(
+                None,
+                description=record_description(definitions, filtering),
+                json_schema_extra={"x-filtering-fields": schema_fields(definitions, filtering)},
+            ),
+        ),
     }
     if text:
         parameters["q"] = (str | None, Field(None, description=text_description(definitions, filtering)))

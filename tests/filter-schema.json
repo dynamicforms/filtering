@@ -1,0 +1,57 @@
+{
+  "x-filtering-fields": [
+    {
+      "name": "subject",
+      "kind": "text",
+      "search": true,
+      "options": {}
+    },
+    {
+      "name": "channels",
+      "kind": "choice",
+      "search": true,
+      "options": {},
+      "choices": [
+        "EMail:sent",
+        "EMail:failed",
+        "EMail:pending",
+        "SMS:sent",
+        "SMS:failed",
+        "SMS:pending"
+      ]
+    },
+    {
+      "name": "status",
+      "kind": "choice",
+      "search": false,
+      "options": {},
+      "choices": [
+        "sent",
+        "failed"
+      ]
+    },
+    {
+      "name": "created_at",
+      "kind": "datetime",
+      "search": true,
+      "options": {}
+    },
+    {
+      "name": "walk",
+      "kind": "duration",
+      "search": true,
+      "options": {
+        "unit": "min"
+      }
+    },
+    {
+      "name": "arrival",
+      "kind": [
+        "datetime",
+        "time"
+      ],
+      "search": true,
+      "options": {}
+    }
+  ]
+}

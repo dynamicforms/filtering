@@ -21,8 +21,8 @@ columns, with the optional peers `@dynamicforms/vue-grid` and `@dynamicforms/vue
 `@dynamicforms/filtering/vuetify` (the search input `DfFilterInput`, with the optional peers `vue`, `vuetify`, the
 `@dynamicforms` Vuetify packages and `vue-cached-icon`), `@dynamicforms/filtering/translatable` (the catalogue through
 `@dynamicforms/translatable`, an optional peer), `@dynamicforms/filtering/fastapi-viewsets` (the `filter` parameter of a
-fastapi-viewsets list, without dependencies) and `@dynamicforms/filtering/vectors` (test vector runner). The Python
-in-memory executor is part of the core; the other Python plugins are extras:
+fastapi-viewsets list and the field list from its schema, without dependencies) and `@dynamicforms/filtering/vectors`
+(test vector runner). The Python in-memory executor is part of the core; the other Python plugins are extras:
 
 | Extra | Adds |
 | --- | --- |

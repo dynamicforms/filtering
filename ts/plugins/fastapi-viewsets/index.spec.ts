@@ -2,7 +2,7 @@ import { parse } from '../../index';
 import { stringifyRecord } from '../../record';
 import type { FieldDefinition, FilterRecord } from '../../types';
 
-import { filterParams } from './index';
+import { fieldsFromSchema, filterParams } from './index';
 
 /** The shape of `ListParams` of `@dynamicforms/fastapi-viewsets`. */
 interface ListParams {
@@ -58,5 +58,43 @@ describe('filterParams', () => {
     const sorted: ListParams = { sort: 'year:desc', ...filterParams(result) };
     expect(params.filter).toBe(sorted.filter);
     expect(typeof params.filter).toBe('string');
+  });
+});
+
+describe('fieldsFromSchema', () => {
+  const parameter = {
+    name: 'filter',
+    in: 'query',
+    schema: {
+      anyOf: [{ type: 'string' }, { type: 'null' }],
+      'x-filtering-fields': [
+        { name: 'title', kind: 'text', search: true, options: {} },
+        { name: 'genre', kind: 'choice', search: true, options: { foldDiacritics: false }, choices: ['rock', 'jazz'] },
+      ],
+    },
+  };
+
+  it('reads the parameter object and labels choices with their codes without choiceLabel', () => {
+    expect(fieldsFromSchema(parameter, { label: (name) => name.toUpperCase() })).toEqual([
+      { name: 'title', label: 'TITLE', kind: 'text' },
+      {
+        name: 'genre',
+        label: 'GENRE',
+        kind: 'choice',
+        options: {
+          foldDiacritics: false,
+          choices: [
+            { value: 'rock', label: 'rock' },
+            { value: 'jazz', label: 'jazz' },
+          ],
+        },
+      },
+    ]);
+  });
+
+  it('throws for a schema without x-filtering-fields', () => {
+    expect(() => fieldsFromSchema({ schema: { type: 'string' } } as never, { label: String })).toThrow(
+      /x-filtering-fields/u,
+    );
   });
 });

@@ -97,4 +97,23 @@ describe('fieldsFromSchema', () => {
       /x-filtering-fields/u,
     );
   });
+
+  it.each([
+    ['an entry without a name', { kind: 'text' }, /entry 0 has no name/u],
+    ['choices that are not codes', { name: 'genre', kind: 'choice', choices: 'rock' }, /field genre .*choices/u],
+    ['a kind that is not a name', { name: 'genre', kind: [] }, /field genre .*kind/u],
+    ['options that are not an object', { name: 'genre', kind: 'text', options: ['x'] }, /field genre .*options/u],
+  ])('throws for %s', (_case, entry, message) => {
+    expect(() => fieldsFromSchema({ 'x-filtering-fields': [entry] } as never, { label: String })).toThrow(message);
+  });
+
+  it('throws for texts that are not texts', () => {
+    expect(() => fieldsFromSchema(parameter, { label: () => undefined as never })).toThrow(/Field title: label\(\)/u);
+    expect(() => fieldsFromSchema(parameter, { label: String, choiceLabel: () => null as never })).toThrow(
+      /Field genre: choiceLabel\(\)/u,
+    );
+    expect(() => fieldsFromSchema(parameter, { label: String, aliases: () => 'x' as never })).toThrow(
+      /Field title: aliases\(\)/u,
+    );
+  });
 });

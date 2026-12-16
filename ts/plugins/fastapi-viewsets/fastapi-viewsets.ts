@@ -47,31 +47,68 @@ export interface SchemaFieldTexts {
   aliases?: (name: string) => readonly string[] | null | undefined;
 }
 
-function schemaFieldsOf(schema: FilterParamSchema): readonly SchemaField[] {
-  const holder = 'schema' in schema && schema.schema ? schema.schema : schema;
-  const fields = (holder as { 'x-filtering-fields'?: unknown })['x-filtering-fields'];
-  if (!Array.isArray(fields)) throw new Error('The schema has no x-filtering-fields: not a filtering_params filter');
-  return fields as readonly SchemaField[];
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function schemaFieldsOf(schema: unknown): unknown[] | undefined {
+  if (!isObject(schema)) return undefined;
+  const holder = isObject(schema.schema) ? schema.schema : schema;
+  const fields = holder['x-filtering-fields'];
+  return Array.isArray(fields) ? fields : undefined;
+}
+
+function isText(value: unknown): value is string {
+  return typeof value === 'string' && value !== '';
+}
+
+function checkedSchemaField(value: unknown, index: number): SchemaField {
+  if (!isObject(value) || !isText(value.name)) {
+    throw new Error(`x-filtering-fields: entry ${index} has no name`);
+  }
+  const { name, kind, search, options, choices } = value;
+  const invalid = (member: string): Error => new Error(`x-filtering-fields: field ${name} has an invalid ${member}`);
+  if (!isText(kind) && !(Array.isArray(kind) && kind.length && kind.every(isText))) throw invalid('kind');
+  if (search !== undefined && typeof search !== 'boolean') throw invalid('search');
+  if (options !== undefined && !isObject(options)) throw invalid('options');
+  if (choices !== undefined && !(Array.isArray(choices) && choices.every((code) => typeof code === 'string'))) {
+    throw invalid('choices');
+  }
+  return value as unknown as SchemaField;
 }
 
 /**
  * Field definitions from the `filter` parameter of a viewset built with `filtering_params`: name, kinds, `search`,
  * options and choice codes from its `x-filtering-fields`, labels, choice labels and aliases from `texts`. A key at its
- * default (`search: true`, no options, no aliases) is left out. Throws `Error` for a schema without
- * `x-filtering-fields`.
+ * default (`search: true`, no options, no aliases) is left out. Throws `Error` naming the field for a schema without
+ * `x-filtering-fields`, an entry that is not a field of `filtering_params`, a label that is not a non-empty string, a
+ * choice label that is not a string and aliases that are not an array of non-empty strings.
  */
 export function fieldsFromSchema(schema: FilterParamSchema, texts: SchemaFieldTexts): FieldDefinition[] {
-  return schemaFieldsOf(schema).map((field) => {
-    const definition: FieldDefinition = { name: field.name, label: texts.label(field.name), kind: field.kind };
+  const entries = schemaFieldsOf(schema);
+  if (!entries) throw new Error('The schema has no x-filtering-fields: not a filtering_params filter');
+  return entries.map((entry, index) => {
+    const field = checkedSchemaField(entry, index);
+    const label = texts.label(field.name);
+    if (!isText(label)) throw new Error(`Field ${field.name}: label() did not return a non-empty string`);
+    const definition: FieldDefinition = { name: field.name, label, kind: field.kind };
     const aliases = texts.aliases?.(field.name);
-    if (aliases && aliases.length > 0) definition.aliases = aliases;
+    if (aliases !== null && aliases !== undefined) {
+      if (!Array.isArray(aliases) || !aliases.every(isText)) {
+        throw new Error(`Field ${field.name}: aliases() did not return an array of non-empty strings`);
+      }
+      if (aliases.length > 0) definition.aliases = aliases;
+    }
     if (field.search === false) definition.search = false;
     const options: Record<string, unknown> = { ...field.options };
     if (field.choices) {
-      options.choices = field.choices.map((code) => ({
-        value: code,
-        label: texts.choiceLabel ? texts.choiceLabel(field.name, code) : code,
-      }));
+      options.choices = field.choices.map((code) => {
+        const choiceLabel = texts.choiceLabel ? texts.choiceLabel(field.name, code) : code;
+        if (typeof choiceLabel !== 'string') {
+          throw new Error(`Field ${field.name}: choiceLabel() did not return a string for ${JSON.stringify(code)}`);
+        }
+        return { value: code, label: choiceLabel };
+      });
     }
     if (Object.keys(options).length > 0) definition.options = options;
     return definition;

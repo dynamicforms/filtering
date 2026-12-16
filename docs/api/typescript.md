@@ -170,7 +170,7 @@ See [Descriptions and translations](../guide/translations.md#translatable).
 | --- | --- |
 | `filterParams(result: FilterRecord \| ParseResult \| null \| undefined): FilterParams` | The `filter` query parameter of a parse result or record; `{}` when the list is not filtered. |
 | `FilterParams` | `{ filter?: string }`. |
-| `fieldsFromSchema(schema: FilterParamSchema, texts: SchemaFieldTexts): FieldDefinition[]` | Field definitions from the `x-filtering-fields` of the `filter` parameter, labelled by `texts`. |
+| `fieldsFromSchema(schema: FilterParamSchema, texts: SchemaFieldTexts): FieldDefinition[]` | Field definitions from the `x-filtering-fields` of the `filter` parameter, labelled by `texts`. Throws `Error` for an invalid entry or text. |
 | `FilterParamSchema` | The schema of the `filter` parameter, or the parameter object with it as `schema`. |
 | `SchemaFieldTexts` | `{ label: (name) => string; choiceLabel?: (name, code) => string; aliases?: (name) => readonly string[] \| null \| undefined }`. |
 | `SchemaField` | One entry of `x-filtering-fields`: `{ name, kind, search?, options?, choices? }`. |

@@ -163,9 +163,12 @@ codes come from the server and only the texts are written in the client:
 | `choiceLabel(name, code)` | The label of a choice code; default the code. |
 | `aliases(name)` | Further prefixes of a field; default none. |
 
-`schema` is the parameter object (`{ name: 'filter', in: 'query', schema }`) or its `schema`. A schema without
-`x-filtering-fields` throws `Error`. A definition leaves out the keys at their default: `search` unless `false`,
-`options` when the field has none, `aliases` when `aliases` gives none.
+`schema` is the parameter object (`{ name: 'filter', in: 'query', schema }`) or its `schema`. A definition leaves out
+the keys at their default: `search` unless `false`, `options` when the field has none, `aliases` when `aliases` gives
+none. `fieldsFromSchema` throws `Error` for a schema without `x-filtering-fields`, for an entry that is not a field of
+`schema_fields` (no `name`; `kind` not a name or a list of names; `search` not a boolean; `options` not an object;
+`choices` not a list of strings), and, naming the field, for a `label` that is not a non-empty string, a
+`choiceLabel` that is not a string and `aliases` that are not a list of non-empty strings.
 
 ```ts
 import { fieldsFromSchema } from '@dynamicforms/filtering/fastapi-viewsets';

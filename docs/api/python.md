@@ -138,7 +138,7 @@ See [Databases](../plugins/database.md).
 | `async apply_filtering(query, records, fields, bindings=None, *, value=None, collation="locale", now=None)` | `records` narrowed by the records of `query.fltr`; relative values count from `now`. |
 | `filtering_errors(query)` | Context manager: a `FilteringError` of the block (the database's, while the query runs) becomes the 422 `RequestValidationError` of `apply_filtering` at its parameter. |
 | `record_description(fields, filtering=None)`, `text_description(fields, filtering=None)` | The OpenAPI descriptions of `filter` and `q`. |
-| `schema_fields(fields, filtering=None) -> list[dict]` | The `x-filtering-fields` extension of the `filter` schema: the fields without labels, aliases and choice labels. |
+| `schema_fields(fields, filtering=None) -> list[dict]` | The `x-filtering-fields` extension of the `filter` schema: the fields without labels, aliases and choice labels. `ValueError` for an option that is not a JSON value. |
 
 See [fastapi-viewsets](../plugins/fastapi-viewsets.md).
 

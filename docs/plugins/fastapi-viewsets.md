@@ -41,7 +41,8 @@ The schema of `filter` also carries the fields machine-readably as the extension
 ```
 
 `name`, `kind`, `search` and `options` are the members of the field definition; a field with the kind `choice` has
-its codes as `choices` and `options` without `choices`. Labels, aliases and choice labels are texts of the
+its codes as `choices` and `options` without `choices`. Options are JSON values: `filtering_params` raises
+`ValueError` naming the field and the option for one that is not. Labels, aliases and choice labels are texts of the
 server's language and are not in the extension: a client adds its own with `fieldsFromSchema` (below).
 
 A validation error is a `PydanticCustomError` of type `filtering.<code>` with the error's params, so the viewset answers

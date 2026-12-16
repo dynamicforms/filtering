@@ -15,6 +15,7 @@ class TrackViewSet(CollectionViewSet[int, Track], ListMixin[Track, Params]):
 
 import datetime as dt
 import json
+import math
 import sys
 
 from collections.abc import Callable, Iterator, Mapping
@@ -191,13 +192,29 @@ def record_description(fields: Fields, filtering: Filtering | None = None) -> st
     return "\n".join(lines)
 
 
+def _is_json(value: Any) -> bool:
+    if value is None or isinstance(value, (str, bool, int)):
+        return True
+    if isinstance(value, float):
+        return math.isfinite(value)
+    if isinstance(value, (list, tuple)):
+        return all(_is_json(item) for item in value)
+    if isinstance(value, Mapping):
+        return all(isinstance(key, str) and _is_json(item) for key, item in value.items())
+    return False
+
+
 def schema_fields(fields: Fields, filtering: Filtering | None = None) -> list[dict[str, Any]]:
     """The fields as the `x-filtering-fields` extension of the `filter` parameter's schema: per field `name`, `kind`,
     `search` and `options`; a field with the kind `choice` has its codes as `choices` and `options` without
-    `choices`. Labels, aliases and choice labels are left out."""
+    `choices`. Labels, aliases and choice labels are left out. Raises `ValueError` for an option whose value is not a
+    JSON value."""
     filtering = filtering or DEFAULT
     described = []
     for definition in filtering.fields(fields):
+        for key, value in definition.options.items():
+            if not _is_json(value):
+                raise ValueError(f"Field {definition.name!r}: the value of option {key!r} is not a JSON value")
         is_choice = "choice" in definition.kinds
         entry: dict[str, Any] = {
             "name": definition.name,
@@ -263,8 +280,9 @@ def filtering_params(
     fields: Fields, *, text: bool = False, filtering: Filtering | None = None, name: str = "FilteringParams"
 ) -> type[FilteringParams]:
     """The filter model of a viewset: the query parameter `filter` (a record as JSON) and, with `text`,
-    `q` (filter text), `locale` and `zone`. Raises `ValueError` for an invalid field list. The schema of `filter`
-    carries the fields as `x-filtering-fields` (`schema_fields`).
+    `q` (filter text), `locale` and `zone`. Raises `ValueError` for an invalid field list and for an option
+    whose value is not a JSON value. The schema of `filter` carries the fields as `x-filtering-fields`
+    (`schema_fields`).
 
     A record or text in error is a `ValidationError` of type `filtering.<code>` with the error's params at its
     parameter; `q` without `locale` is pydantic's `missing` at `locale`."""

@@ -1,9 +1,13 @@
 """The fields of a viewset's `filter` parameter in OpenAPI: `filtering_params` writes `x-filtering-fields`, which must
 equal `filter-schema.json`, the schema `tests/filter-schema.spec.ts` reads back into field definitions."""
 
+import datetime as dt
 import json
 
+from decimal import Decimal
 from pathlib import Path
+
+import pytest
 
 from fastapi import APIRouter, FastAPI
 from fastapi.testclient import TestClient
@@ -70,3 +74,10 @@ def test_the_filter_schema_carries_the_fields_without_texts():
     (parameter,) = [p for p in document["paths"]["/rows"]["get"]["parameters"] if p["name"] == "filter"]
     expected = json.loads((Path(__file__).parent / "filter-schema.json").read_text(encoding="utf-8"))
     assert parameter["schema"]["x-filtering-fields"] == expected["x-filtering-fields"]
+
+
+@pytest.mark.parametrize("value", [len, {"at": dt.date(2026, 1, 1)}, {1, 2}, Decimal("1.5"), float("nan"), {1: "a"}])
+def test_an_option_that_is_not_json_is_refused_when_the_model_is_built(value):
+    fields = [FieldDefinition("tags", "Tags", "app.tag", options={"limit": value})]
+    with pytest.raises(ValueError, match="Field 'tags': the value of option 'limit' is not a JSON value"):
+        filtering_params(fields, filtering=FILTERING)

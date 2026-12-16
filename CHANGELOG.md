@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - fastapi-viewsets plugin: the schema of the `filter` parameter carries the fields as the OpenAPI extension
   `x-filtering-fields` (`name`, `kind`, `search`, `options`, and the codes of a `choice` field as `choices`; no labels,
-  aliases or choice labels), also available as `schema_fields(fields)`.
+  aliases or choice labels), also available as `schema_fields(fields)`. `filtering_params` raises `ValueError` for an
+  option that is not a JSON value.
 - `@dynamicforms/filtering/fastapi-viewsets`: `fieldsFromSchema(schema, { label, choiceLabel, aliases })` builds the
   client's field definitions from that extension, with the labels, choice labels and aliases the client supplies.
 

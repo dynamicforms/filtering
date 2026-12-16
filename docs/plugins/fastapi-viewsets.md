@@ -182,6 +182,10 @@ list call sends the record the fields parse to:
 
 <<< @/examples/journeys-client.ts#search
 
+The schema carries kind names, not kinds: the client registers the same extension kinds (and operators) in its
+`Filtering` as the server registers in the `Filtering` of `filtering_params`. A field of a kind the client has not
+registered makes `parse` throw `Error` ([Registering](../guide/extending.md#registering)).
+
 A label that is vuetify-inputs `RenderContent` (a vue-grid column's label) is reduced to text first, e.g. with
 `columnLabelText` of [vue-grid](./vue-grid.md).
 

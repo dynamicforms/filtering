@@ -2,7 +2,7 @@ import { parse } from '../../index';
 import { stringifyRecord } from '../../record';
 import type { FieldDefinition, FilterRecord } from '../../types';
 
-import { fieldsFromSchema, filterParams } from './index';
+import { fieldsFromSchema, filterParams } from './fastapi-viewsets';
 
 /** The shape of `ListParams` of `@dynamicforms/fastapi-viewsets`. */
 interface ListParams {

@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { fieldsFromSchema, type FilterParamSchema } from '../ts/plugins/fastapi-viewsets/index';
+import { fieldsFromSchema, type FilterParamSchema } from '../ts/plugins/fastapi-viewsets';
 import type { FieldDefinition } from '../ts/types';
 
 const SCHEMA = JSON.parse(

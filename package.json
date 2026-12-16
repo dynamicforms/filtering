@@ -153,6 +153,7 @@
     }
   },
   "devDependencies": {
+    "@dynamicforms/fastapi-viewsets": "^0.16.9",
     "@dynamicforms/translatable": "^0.3.1",
     "@dynamicforms/vue-forms": "^3.0.0-alpha.7",
     "@dynamicforms/vue-grid": "^0.10.3",

@@ -37,6 +37,11 @@ export interface SchemaField {
 export type FilterParamSchema =
   { 'x-filtering-fields'?: readonly SchemaField[] } | { schema?: { 'x-filtering-fields'?: readonly SchemaField[] } };
 
+/** The parts of an OpenAPI document `filterParamOf` reads. */
+export interface OpenApiDocument {
+  paths?: Readonly<Record<string, unknown>>;
+}
+
 /** The texts `fieldsFromSchema` adds to the fields of the schema, in the language the fields are parsed in. */
 export interface SchemaFieldTexts {
   /** The label of a field. */
@@ -56,6 +61,29 @@ function schemaFieldsOf(schema: unknown): unknown[] | undefined {
   const holder = isObject(schema.schema) ? schema.schema : schema;
   const fields = holder['x-filtering-fields'];
   return Array.isArray(fields) ? fields : undefined;
+}
+
+/**
+ * The `filter` query parameter of the GET operation in an OpenAPI document (a viewset's `/schema` or the
+ * application's `openapi.json`) whose schema carries `x-filtering-fields`. The paths of the document are not read, so
+ * a router prefix does not matter. Throws `Error` when no operation or more than one has such a parameter.
+ */
+export function filterParamOf(document: OpenApiDocument): FilterParamSchema {
+  const found: { path: string; parameter: FilterParamSchema }[] = [];
+  for (const [path, item] of Object.entries(document?.paths ?? {})) {
+    const parameters = isObject(item) && isObject(item.get) ? item.get.parameters : undefined;
+    if (!Array.isArray(parameters)) continue;
+    for (const parameter of parameters as unknown[]) {
+      if (isObject(parameter) && parameter.name === 'filter' && parameter.in === 'query' && schemaFieldsOf(parameter)) {
+        found.push({ path, parameter: parameter as FilterParamSchema });
+      }
+    }
+  }
+  if (found.length === 1) return found[0].parameter;
+  if (!found.length) throw new Error('The document has no GET operation with a filtering_params filter parameter');
+  throw new Error(
+    `The document has several filtering_params filter parameters: ${found.map((f) => f.path).join(', ')}`,
+  );
 }
 
 function isText(value: unknown): value is string {

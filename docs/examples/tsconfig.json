@@ -5,6 +5,7 @@
     "noEmit": true,
     "paths": {
       "@dynamicforms/filtering": ["../../ts/index.ts"],
+      "@dynamicforms/filtering/fastapi-viewsets": ["../../ts/plugins/fastapi-viewsets/index.ts"],
       "@dynamicforms/filtering/memory": ["../../ts/plugins/memory/index.ts"],
       "@dynamicforms/filtering/vue-grid": ["../../ts/plugins/vue-grid/index.ts"],
       "@dynamicforms/filtering/locales/*": ["../../dynamicforms_filtering/data/locales/*"]

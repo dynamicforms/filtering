@@ -2,7 +2,7 @@ import { parse } from '../../index';
 import { stringifyRecord } from '../../record';
 import type { FieldDefinition, FilterRecord } from '../../types';
 
-import { fieldsFromSchema, filterParams } from './fastapi-viewsets';
+import { fieldsFromSchema, filterParamOf, filterParams } from './fastapi-viewsets';
 
 /** The shape of `ListParams` of `@dynamicforms/fastapi-viewsets`. */
 interface ListParams {
@@ -115,5 +115,31 @@ describe('fieldsFromSchema', () => {
     expect(() => fieldsFromSchema(parameter, { label: String, aliases: () => 'x' as never })).toThrow(
       /Field title: aliases\(\)/u,
     );
+  });
+});
+
+describe('filterParamOf', () => {
+  const filter = { name: 'filter', in: 'query', schema: { 'x-filtering-fields': [] } };
+  const listOperation = (...parameters: unknown[]) => ({ get: { parameters } });
+
+  it('finds the filter parameter of the list operation under any path', () => {
+    const document = {
+      paths: {
+        '/journeys': listOperation({ name: 'sort', in: 'query' }, filter),
+        '/journeys/{pk}': listOperation({ name: 'pk', in: 'path' }),
+        '/journeys/schema': { get: {} },
+      },
+    };
+    expect(filterParamOf(document)).toBe(filter);
+  });
+
+  it('throws without a filter parameter of filtering_params', () => {
+    const document = { paths: { '/journeys': listOperation({ name: 'filter', in: 'query', schema: {} }) } };
+    expect(() => filterParamOf(document)).toThrow(/no GET operation/u);
+  });
+
+  it('throws for several, naming their paths', () => {
+    const document = { paths: { '/a': listOperation(filter), '/b': listOperation(filter) } };
+    expect(() => filterParamOf(document)).toThrow(/several .*: \/a, \/b/u);
   });
 });

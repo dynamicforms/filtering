@@ -170,17 +170,17 @@ none. `fieldsFromSchema` throws `Error` for a schema without `x-filtering-fields
 `choices` not a list of strings), and, naming the field, for a `label` that is not a non-empty string, a
 `choiceLabel` that is not a string and `aliases` that are not a list of non-empty strings.
 
-```ts
-import { fieldsFromSchema } from '@dynamicforms/filtering/fastapi-viewsets';
+`filterParamOf(document)` finds that parameter in an OpenAPI document: the `filter` query parameter of the GET
+operation whose schema has `x-filtering-fields`, under any path: the paths of a viewset's `/schema` have no
+router prefix. It throws `Error` when no operation or more than one has such a parameter (an `openapi.json` with
+several filtered viewsets).
 
-const document = await (await fetch('/api/journeys/schema')).json();
-const filter = document.paths['/api/journeys'].get.parameters.find((parameter) => parameter.name === 'filter');
-const fields = fieldsFromSchema(filter, {
-  label: (name) => t(`journeys.column.${name}`),
-  choiceLabel: (name, code) => t(`journeys.${name}.${code}`),
-  aliases: (name) => (name === 'departure' ? [t('journeys.columnTimes')] : []),
-});
-```
+A method of the viewset's client reads `/schema` over the client's own transport, with its authentication, and the
+list call sends the record the fields parse to:
+
+<<< @/examples/journeys-client.ts#client
+
+<<< @/examples/journeys-client.ts#search
 
 A label that is vuetify-inputs `RenderContent` (a vue-grid column's label) is reduced to text first, e.g. with
 `columnLabelText` of [vue-grid](./vue-grid.md).

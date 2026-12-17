@@ -1,7 +1,7 @@
 {
   "name": "@dynamicforms/filtering",
   "private": false,
-  "version": "0.0.2",
+  "version": "0.0.3",
   "type": "module",
   "sideEffects": false,
   "description": "Filter records: platform-agnostic format, text-to-filter parser and executors",
@@ -153,6 +153,7 @@
     }
   },
   "devDependencies": {
+    "@dynamicforms/fastapi-viewsets": "^0.16.9",
     "@dynamicforms/translatable": "^0.3.1",
     "@dynamicforms/vue-forms": "^3.0.0-alpha.7",
     "@dynamicforms/vue-grid": "^0.10.3",

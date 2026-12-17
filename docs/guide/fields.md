@@ -50,7 +50,7 @@ FIELDS = [
 | `aliases` | Further prefixes, e.g. a short or English name next to a translated label. |
 | `kind` | One operand kind or several, in order of preference. |
 | `search` | `false`: words without a prefix do not search this field. Default `true`. |
-| `options` | Options of the kinds (below). Keys are camelCase in both languages. |
+| `options` | Options of the kinds (below). Keys are camelCase in both languages, values are JSON values. |
 
 Python functions also accept the JSON form of a definition (a mapping with the keys above);
 `FieldDefinition.from_json` and `to_json` convert between the two.

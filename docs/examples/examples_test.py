@@ -1,6 +1,9 @@
 """The documentation examples, run as they are shown."""
 
 import datetime as dt
+import json
+
+from pathlib import Path
 
 import pytest
 
@@ -57,3 +60,30 @@ def test_fastapi_viewsets():
     response = client.get("/journeys", params={"q": "walk:soon", "locale": "en-GB"})
     assert response.status_code == 422
     assert response.json()["field_errors"]["q"][0]["code"] == "filtering.invalid_value"
+
+
+def _parameters_by_path(document):
+    """The GET parameters of each path: `name`, `in` and the `x-filtering-fields` of the schema."""
+    reduced = {}
+    for path, item in document["paths"].items():
+        if "parameters" not in item.get("get", {}):
+            continue
+        parameters = []
+        for parameter in item["get"]["parameters"]:
+            entry = {"name": parameter["name"], "in": parameter["in"]}
+            if "x-filtering-fields" in parameter.get("schema", {}):
+                entry["schema"] = {"x-filtering-fields": parameter["schema"]["x-filtering-fields"]}
+            parameters.append(entry)
+        reduced[path] = {"get": {"parameters": parameters}}
+    return {"paths": reduced}
+
+
+def test_fastapi_viewsets_schema_of_the_client_example():
+    """`journeys-schema.json`, the `/schema` the client example of `examples.spec.ts` reads, is `journeys_api`'s."""
+    pytest.importorskip("fastapi_viewsets")
+    from fastapi.testclient import TestClient
+    from journeys_api import app
+
+    document = TestClient(app).get("/journeys/schema").json()
+    expected = json.loads((Path(__file__).parent / "journeys-schema.json").read_text(encoding="utf-8"))
+    assert _parameters_by_path(document) == expected

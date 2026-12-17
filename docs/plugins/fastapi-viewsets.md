@@ -27,6 +27,24 @@ the field list: the record format with each field's kinds and record operators a
 `filter`, the syntax with each field's prefixes, free-text scope and operator forms for `q`, and the fields that need
 a zone for `zone`.
 
+The schema of `filter` also carries the fields machine-readably as the extension `x-filtering-fields`
+(`schema_fields(fields)`), one entry per field in the order of the list:
+
+```json
+{
+  "x-filtering-fields": [
+    { "name": "title", "kind": "text", "search": true, "options": {} },
+    { "name": "walk", "kind": "duration", "search": true, "options": { "unit": "min" } },
+    { "name": "genre", "kind": "choice", "search": false, "options": {}, "choices": ["rock", "jazz"] }
+  ]
+}
+```
+
+`name`, `kind`, `search` and `options` are the members of the field definition; a field with the kind `choice` has
+its codes as `choices` and `options` without `choices`. Options are JSON values: `filtering_params` raises
+`ValueError` naming the field and the option for one that is not. Labels, aliases and choice labels are texts of the
+server's language and are not in the extension: a client adds its own with `fieldsFromSchema` (below).
+
 A validation error is a `PydanticCustomError` of type `filtering.<code>` with the error's params, so the viewset answers
 a 422 response of fastapi-viewsets (`validation_failed`) with the error under its parameter in `field_errors`: the code
 `filtering.<code>`, the error's params and the English error text as `detail`. `filter` that is not JSON is
@@ -120,7 +138,8 @@ class JourneyViewSet(AdormViewSet[int, Journey], PaginatedListMixin[Journey, Par
 ## Client
 
 `@dynamicforms/filtering/fastapi-viewsets` writes the `filter` parameter for a list call of the
-[TS client](:fastapi_viewsets:/) of fastapi-viewsets. It imports nothing from `@dynamicforms/fastapi-viewsets`.
+[TS client](:fastapi_viewsets:/) of fastapi-viewsets and reads the field list from its schema. It imports nothing from
+`@dynamicforms/fastapi-viewsets`.
 
 `filterParams(result)` takes a parse result or a record and returns `{ filter }` with the record in its canonical JSON
 form. A parse result with an error, a record with `where: null`, `null` and `undefined` return `{}`, so the list is
@@ -133,6 +152,42 @@ import { filterParams } from '@dynamicforms/filtering/fastapi-viewsets';
 const result = parse(text, { fields, locale: 'sl' });
 const journeys = await api.list({ sort: 'departure:asc', ...filterParams(result) });
 ```
+
+`fieldsFromSchema(schema, texts)` builds the field list of the client from the `filter` parameter of the
+viewset's OpenAPI document (its `/schema` or the application's `openapi.json`), so names, kinds, options and choice
+codes come from the server and only the texts are written in the client:
+
+| `texts` member | Meaning |
+| --- | --- |
+| `label(name)` | The label of a field, in the language the client parses in. Required. |
+| `choiceLabel(name, code)` | The label of a choice code; default the code. |
+| `aliases(name)` | Further prefixes of a field; default none. |
+
+`schema` is the parameter object (`{ name: 'filter', in: 'query', schema }`) or its `schema`. A definition leaves out
+the keys at their default: `search` unless `false`, `options` when the field has none, `aliases` when `aliases` gives
+none. `fieldsFromSchema` throws `Error` for a schema without `x-filtering-fields`, for an entry that is not a field of
+`schema_fields` (no `name`; `kind` not a name or a list of names; `search` not a boolean; `options` not an object;
+`choices` not a list of strings), and, naming the field, for a `label` that is not a non-empty string, a
+`choiceLabel` that is not a string and `aliases` that are not a list of non-empty strings.
+
+`filterParamOf(document)` finds that parameter in an OpenAPI document: the `filter` query parameter of the GET
+operation whose schema has `x-filtering-fields`, under any path: the paths of a viewset's `/schema` have no
+router prefix. It throws `Error` when no operation or more than one has such a parameter (an `openapi.json` with
+several filtered viewsets).
+
+A method of the viewset's client reads `/schema` over the client's own transport, with its authentication, and the
+list call sends the record the fields parse to:
+
+<<< @/examples/journeys-client.ts#client
+
+<<< @/examples/journeys-client.ts#search
+
+The schema carries kind names, not kinds: the client registers the same extension kinds (and operators) in its
+`Filtering` as the server registers in the `Filtering` of `filtering_params`. A field of a kind the client has not
+registered makes `parse` throw `Error` ([Registering](../guide/extending.md#registering)).
+
+A label that is vuetify-inputs `RenderContent` (a vue-grid column's label) is reduced to text first, e.g. with
+`columnLabelText` of [vue-grid](./vue-grid.md).
 
 A viewset built with `text=True` also takes the text itself: `api.list({ q: text, locale: 'sl', zone })` leaves
 parsing to the server, which then answers a text that does not parse with 422 on `q`.

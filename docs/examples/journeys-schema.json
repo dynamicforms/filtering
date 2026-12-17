@@ -1,0 +1,49 @@
+{
+  "paths": {
+    "/journeys": {
+      "get": {
+        "parameters": [
+          {
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "schema": {
+              "x-filtering-fields": [
+                {
+                  "name": "walk",
+                  "kind": "duration",
+                  "search": true,
+                  "options": {
+                    "unit": "min",
+                    "valueUnit": "min"
+                  }
+                },
+                {
+                  "name": "transfers",
+                  "kind": "number",
+                  "search": true,
+                  "options": {}
+                }
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "name": "locale",
+            "in": "query"
+          },
+          {
+            "name": "zone",
+            "in": "query"
+          }
+        ]
+      }
+    }
+  }
+}
